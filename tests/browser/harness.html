@@ -1,0 +1,23 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game harness</title>
+<link rel="stylesheet" href="../../src/ui/tokens.css"><link rel="stylesheet" href="../../src/ui/components.css"></head>
+<body><div id="app"></div>
+<script type="module">
+import { createRng } from '../../src/lib/rng.js';
+import { createStore, memoryAdapter } from '../../src/lib/storage.js';
+const q = new URLSearchParams(location.search);
+const id = q.get('game');
+const mod = (await import(`../../src/games/${id}.js`)).default;
+const camp = await (await fetch('../../src/content/camp.json')).json();
+const names = ['Esther', 'Chanda', 'Mwila', 'Natasha', 'Kabwe', 'Thandi'];
+const players = names.map((name, i) => ({ id: 'p' + i, name, teamId: camp.teams[i % camp.teams.length].id, teamName: camp.teams[i % camp.teams.length].name, teamSymbol: camp.teams[i % camp.teams.length].symbol }));
+window.__awards = []; window.__backed = false;
+const store = createStore(memoryAdapter(), 'harness');
+const ctx = {
+  players, rng: createRng(q.get('seed') || 'harness'), store, now: Date.now,
+  content: async (n) => (await fetch(`../../src/content/${n}.json`)).json(),
+  award: (a) => { window.__awards.push(a); }, back: () => { window.__backed = true; }, settings: { maxLevel: q.get('max') || 'wild' }, ui: {},
+};
+window.__game = mod.mount(document.getElementById('app'), ctx);
+window.__ok = true;
+</script></body></html>
