@@ -1,0 +1,38 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Register: Ambassador Camp 2026</title>
+<link rel="stylesheet" href="/src/ui/tokens.css"><link rel="stylesheet" href="/src/ui/components.css">
+<style>form{display:grid;gap:14px}label{display:grid;gap:6px;font-weight:600}.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hp{position:absolute;left:-9999px}.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}</style></head>
+<body><main class="screen" id="main">
+<div class="topbar"><h1>Register for camp</h1></div>
+<p class="muted">Ambassador Camp 2026: Higher Ground. 25 to 27 December 2026, Kuzipa Campsite. Your details are only seen by the camp leaders and are used only to run the camp and to contact your parent or next of kin in an emergency.</p>
+<form id="f" novalidate>
+  <label>Your full name <input class="input" name="name" required autocomplete="name" maxlength="80"></label>
+  <label>Your age <input class="input" name="age" type="number" inputmode="numeric" min="16" max="30" required></label>
+  <label>Parent or next of kin: full name <input class="input" name="parent_name" required maxlength="80"></label>
+  <label>Parent or next of kin: phone number <input class="input" name="parent_phone" type="tel" required maxlength="20"></label>
+  <label>Allergies or health needs the leaders should know (optional) <textarea class="input" name="notes" rows="3" maxlength="500"></textarea></label>
+  <label class="check"><input type="checkbox" name="consent_participation" required> I want to take part in the camp, and my parent or next of kin may be contacted in an emergency.</label>
+  <label class="check"><input type="checkbox" name="consent_photos"> Leaders may take photos of me at camp and share them with the church group (optional).</label>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <p id="msg" role="alert" class="muted"></p>
+  <button class="btn sun big block" type="submit" id="go">Register</button>
+</form></main>
+<script type="module">
+import { SUPABASE_URL, SUPABASE_ANON_KEY, ONLINE_ENABLED } from '/src/config.js';
+import { validateRegistration } from '/src/lib/registration.js';
+const f = document.getElementById('f'), msg = document.getElementById('msg'), go = document.getElementById('go');
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(f));
+  if (d.website) return; // a bot filled the hidden field
+  const v = validateRegistration({ ...d, consent_participation: f.consent_participation.checked, consent_photos: f.consent_photos.checked });
+  if (!v.ok) { msg.textContent = v.error; return; }
+  if (!ONLINE_ENABLED) { msg.textContent = 'Registration is not open yet. Please try again soon.'; return; }
+  go.disabled = true; msg.textContent = 'Sending...';
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/campers`, { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(v.row) });
+    if (!r.ok) throw new Error(String(r.status));
+    document.getElementById('main').innerHTML = '<div class="topbar"><h1>You are registered</h1></div><p>Thank you. The leaders will give you your team code card at camp.</p>';
+  } catch { msg.textContent = 'That did not go through. Check your connection and try again.'; go.disabled = false; }
+});
+</script></body></html>

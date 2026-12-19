@@ -92,3 +92,17 @@ test('team codes: deterministic, unique, typo-safe', () => {
   assert.equal(lookup(idx, 'AB').reason, 'format');
   assert.equal(lookup(idx, 'ABCDE0').reason, 'format');
 });
+
+test('supabase transport: strips fields, skips letters, tracks the cursor', async () => {
+  const { supabaseTransport } = await import('../src/lib/supabase-transport.js');
+  const calls = [];
+  const fetchFn = async (url, o = {}) => { calls.push({ url, o }); return { ok: true, json: async () => [{ id: 'a', received_at: '2026-12-25T10:00:00Z', t: 1, type: 'points' }] }; };
+  const tr = supabaseTransport({ url: 'https://x.supabase.co/', key: 'k', fetchFn });
+  await tr.push([{ id: 'a', t: 1, dev: 'd', type: 'points', team: 't1', extra: 'no', meta: {} }, { id: 'b', t: 2, dev: 'd', type: 'letter', meta: {} }]);
+  const body = JSON.parse(calls[0].o.body);
+  assert.equal(body.length, 1); assert.equal(body[0].extra, undefined);
+  assert.match(calls[0].url, /on_conflict=id/);
+  const r = await tr.pull(null);
+  assert.equal(r.cursor, '2026-12-25T10:00:00Z'); assert.equal(r.records[0].received_at, undefined);
+  await tr.pull(r.cursor); assert.match(calls[2].url, /received_at=gt\./);
+});

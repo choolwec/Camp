@@ -82,3 +82,12 @@ test('time: conversions, schedule, countdown, sabbath', () => {
   const clk = T.createClock({ nowFn: () => 1000 });
   clk.setSkew(500); assert.equal(clk.now(), 1500);
 });
+
+test('registration form checks', async () => {
+  const { validateRegistration: v } = await import('../src/lib/registration.js');
+  const ok = { name: ' Test  Camper ', age: '19', parent_name: 'Parent Name', parent_phone: '+260 97 000 0000', consent_participation: true };
+  const r = v(ok); assert.ok(r.ok); assert.equal(r.row.name, 'Test Camper'); assert.equal(r.row.notes, null);
+  assert.equal(v({ ...ok, age: '12' }).ok, false);
+  assert.equal(v({ ...ok, parent_phone: 'abc' }).ok, false);
+  assert.equal(v({ ...ok, consent_participation: false }).ok, false);
+});

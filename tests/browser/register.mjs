@@ -1,0 +1,22 @@
+// Fills in the registration page against a fake Supabase endpoint. Needs the config to be enabled, so it rewrites config.js on the fly.
+const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
+const BASE = process.env.BASE || 'http://localhost:8765/register.html';
+const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+let failed = 0; const check = (ok, m) => { if (!ok) { failed++; console.log('FAIL', m); } else console.log('ok', m); };
+let posted = null;
+await page.route('**/src/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export const SUPABASE_URL='https://fake.test';export const SUPABASE_ANON_KEY='k';export const ONLINE_ENABLED=true;" }));
+await page.route('https://fake.test/**', (r) => { posted = JSON.parse(r.request().postData()); r.fulfill({ status: 201, body: '' }); });
+await page.goto(BASE);
+await page.getByRole('button', { name: 'Register' }).click();
+check(/full name/.test(await page.locator('#msg').innerText()), 'empty form is refused');
+await page.fill('[name=name]', 'Test Camper'); await page.fill('[name=age]', '19');
+await page.fill('[name=parent_name]', 'Parent Name'); await page.fill('[name=parent_phone]', '0970000000');
+await page.getByRole('button', { name: 'Register' }).click();
+check(/tick the box/.test(await page.locator('#msg').innerText()), 'consent is required');
+await page.check('[name=consent_participation]'); await page.getByRole('button', { name: 'Register' }).click();
+await page.waitForSelector('text=You are registered');
+check(posted && posted.name === 'Test Camper' && posted.consent_participation === true, 'row sent with consent');
+check(!errs.length, 'no errors ' + errs.join(';'));
+await browser.close(); process.exit(failed ? 1 : 0);
