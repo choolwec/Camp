@@ -22,7 +22,7 @@ What the public key can do: add a registration, and add or read points events (f
 
 ## 3. Before camp checklist
 - Leaders fill in everything marked "To be confirmed": phone numbers (`info.json` emergency and travel), menus, rules, times. A qualified leader or the first aider must check the emergency card and the rules.
-- Replace the placeholder codewords in `src/content/hunt.json` with real ones and hide them at each station. Replace the 5 team code cards: print codes from `generateCodes` (see `tests/browser/app.mjs` for how) and hand them out.
+- Replace the placeholder codewords in `src/content/hunt.json` with real ones and hide them at each station. Print the team code cards with `node tools/team-cards.mjs` (opens `team-cards.html`, 45 cards, 9 per team) and hand them out. Keep the printed set private until camp.
 - Add Choolwe's Truth or Dare file to `src/content/truth-or-dare.json`. A leader should read every card.
 - Run `npm test` and the checks in `tests/browser`. Then open the live address on about 10 real phones, install it, switch to airplane mode and confirm it still opens and a game works.
 - Decide how long registration details are kept and delete them from the dashboard after that date. Check the Data Protection Act 2021 requirements against the official text before collecting parents' details.
