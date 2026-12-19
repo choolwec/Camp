@@ -22,15 +22,12 @@ for (const id of games) {
 
   if (id === 'truth-or-dare') {
     await click('Start'); await click('Ready');
-    for (let i = 0; i < 3; i++) { await click(i % 2 ? 'Dare' : 'Truth'); await grab(); if (i === 1) { await click('Swap for a Chill card'); await grab(); } await page.getByRole('button', { name: /^Done/ }).click(); await click('Ready'); }
+    for (let i = 0; i < 3; i++) { await click(i % 2 ? 'Dare' : 'Truth'); await grab(); await page.getByRole('button', { name: /^Done/ }).click(); await click('Ready'); }
     const awards = await page.evaluate(() => window.__awards);
     check(awards.length === 3, `3 awards recorded, got ${awards.length}`);
     check(awards.every((a) => a.team && a.pts > 0 && a.cat === 'game'), 'awards carry team, points and category');
-    // passes: use two, third is disabled
-    await click('Truth');
-    await page.getByRole('button', { name: /^Pass/ }).first().click();
-    await page.getByRole('button', { name: /^Pass/ }).first().click();
-    check(await page.getByRole('button', { name: /^Pass/ }).first().isDisabled(), 'third pass is disabled');
+    await click('Truth'); await grab();
+    check(await page.getByRole('button', { name: /^Pass|Swap/ }).count() === 0, 'no pass or swap buttons');
     check(new Set(texts).size === texts.length, 'no repeated cards');
     // level change
     await page.getByRole('button', { name: /^Done/ }).click(); await click('Ready');

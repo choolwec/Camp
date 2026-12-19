@@ -8,7 +8,7 @@ import { turnOrder, seenDeck } from '../src/games/_engine.js';
 
 const td = JSON.parse(readFileSync(new URL('../src/content/truth-or-dare.json', import.meta.url)));
 
-test('truth or dare: levels, caps, passes, no repeats', () => {
+test('truth or dare: levels, caps, no repeats', () => {
   const g = todLogic({ cards: td.cards, rng: createRng('t'), maxLevel: 'bold' });
   assert.deepEqual(g.levels(), ['chill', 'spicy', 'bold']);
   assert.equal(g.setLevel('wild'), false);
@@ -20,16 +20,10 @@ test('truth or dare: levels, caps, passes, no repeats', () => {
   assert.equal(g.draw('dare'), null);
 });
 
-test('truth or dare: passes and swap', () => {
+test('truth or dare: points scale with level', () => {
   const g = todLogic({ cards: td.cards, rng: createRng('x') });
-  assert.equal(g.passesLeft('a'), 2);
-  assert.ok(g.pass('a')); assert.ok(g.pass('a')); assert.equal(g.pass('a'), false);
-  assert.equal(g.passesLeft('b'), 2);
-  const s = g.swapForChill('dare');
-  assert.equal(s.level, 'chill'); assert.equal(s.type, 'dare');
   assert.equal(g.points({ level: 'wild' }), 8);
-  const again = todLogic({ cards: td.cards, rng: createRng('x'), usedPasses: g.usedPasses() });
-  assert.equal(again.passesLeft('a'), 0);
+  assert.equal(g.points({ level: 'chill' }), 2);
 });
 
 test('turn order and persistent seen deck', async () => {
