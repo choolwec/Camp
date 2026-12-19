@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "updated": "2026-12-19",
+  "source": "Camp brochure. Items marked todo have times that leaders must confirm.",
+  "items": [
+    {
+      "id": "s01",
+      "day": "2026-12-25",
+      "start": "05:00",
+      "end": "08:00",
+      "title": "Depart Lusaka",
+      "place": null,
+      "kind": "travel"
+    },
+    {
+      "id": "s02",
+      "day": "2026-12-25",
+      "start": "08:00",
+      "end": "09:00",
+      "title": "Arrive at Kuzipa, tent allocation",
+      "place": "tents",
+      "kind": "activity"
+    },
+    {
+      "id": "s03",
+      "day": "2026-12-25",
+      "start": "09:00",
+      "end": "10:00",
+      "title": "Orientation and camp covenant",
+      "place": "main-shelter",
+      "kind": "worship",
+      "todo": true
+    },
+    {
+      "id": "s04",
+      "day": "2026-12-25",
+      "start": "10:00",
+      "end": "13:00",
+      "title": "Campsite tour and obstacle course",
+      "place": "obstacle-course",
+      "kind": "activity",
+      "todo": true
+    },
+    {
+      "id": "s05",
+      "day": "2026-12-25",
+      "start": "13:00",
+      "end": "14:30",
+      "title": "Lunch",
+      "place": "main-shelter",
+      "kind": "meal"
+    },
+    {
+      "id": "s06",
+      "day": "2026-12-25",
+      "start": "14:30",
+      "end": "16:30",
+      "title": "Nature walk and scavenger hunt",
+      "place": null,
+      "kind": "activity"
+    },
+    {
+      "id": "s07",
+      "day": "2026-12-25",
+      "start": "16:30",
+      "end": "18:00",
+      "title": "Team-building, trust games and field games",
+      "place": "play-area",
+      "kind": "activity"
+    },
+    {
+      "id": "s08",
+      "day": "2026-12-25",
+      "start": "18:00",
+      "end": "19:00",
+      "title": "Supper",
+      "place": "main-shelter",
+      "kind": "meal"
+    },
+    {
+      "id": "s09",
+      "day": "2026-12-25",
+      "start": "19:00",
+      "end": "21:30",
+      "title": "Movie night",
+      "place": "main-shelter",
+      "kind": "night",
+      "todo": true
+    },
+    {
+      "id": "s10",
+      "day": "2026-12-26",
+      "start": "06:00",
+      "end": "07:30",
+      "title": "Morning devotion",
+      "place": "main-shelter",
+      "kind": "worship"
+    },
+    {
+      "id": "s11",
+      "day": "2026-12-26",
+      "start": "07:30",
+      "end": "08:30",
+      "title": "Breakfast",
+      "place": "main-shelter",
+      "kind": "meal"
+    },
+    {
+      "id": "s12",
+      "day": "2026-12-26",
+      "start": "09:00",
+      "end": "10:30",
+      "title": "Sabbath school in nature",
+      "place": null,
+      "kind": "worship",
+      "todo": true
+    },
+    {
+      "id": "s13",
+      "day": "2026-12-26",
+      "start": "11:00",
+      "end": "13:00",
+      "title": "Divine service",
+      "place": "main-shelter",
+      "kind": "worship",
+      "todo": true
+    },
+    {
+      "id": "s14",
+      "day": "2026-12-26",
+      "start": "13:00",
+      "end": "14:30",
+      "title": "Lunch",
+      "place": "main-shelter",
+      "kind": "meal"
+    },
+    {
+      "id": "s15",
+      "day": "2026-12-26",
+      "start": "14:30",
+      "end": "16:30",
+      "title": "Afternoon programme",
+      "place": null,
+      "kind": "activity",
+      "todo": true
+    },
+    {
+      "id": "s16",
+      "day": "2026-12-26",
+      "start": "16:30",
+      "end": "18:00",
+      "title": "Quiet nature walk and reflection",
+      "place": null,
+      "kind": "free",
+      "todo": true
+    },
+    {
+      "id": "s17",
+      "day": "2026-12-26",
+      "start": "18:30",
+      "end": "20:30",
+      "title": "Dinner Under the Stars and awards",
+      "place": "fire-pit",
+      "kind": "night",
+      "todo": true
+    },
+    {
+      "id": "s18",
+      "day": "2026-12-26",
+      "start": "20:30",
+      "end": "22:30",
+      "title": "Bonfire and talent showcase",
+      "place": "fire-pit",
+      "kind": "night",
+      "todo": true
+    },
+    {
+      "id": "s19",
+      "day": "2026-12-27",
+      "start": "06:00",
+      "end": "07:30",
+      "title": "Sunrise prayer walk and thanksgiving circle",
+      "place": null,
+      "kind": "worship",
+      "todo": true
+    },
+    {
+      "id": "s20",
+      "day": "2026-12-27",
+      "start": "07:30",
+      "end": "08:30",
+      "title": "Breakfast",
+      "place": "main-shelter",
+      "kind": "meal"
+    },
+    {
+      "id": "s21",
+      "day": "2026-12-27",
+      "start": "08:30",
+      "end": "10:30",
+      "title": "Pack-down and site clean-up",
+      "place": null,
+      "kind": "activity",
+      "todo": true
+    },
+    {
+      "id": "s22",
+      "day": "2026-12-27",
+      "start": "10:30",
+      "end": "11:30",
+      "title": "Closing circle and commitments",
+      "place": "main-shelter",
+      "kind": "worship",
+      "todo": true
+    },
+    {
+      "id": "s23",
+      "day": "2026-12-27",
+      "start": "11:30",
+      "end": "12:00",
+      "title": "Group photo",
+      "place": null,
+      "kind": "activity",
+      "todo": true
+    },
+    {
+      "id": "s24",
+      "day": "2026-12-27",
+      "start": "12:00",
+      "title": "Depart for Lusaka",
+      "place": "car-park",
+      "kind": "travel"
+    }
+  ]
+}

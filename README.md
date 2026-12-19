@@ -4,4 +4,4 @@ An optional phone app for Ambassador Camp 2026 (Kuzipa Campsite, 25 to 27 Decemb
 
 Build contract: `SPEC.md`. Run the checks with `npm test` (Node 22 or later, nothing to install).
 
-Status: M0 contract, M1 core libraries and M2 design system done.
+Status: M0 to M3 done (contract, libraries, design system, content).

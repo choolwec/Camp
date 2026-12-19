@@ -128,3 +128,10 @@ British English, short sentences, warm and plain. Clean and kind: no alcohol, nu
 
 ## 10. Milestones and outputs
 M0 this file. M1 libs and tests. M2 design system. M3 content and validator. M4 engine and card games. M5 other games. M6 camp pages. M7 camp life features. M8 packaging, registration, sync. M9 shell and integration. M10 rehearsal and launch.
+
+## 11. Notes added during M3
+- `places.json` `x` and `y` are `null` until the map thread supplies the real positions. The map page (M6) must cope with null and fall back to a list.
+- Schedule, rules, meals, hunt codewords and emergency items marked `"todo": true` are placeholders or approximate times. Leaders confirm them before camp. The app shows a small "to be confirmed" mark on them.
+- `prompts.json` items have a `kind`: `fire`, `letter`, `meal`, `spark` or `team`.
+- All campers are 18 or over. Registration keeps parent or next-of-kin details for emergencies only.
+- Truth or Dare cards marked `"seed": true` are placeholders until Choolwe's dares file arrives.

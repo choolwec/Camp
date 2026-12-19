@@ -1,0 +1,284 @@
+{
+  "meals": [
+    {
+      "id": "m1",
+      "day": "2026-12-25",
+      "start": "13:00",
+      "title": "Lunch",
+      "menu": "To be confirmed with the Kuzipa kitchen",
+      "todo": true
+    },
+    {
+      "id": "m2",
+      "day": "2026-12-25",
+      "start": "18:00",
+      "title": "Supper",
+      "menu": "To be confirmed with the Kuzipa kitchen",
+      "todo": true
+    },
+    {
+      "id": "m3",
+      "day": "2026-12-26",
+      "start": "07:30",
+      "title": "Breakfast",
+      "menu": "To be confirmed with the Kuzipa kitchen",
+      "todo": true
+    },
+    {
+      "id": "m4",
+      "day": "2026-12-26",
+      "start": "13:00",
+      "title": "Lunch",
+      "menu": "To be confirmed with the Kuzipa kitchen",
+      "todo": true
+    },
+    {
+      "id": "m5",
+      "day": "2026-12-26",
+      "start": "18:30",
+      "title": "Dinner Under the Stars",
+      "menu": "To be confirmed. Dress code: Old School or Caribbean Wear.",
+      "todo": true
+    },
+    {
+      "id": "m6",
+      "day": "2026-12-27",
+      "start": "07:30",
+      "title": "Breakfast",
+      "menu": "To be confirmed with the Kuzipa kitchen",
+      "todo": true
+    }
+  ],
+  "provided": "Tent and mattress, lunches and suppers, all activities and the teaching programme.",
+  "packing": [
+    {
+      "group": "Sleep and living",
+      "items": [
+        {
+          "id": "bedding",
+          "text": "Bedding: blanket or sleeping bag, and a pillow",
+          "must": true
+        },
+        {
+          "id": "toiletries",
+          "text": "Toiletries and a towel",
+          "must": true
+        },
+        {
+          "id": "torch",
+          "text": "Torch or headlamp, and spare batteries",
+          "must": true
+        },
+        {
+          "id": "power",
+          "text": "Power bank or phone charger",
+          "must": true
+        },
+        {
+          "id": "water",
+          "text": "Your own bottled drinking water",
+          "must": true
+        },
+        {
+          "id": "repellent",
+          "text": "Insect repellent, sunscreen and a hat",
+          "must": true
+        },
+        {
+          "id": "rain",
+          "text": "Raincoat or umbrella (December rains)",
+          "must": true
+        },
+        {
+          "id": "meds",
+          "text": "Personal medication (tell a leader)",
+          "must": true
+        }
+      ]
+    },
+    {
+      "group": "Clothing",
+      "items": [
+        {
+          "id": "casual",
+          "text": "Modest casual wear for three days",
+          "must": true
+        },
+        {
+          "id": "mud",
+          "text": "Clothes that can get muddied. The obstacle course is no joke",
+          "must": true
+        },
+        {
+          "id": "trainers",
+          "text": "Old trainers you do not mind ruining",
+          "must": true
+        },
+        {
+          "id": "flipflops",
+          "text": "Flip-flops or sandals for the shower and tents",
+          "must": true
+        },
+        {
+          "id": "spare",
+          "text": "A spare change of clothes and an extra towel",
+          "must": true
+        },
+        {
+          "id": "warm",
+          "text": "A warm layer for cool evenings",
+          "must": true
+        },
+        {
+          "id": "sabbath",
+          "text": "Sabbath best for divine service",
+          "must": true
+        },
+        {
+          "id": "dinner",
+          "text": "Old School or Caribbean Wear for Dinner Under the Stars",
+          "must": true
+        }
+      ]
+    },
+    {
+      "group": "Faith and learning",
+      "items": [
+        {
+          "id": "bible",
+          "text": "Bible",
+          "must": true
+        },
+        {
+          "id": "notebook",
+          "text": "Notebook and pens",
+          "must": true
+        },
+        {
+          "id": "hymnal",
+          "text": "Hymnal or songbook (optional)",
+          "must": false
+        },
+        {
+          "id": "heart",
+          "text": "An expectant heart",
+          "must": true
+        }
+      ]
+    },
+    {
+      "group": "Extras",
+      "items": [
+        {
+          "id": "backpack",
+          "text": "Small backpack",
+          "must": true
+        },
+        {
+          "id": "bag",
+          "text": "Plastic bag for muddy and wet clothes",
+          "must": true
+        },
+        {
+          "id": "plate",
+          "text": "Plate, cup and spoon",
+          "must": true
+        },
+        {
+          "id": "snack",
+          "text": "A snack or two (optional)",
+          "must": false
+        },
+        {
+          "id": "camera",
+          "text": "Camera (optional)",
+          "must": false
+        },
+        {
+          "id": "games",
+          "text": "Board or card games to share",
+          "must": false
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "r1",
+      "text": "Stay with your team for activities, and tell a leader if you leave the group.",
+      "todo": true
+    },
+    {
+      "id": "r2",
+      "text": "The river and the obstacle course are for supervised visits only. A leader must be present.",
+      "todo": true
+    },
+    {
+      "id": "r3",
+      "text": "Be kind. No bullying, teasing that hurts, or leaving people out.",
+      "todo": true
+    },
+    {
+      "id": "r4",
+      "text": "Respect quiet hours and the Sabbath. Keep noise down at night and phones out of worship.",
+      "todo": true
+    },
+    {
+      "id": "r5",
+      "text": "Look after the site: bin your rubbish and respect the Kuzipa property.",
+      "todo": true
+    },
+    {
+      "id": "r6",
+      "text": "Drink water often and tell a leader early if you feel unwell.",
+      "todo": true
+    }
+  ],
+  "travel": {
+    "steps": [
+      "Bus departs Lusaka at 05:00 on Friday 25 December. Be at the meeting point earlier.",
+      "The drive takes about 3 hours. You should arrive at Kuzipa Campsite at about 08:00.",
+      "On Sunday 27 December the group leaves Kuzipa at 12:00 and is home by afternoon."
+    ],
+    "meetingPoint": {
+      "text": "Meeting point to be confirmed by leaders",
+      "todo": true
+    },
+    "contacts": [
+      {
+        "label": "Camp leader",
+        "phone": "",
+        "todo": true
+      }
+    ],
+    "coordinates": "Kuzipa Campsite: -15.343172, 28.7286865"
+  },
+  "emergency": {
+    "numbers": [
+      {
+        "label": "Camp leader",
+        "phone": "",
+        "todo": true
+      },
+      {
+        "label": "Camp first aider",
+        "phone": "",
+        "todo": true
+      },
+      {
+        "label": "Ambulance",
+        "phone": "",
+        "todo": true
+      }
+    ],
+    "say": [
+      "My name is ...",
+      "We are at Kuzipa Campsite, Chongwe, about 45 km east of Lusaka.",
+      "What happened, and how many people are hurt.",
+      "Stay on the line."
+    ],
+    "location": "Kuzipa Campsite, Chongwe, east of Lusaka. Coordinates -15.343172, 28.7286865.",
+    "todo": true,
+    "note": "All numbers are blank until a leader supplies and verifies them."
+  }
+}

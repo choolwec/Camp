@@ -1,0 +1,114 @@
+{
+  "todo": "x and y are fractions of the map image, supplied by the map thread.",
+  "places": [
+    {
+      "id": "tents",
+      "name": "Tents",
+      "blurb": "Your tent and mattress are here. Bring your own bedding.",
+      "tags": [
+        "sleep"
+      ],
+      "x": null,
+      "y": null,
+      "next": true
+    },
+    {
+      "id": "play-area",
+      "name": "Play area",
+      "blurb": "Giant chess board, courts and field games.",
+      "tags": [
+        "play"
+      ],
+      "x": null,
+      "y": null,
+      "next": true
+    },
+    {
+      "id": "car-park",
+      "name": "Car park",
+      "blurb": "Where the buses and cars park. Departure point on Sunday.",
+      "tags": [],
+      "x": null,
+      "y": null,
+      "next": true
+    },
+    {
+      "id": "main-shelter",
+      "name": "Main shelter",
+      "blurb": "Lessons, worship, meals and movie night happen here.",
+      "tags": [
+        "worship",
+        "food"
+      ],
+      "x": null,
+      "y": null,
+      "next": true
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "blurb": "The Kuzipa kitchen. Meals are served from here.",
+      "tags": [
+        "food"
+      ],
+      "x": null,
+      "y": null,
+      "next": true
+    },
+    {
+      "id": "secondary-shelter",
+      "name": "Secondary shelter",
+      "blurb": "A second covered space for small groups and quiet time.",
+      "tags": [
+        "worship"
+      ],
+      "x": null,
+      "y": null,
+      "next": true
+    },
+    {
+      "id": "toilets",
+      "name": "Toilets and showers",
+      "blurb": "Toilet and shower blocks near the tents.",
+      "tags": [
+        "toilets",
+        "water"
+      ],
+      "x": null,
+      "y": null,
+      "next": true
+    },
+    {
+      "id": "fire-pit",
+      "name": "Fire pit",
+      "blurb": "Bonfire, campfire worship and Dinner Under the Stars.",
+      "tags": [
+        "worship",
+        "food"
+      ],
+      "x": null,
+      "y": null,
+      "next": true
+    },
+    {
+      "id": "obstacle-course",
+      "name": "Obstacle course",
+      "blurb": "Tire climb, commando crawl and rope hanging. Expect mud. A leader must be present.",
+      "tags": [
+        "play"
+      ],
+      "x": null,
+      "y": null,
+      "next": true
+    },
+    {
+      "id": "riverside",
+      "name": "Riverside",
+      "blurb": "The river is beautiful and deep. Visit only with a leader.",
+      "tags": [],
+      "x": null,
+      "y": null,
+      "next": true
+    }
+  ]
+}

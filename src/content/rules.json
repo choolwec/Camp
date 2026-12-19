@@ -1,0 +1,12 @@
+{
+  "caps": {
+    "perReasonPerTeam": {
+      "game": 120,
+      "kindness": 40,
+      "hunt": 120,
+      "challenge": 80
+    },
+    "perGame": 30
+  },
+  "tiebreak": "most distinct reasons"
+}

@@ -1,0 +1,114 @@
+{
+  "items": [
+    {
+      "id": "pr001",
+      "kind": "fire",
+      "text": "One thing I want to leave behind on this mountain is ..."
+    },
+    {
+      "id": "pr002",
+      "kind": "fire",
+      "text": "One thing I will carry down with me is ..."
+    },
+    {
+      "id": "pr003",
+      "kind": "fire",
+      "text": "This camp I learned ..."
+    },
+    {
+      "id": "pr004",
+      "kind": "fire",
+      "text": "I am thankful for ..."
+    },
+    {
+      "id": "pr005",
+      "kind": "letter",
+      "text": "Where do you hope to be in five years?"
+    },
+    {
+      "id": "pr006",
+      "kind": "letter",
+      "text": "What do you hope God has done in your life by then?"
+    },
+    {
+      "id": "pr007",
+      "kind": "letter",
+      "text": "What do you want to remember about this camp?"
+    },
+    {
+      "id": "pr008",
+      "kind": "letter",
+      "text": "Write one prayer for your future self."
+    },
+    {
+      "id": "pr009",
+      "kind": "meal",
+      "text": "What is a small thing that made you smile this week?"
+    },
+    {
+      "id": "pr010",
+      "kind": "meal",
+      "text": "Who is someone who has shaped who you are, and how?"
+    },
+    {
+      "id": "pr011",
+      "kind": "meal",
+      "text": "If this camp had a theme song, what would it be?"
+    },
+    {
+      "id": "pr012",
+      "kind": "meal",
+      "text": "What is the best advice you have ever been given?"
+    },
+    {
+      "id": "pr013",
+      "kind": "meal",
+      "text": "What are you most proud of this year?"
+    },
+    {
+      "id": "pr014",
+      "kind": "spark",
+      "text": "Walk and talk for 30 minutes around the campsite. Ask your partner what they hope to do in the next five years."
+    },
+    {
+      "id": "pr015",
+      "kind": "spark",
+      "text": "Play one game of giant chess together and swap a life lesson afterwards."
+    },
+    {
+      "id": "pr016",
+      "kind": "spark",
+      "text": "Find the best view in camp together and share one thing you are grateful for."
+    },
+    {
+      "id": "pr017",
+      "kind": "team",
+      "text": "Make up a 20-second team chant and perform it for a leader."
+    },
+    {
+      "id": "pr018",
+      "kind": "team",
+      "text": "Build the tallest tower you can from things you find on site, in five minutes."
+    },
+    {
+      "id": "pr019",
+      "kind": "team",
+      "text": "Form a human line in order of birthday month without speaking."
+    },
+    {
+      "id": "pr020",
+      "kind": "team",
+      "text": "Create a team handshake that has at least five moves."
+    },
+    {
+      "id": "pr021",
+      "kind": "team",
+      "text": "Sing a verse of any song, all together, with actions."
+    },
+    {
+      "id": "pr022",
+      "kind": "team",
+      "text": "Invent a one-minute skit about the camp rules."
+    }
+  ]
+}

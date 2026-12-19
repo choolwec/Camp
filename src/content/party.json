@@ -1,0 +1,242 @@
+{
+  "wyr": [
+    {
+      "id": "wyr001",
+      "a": "Never have to queue again",
+      "b": "Never have to cook again"
+    },
+    {
+      "id": "wyr002",
+      "a": "Travel everywhere by minibus",
+      "b": "Travel everywhere by bicycle"
+    },
+    {
+      "id": "wyr003",
+      "a": "Have no phone for a year",
+      "b": "Have no music for a year"
+    },
+    {
+      "id": "wyr004",
+      "a": "Be able to speak every language",
+      "b": "Be able to talk to animals"
+    },
+    {
+      "id": "wyr005",
+      "a": "Always be 10 minutes early",
+      "b": "Always be 10 minutes late"
+    },
+    {
+      "id": "wyr006",
+      "a": "Eat nshima every day",
+      "b": "Eat chips every day"
+    },
+    {
+      "id": "wyr007",
+      "a": "Climb the highest mountain",
+      "b": "Sail across the widest ocean"
+    },
+    {
+      "id": "wyr008",
+      "a": "Have a super loud laugh",
+      "b": "Have a super loud sneeze"
+    },
+    {
+      "id": "wyr009",
+      "a": "Live without load-shedding",
+      "b": "Live without traffic"
+    },
+    {
+      "id": "wyr010",
+      "a": "Be a famous singer",
+      "b": "Be a famous footballer"
+    }
+  ],
+  "mostLikely": [
+    {
+      "id": "ml001",
+      "text": "make friends on a minibus"
+    },
+    {
+      "id": "ml002",
+      "text": "laugh at their own joke before finishing it"
+    },
+    {
+      "id": "ml003",
+      "text": "get lost in a place they know well"
+    },
+    {
+      "id": "ml004",
+      "text": "fall asleep during the movie"
+    },
+    {
+      "id": "ml005",
+      "text": "become famous"
+    },
+    {
+      "id": "ml006",
+      "text": "bring far too much luggage"
+    },
+    {
+      "id": "ml007",
+      "text": "win an eating contest"
+    },
+    {
+      "id": "ml008",
+      "text": "start a business before they are 25"
+    },
+    {
+      "id": "ml009",
+      "text": "cry at a happy ending"
+    },
+    {
+      "id": "ml010",
+      "text": "be first in the food queue"
+    }
+  ],
+  "never": [
+    {
+      "id": "nv001",
+      "theme": "food",
+      "text": "Never have I ever eaten something I could not name"
+    },
+    {
+      "id": "nv002",
+      "theme": "travel",
+      "text": "Never have I ever missed a bus because I overslept"
+    },
+    {
+      "id": "nv003",
+      "theme": "school",
+      "text": "Never have I ever fallen asleep in a lesson"
+    },
+    {
+      "id": "nv004",
+      "theme": "phone",
+      "text": "Never have I ever sent a message to the wrong person"
+    },
+    {
+      "id": "nv005",
+      "theme": "church",
+      "text": "Never have I ever lost my place in the Bible during a reading"
+    },
+    {
+      "id": "nv006",
+      "theme": "travel",
+      "text": "Never have I ever been on a very long road trip"
+    },
+    {
+      "id": "nv007",
+      "theme": "food",
+      "text": "Never have I ever burnt the food I was cooking"
+    },
+    {
+      "id": "nv008",
+      "theme": "school",
+      "text": "Never have I ever forgotten an exam was happening"
+    },
+    {
+      "id": "nv009",
+      "theme": "phone",
+      "text": "Never have I ever walked into something while looking at my phone"
+    },
+    {
+      "id": "nv010",
+      "theme": "church",
+      "text": "Never have I ever sung the wrong words very loudly"
+    }
+  ],
+  "twoTruths": [
+    {
+      "id": "tt001",
+      "scaffold": "Something you have eaten"
+    },
+    {
+      "id": "tt002",
+      "scaffold": "A place you have been"
+    },
+    {
+      "id": "tt003",
+      "scaffold": "A skill you have"
+    },
+    {
+      "id": "tt004",
+      "scaffold": "Something you did as a child"
+    },
+    {
+      "id": "tt005",
+      "scaffold": "A famous person or leader you have met"
+    },
+    {
+      "id": "tt006",
+      "scaffold": "Something you are afraid of"
+    }
+  ],
+  "hotSeat": [
+    {
+      "id": "hs001",
+      "text": "What is your favourite memory from this year?"
+    },
+    {
+      "id": "hs002",
+      "text": "What is one thing you are proud of?"
+    },
+    {
+      "id": "hs003",
+      "text": "What is your dream job?"
+    },
+    {
+      "id": "hs004",
+      "text": "What do you admire about the person sitting next to you?"
+    },
+    {
+      "id": "hs005",
+      "text": "What song always cheers you up?"
+    },
+    {
+      "id": "hs006",
+      "text": "What is the best advice you have been given?"
+    },
+    {
+      "id": "hs007",
+      "text": "Where would you travel if money was no problem?"
+    },
+    {
+      "id": "hs008",
+      "text": "What is one thing you hope to learn this camp?"
+    }
+  ],
+  "finish": [
+    {
+      "id": "fs001",
+      "text": "The worst thing to bring to a campsite is ..."
+    },
+    {
+      "id": "fs002",
+      "text": "My superpower would be ..."
+    },
+    {
+      "id": "fs003",
+      "text": "The secret to a great camp is ..."
+    },
+    {
+      "id": "fs004",
+      "text": "You know it is a good day when ..."
+    },
+    {
+      "id": "fs005",
+      "text": "My terrible talent is ..."
+    },
+    {
+      "id": "fs006",
+      "text": "If I ran this camp, the first thing I would change is ..."
+    },
+    {
+      "id": "fs007",
+      "text": "The best thing about Zambia is ..."
+    },
+    {
+      "id": "fs008",
+      "text": "I would never leave home without ..."
+    }
+  ]
+}

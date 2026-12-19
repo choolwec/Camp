@@ -1,0 +1,64 @@
+{
+  "items": [
+    {
+      "id": "aw001",
+      "category": "Servant Heart",
+      "text": "Always the first to help"
+    },
+    {
+      "id": "aw002",
+      "category": "The Encourager",
+      "text": "Makes everyone feel they can do it"
+    },
+    {
+      "id": "aw003",
+      "category": "Bravest on the Obstacle Course",
+      "text": "Went in headfirst, mud and all"
+    },
+    {
+      "id": "aw004",
+      "category": "Best Laugh",
+      "text": "You can hear it from the other side of camp"
+    },
+    {
+      "id": "aw005",
+      "category": "Peacemaker",
+      "text": "Brings people together"
+    },
+    {
+      "id": "aw006",
+      "category": "Early Bird",
+      "text": "Up and ready before the devotion bell"
+    },
+    {
+      "id": "aw007",
+      "category": "Spirit of Camp",
+      "text": "Gave everything, every day"
+    },
+    {
+      "id": "aw008",
+      "category": "Most Likely to Be Late to Their Own Wedding",
+      "text": "Arrives fashionably late"
+    },
+    {
+      "id": "aw009",
+      "category": "Team Player",
+      "text": "Puts the team before themselves"
+    },
+    {
+      "id": "aw010",
+      "category": "Dancer of the Year",
+      "text": "Cannot stand still when the music starts"
+    },
+    {
+      "id": "aw011",
+      "category": "Master of the Campfire Song",
+      "text": "Starts it and everyone follows"
+    },
+    {
+      "id": "aw012",
+      "category": "Quiet Strength",
+      "text": "Said little, did a lot"
+    }
+  ]
+}

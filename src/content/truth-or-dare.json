@@ -1,0 +1,283 @@
+{
+  "note": "Seed cards only. Choolwe is supplying a file of crowd-pleasing dares. Target 100 or more cards per level.",
+  "levels": [
+    {
+      "id": "chill",
+      "name": "Chill",
+      "blurb": "Light and easy. Perfect for getting started."
+    },
+    {
+      "id": "spicy",
+      "name": "Spicy",
+      "blurb": "A little embarrassing, always harmless."
+    },
+    {
+      "id": "bold",
+      "name": "Bold",
+      "blurb": "Takes some courage and a bit of performance."
+    },
+    {
+      "id": "wild",
+      "name": "Wild",
+      "blurb": "Silly physical comedy. Still clean."
+    }
+  ],
+  "cards": [
+    {
+      "id": "td-chill-t1",
+      "level": "chill",
+      "type": "truth",
+      "text": "What is the best meal you have ever eaten?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-chill-t2",
+      "level": "chill",
+      "type": "truth",
+      "text": "What is your favourite song to sing in the shower?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-chill-t3",
+      "level": "chill",
+      "type": "truth",
+      "text": "What is one thing that always makes you laugh?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-chill-t4",
+      "level": "chill",
+      "type": "truth",
+      "text": "Which camp activity are you most looking forward to?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-chill-d1",
+      "level": "chill",
+      "type": "dare",
+      "text": "Say something kind about the person on your left.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-chill-d2",
+      "level": "chill",
+      "type": "dare",
+      "text": "Do your best impression of a rooster.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-chill-d3",
+      "level": "chill",
+      "type": "dare",
+      "text": "Tell the group a joke. It can be a bad one.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-chill-d4",
+      "level": "chill",
+      "type": "dare",
+      "text": "Share the last photo you took, if you are happy to show it.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-spicy-t1",
+      "level": "spicy",
+      "type": "truth",
+      "text": "What is the most embarrassing thing that has happened to you on public transport?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-spicy-t2",
+      "level": "spicy",
+      "type": "truth",
+      "text": "What is a talent you have that nobody would guess?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-spicy-t3",
+      "level": "spicy",
+      "type": "truth",
+      "text": "What is the silliest thing you were afraid of as a child?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-spicy-t4",
+      "level": "spicy",
+      "type": "truth",
+      "text": "What is the longest you have gone without sleeping, and why?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-spicy-d1",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Speak in a news reporter voice until your next turn.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-spicy-d2",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Do ten star jumps while the group counts out loud in a different language.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-spicy-d3",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Let the group give you a funny nickname for the rest of camp.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-spicy-d4",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Sing the first line of any hymn in your most dramatic opera voice.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-bold-t1",
+      "level": "bold",
+      "type": "truth",
+      "text": "What is something you have changed your mind about this year?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-bold-t2",
+      "level": "bold",
+      "type": "truth",
+      "text": "What is the bravest thing you have ever done?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-bold-t3",
+      "level": "bold",
+      "type": "truth",
+      "text": "What is a habit you wish you could drop?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-bold-t4",
+      "level": "bold",
+      "type": "truth",
+      "text": "Who has inspired you most, and what did they do?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-bold-d1",
+      "level": "bold",
+      "type": "dare",
+      "text": "Give a 30-second motivational speech about your favourite food.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-bold-d2",
+      "level": "bold",
+      "type": "dare",
+      "text": "Teach the group a dance move, then everyone does it together.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-bold-d3",
+      "level": "bold",
+      "type": "dare",
+      "text": "Act out a Bible story without speaking while the group guesses it.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-bold-d4",
+      "level": "bold",
+      "type": "dare",
+      "text": "Walk like a model down the middle of the group while everyone cheers.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-wild-t1",
+      "level": "wild",
+      "type": "truth",
+      "text": "If you could swap lives with anyone here for a day, who would it be and why?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-wild-t2",
+      "level": "wild",
+      "type": "truth",
+      "text": "What is the funniest thing you have seen a leader do?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-wild-t3",
+      "level": "wild",
+      "type": "truth",
+      "text": "What is the most ridiculous thing you have ever spent money on?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-wild-t4",
+      "level": "wild",
+      "type": "truth",
+      "text": "What would your entrance music be if you walked in as a champion?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-wild-d1",
+      "level": "wild",
+      "type": "dare",
+      "text": "Do your best slow-motion football goal celebration.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-wild-d2",
+      "level": "wild",
+      "type": "dare",
+      "text": "Commentate the next minute of the game like a sports presenter.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-wild-d3",
+      "level": "wild",
+      "type": "dare",
+      "text": "Balance a shoe on your head for the whole of your next turn.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-wild-d4",
+      "level": "wild",
+      "type": "dare",
+      "text": "Make up and perform a 20-second rap about camp food.",
+      "group": false,
+      "seed": true
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "id": "a001",
+      "t": "2026-12-25T08:00:00+02:00",
+      "level": "info",
+      "title": "Welcome to Higher Ground",
+      "body": "Find your team code card, drop your bags at your tent and meet at the main shelter at 09:00.",
+      "team": null
+    },
+    {
+      "id": "a002",
+      "t": "2026-12-25T08:05:00+02:00",
+      "level": "fun",
+      "title": "Saturday dress code",
+      "body": "Dinner Under the Stars is Old School or Caribbean Wear. Dress the part and bring the vibe.",
+      "team": null
+    }
+  ]
+}

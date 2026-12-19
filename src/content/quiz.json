@@ -1,0 +1,372 @@
+{
+  "note": "Leaders must verify every question, answer and reference before use.",
+  "questions": [
+    {
+      "id": "q001",
+      "deck": "bible",
+      "tier": 1,
+      "q": "Who built the ark?",
+      "options": [
+        "Moses",
+        "Noah",
+        "Abraham",
+        "Joshua"
+      ],
+      "answer": 1,
+      "ref": "Genesis 6"
+    },
+    {
+      "id": "q002",
+      "deck": "bible",
+      "tier": 1,
+      "q": "Who was swallowed by a great fish?",
+      "options": [
+        "Jonah",
+        "Daniel",
+        "Peter",
+        "Elijah"
+      ],
+      "answer": 0,
+      "ref": "Jonah 1"
+    },
+    {
+      "id": "q003",
+      "deck": "bible",
+      "tier": 1,
+      "q": "Which giant did David defeat?",
+      "options": [
+        "Og",
+        "Goliath",
+        "Sisera",
+        "Nimrod"
+      ],
+      "answer": 1,
+      "ref": "1 Samuel 17"
+    },
+    {
+      "id": "q004",
+      "deck": "bible",
+      "tier": 1,
+      "q": "In which town was Jesus born?",
+      "options": [
+        "Nazareth",
+        "Jerusalem",
+        "Bethlehem",
+        "Capernaum"
+      ],
+      "answer": 2,
+      "ref": "Luke 2"
+    },
+    {
+      "id": "q005",
+      "deck": "bible",
+      "tier": 1,
+      "q": "How many days and nights did it rain in the flood?",
+      "options": [
+        "7",
+        "40",
+        "12",
+        "100"
+      ],
+      "answer": 1,
+      "ref": "Genesis 7:12"
+    },
+    {
+      "id": "q006",
+      "deck": "bible",
+      "tier": 1,
+      "q": "Who was thrown into a den of lions?",
+      "options": [
+        "Daniel",
+        "Joseph",
+        "Samson",
+        "Paul"
+      ],
+      "answer": 0,
+      "ref": "Daniel 6"
+    },
+    {
+      "id": "q007",
+      "deck": "bible",
+      "tier": 2,
+      "q": "How many disciples did Jesus choose?",
+      "options": [
+        "10",
+        "12",
+        "7",
+        "70"
+      ],
+      "answer": 1,
+      "ref": "Luke 6:13"
+    },
+    {
+      "id": "q008",
+      "deck": "bible",
+      "tier": 2,
+      "q": "Which book comes first in the New Testament?",
+      "options": [
+        "Mark",
+        "Luke",
+        "Matthew",
+        "John"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "q009",
+      "deck": "bible",
+      "tier": 2,
+      "q": "Who climbed a sycamore tree to see Jesus?",
+      "options": [
+        "Nicodemus",
+        "Zacchaeus",
+        "Bartimaeus",
+        "Lazarus"
+      ],
+      "answer": 1,
+      "ref": "Luke 19"
+    },
+    {
+      "id": "q010",
+      "deck": "bible",
+      "tier": 2,
+      "q": "Which sea did Jesus walk on?",
+      "options": [
+        "Red Sea",
+        "Dead Sea",
+        "Sea of Galilee",
+        "Mediterranean Sea"
+      ],
+      "answer": 2,
+      "ref": "Matthew 14"
+    },
+    {
+      "id": "q011",
+      "deck": "bible",
+      "tier": 2,
+      "q": "Who was the mother of Samuel?",
+      "options": [
+        "Hannah",
+        "Sarah",
+        "Rachel",
+        "Naomi"
+      ],
+      "answer": 0,
+      "ref": "1 Samuel 1"
+    },
+    {
+      "id": "q012",
+      "deck": "bible",
+      "tier": 2,
+      "q": "Which prophet was taken up to heaven in a whirlwind?",
+      "options": [
+        "Elisha",
+        "Elijah",
+        "Isaiah",
+        "Jeremiah"
+      ],
+      "answer": 1,
+      "ref": "2 Kings 2"
+    },
+    {
+      "id": "q013",
+      "deck": "bible",
+      "tier": 3,
+      "q": "Who was the first king of Israel?",
+      "options": [
+        "David",
+        "Solomon",
+        "Saul",
+        "Samuel"
+      ],
+      "answer": 2,
+      "ref": "1 Samuel 10"
+    },
+    {
+      "id": "q014",
+      "deck": "bible",
+      "tier": 3,
+      "q": "Which judge lost his strength when his hair was cut?",
+      "options": [
+        "Gideon",
+        "Samson",
+        "Ehud",
+        "Jephthah"
+      ],
+      "answer": 1,
+      "ref": "Judges 16"
+    },
+    {
+      "id": "q015",
+      "deck": "bible",
+      "tier": 3,
+      "q": "What is the shortest verse in the Bible (in most English versions)?",
+      "options": [
+        "Jesus wept",
+        "Pray continually",
+        "God is love",
+        "Rejoice always"
+      ],
+      "answer": 0,
+      "ref": "John 11:35"
+    },
+    {
+      "id": "q016",
+      "deck": "bible",
+      "tier": 3,
+      "q": "Who rebuilt the walls of Jerusalem?",
+      "options": [
+        "Ezra",
+        "Nehemiah",
+        "Zerubbabel",
+        "Haggai"
+      ],
+      "answer": 1,
+      "ref": "Nehemiah 2 to 6"
+    },
+    {
+      "id": "q017",
+      "deck": "bible",
+      "tier": 3,
+      "q": "Which Psalm begins \"The Lord is my shepherd\"?",
+      "options": [
+        "Psalm 1",
+        "Psalm 23",
+        "Psalm 91",
+        "Psalm 121"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "q018",
+      "deck": "bible",
+      "tier": 3,
+      "q": "On which mountain did Moses receive the Ten Commandments?",
+      "options": [
+        "Mount Carmel",
+        "Mount Sinai",
+        "Mount Nebo",
+        "Mount Zion"
+      ],
+      "answer": 1,
+      "ref": "Exodus 19 to 20"
+    },
+    {
+      "id": "q019",
+      "deck": "zambia",
+      "tier": 1,
+      "q": "What is the capital city of Zambia?",
+      "options": [
+        "Ndola",
+        "Kitwe",
+        "Lusaka",
+        "Livingstone"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "q020",
+      "deck": "zambia",
+      "tier": 1,
+      "q": "What is the local name of Victoria Falls?",
+      "options": [
+        "Mosi-oa-Tunya",
+        "Kafue",
+        "Luangwa",
+        "Chipata"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "q021",
+      "deck": "zambia",
+      "tier": 1,
+      "q": "What is the currency of Zambia?",
+      "options": [
+        "Rand",
+        "Kwacha",
+        "Shilling",
+        "Pula"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "q022",
+      "deck": "zambia",
+      "tier": 2,
+      "q": "Which river forms part of Zambia's southern border?",
+      "options": [
+        "Zambezi",
+        "Nile",
+        "Congo",
+        "Limpopo"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "q023",
+      "deck": "zambia",
+      "tier": 2,
+      "q": "What is Zambia's national football team nicknamed?",
+      "options": [
+        "Chipolopolo",
+        "Super Eagles",
+        "Bafana Bafana",
+        "Black Stars"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "q024",
+      "deck": "zambia",
+      "tier": 2,
+      "q": "Who was the first president of Zambia?",
+      "options": [
+        "Frederick Chiluba",
+        "Kenneth Kaunda",
+        "Levy Mwanawasa",
+        "Michael Sata"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "q025",
+      "deck": "zambia",
+      "tier": 3,
+      "q": "In which year did Zambia gain independence?",
+      "options": [
+        "1960",
+        "1964",
+        "1970",
+        "1975"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "q026",
+      "deck": "zambia",
+      "tier": 3,
+      "q": "What was Zambia called before independence?",
+      "options": [
+        "Northern Rhodesia",
+        "Nyasaland",
+        "Bechuanaland",
+        "Tanganyika"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "q027",
+      "deck": "zambia",
+      "tier": 3,
+      "q": "Which is the largest national park in Zambia?",
+      "options": [
+        "South Luangwa",
+        "Kafue",
+        "Lower Zambezi",
+        "Mosi-oa-Tunya"
+      ],
+      "answer": 1
+    }
+  ]
+}
