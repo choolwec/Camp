@@ -103,7 +103,7 @@ export default {
   mount(root, ctx) { /* render into root */ return { destroy() {} }; }
 }
 ```
-`ctx = { players: [{id, name, teamId}], rng, content(name), store, award({team, who, pts, reason, ref, cat}), ui, back(), now(), settings }`. A game only talks to `ctx`. It awards points by calling `ctx.award`, never by writing the log. Games must: allow skipping any prompt, support a pause, keep secrets behind hold-to-reveal with a 3-second auto-hide, never repeat a card (use `ctx.rng.deck`), and work offline.
+`ctx = { players: [{id, name, teamId, teamName, teamSymbol}], teams: [{id, name, colour, symbol}], rng, content(name), store, award({team, who, pts, reason, ref, cat}), ui, back(), now(), settings }`. A game only talks to `ctx`. It awards points by calling `ctx.award`, never by writing the log. Games must: allow skipping any prompt, support a pause, keep secrets behind hold-to-reveal with a 3-second auto-hide, never repeat a card (use `ctx.rng.deck`), and work offline.
 
 ## 6. Feature interface (`src/features/*.js`)
 `export default { id, title, icon, nav: "home|more", mount(root, ctx), badge?(ctx) }` with the same `ctx` plus `ctx.log` (read-only event view) and `ctx.sync`.

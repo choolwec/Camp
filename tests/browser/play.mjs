@@ -3,6 +3,7 @@
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const BASE = process.env.BASE || 'http://localhost:8765/tests/browser/harness.html';
 const ALL = (process.env.GAMES || 'truth-or-dare,would-you-rather,most-likely-to,never-have-i-ever,two-truths-and-a-lie,hot-seat,finish-the-sentence').split(',');
+const SMOKE = ['who-am-i','charades','hum-the-tune','wolves','odd-one-out','pass-the-bomb','quiz','story-chain','draw-and-pass','spin-the-wheel','categories','team-challenge','quick-tools'];
 const games = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 let failed = 0;
@@ -37,6 +38,10 @@ for (const id of games) {
     check((await page.locator('.level').first().innerText()).includes('Bold'), 'level switched to Bold');
     await click('Surprise me'); await grab();
     check(texts.length >= 5, 'cards were shown');
+  } else if (SMOKE.includes(id)) {
+    await page.waitForTimeout(300);
+    for (const n of ['Start', 'Ready', 'Next', 'Got it', 'Pass']) { await click(n); await page.waitForTimeout(100); }
+    check((await page.locator('#app').innerText()).length > 20, 'renders content');
   } else {
     await click('Start');
     for (let i = 0; i < 30; i++) {

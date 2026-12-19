@@ -49,3 +49,20 @@ test('turn order and persistent seen deck', async () => {
   assert.equal(rest.length, 3);
   assert.ok(rest.every((x) => !a.includes(x)));
 });
+
+test('M5 helpers: wolves roles, fuse, twists, wheel angle', async () => {
+  const { wolvesRoles } = await import('../src/games/wolves.js');
+  const { fuseMs } = await import('../src/games/pass-the-bomb.js');
+  const { twistTurns } = await import('../src/games/story-chain.js');
+  const { targetAngle } = await import('../src/games/spin-the-wheel.js');
+  for (const n of [4, 6, 9, 12]) {
+    const r = wolvesRoles(n, createRng('w' + n));
+    assert.equal(r.length, n);
+    assert.ok(r.includes('Wolf') && r.includes('Seer'));
+  }
+  const rng = createRng('f');
+  for (let i = 0; i < 50; i++) { const f = fuseMs(rng); assert.ok(f >= 15000 && f < 45000); }
+  assert.deepEqual(twistTurns(10), [4, 8]);
+  assert.equal(targetAngle(0, 4, 0), 360 - 45);
+  assert.ok(targetAngle(2, 8) > 5 * 360);
+});

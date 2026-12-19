@@ -121,3 +121,94 @@ export function cardGame(def) {
     },
   };
 }
+
+// ---- Added in M5 ----
+import { holdToReveal, sheet } from '../ui/components.js';
+
+export function beep(ms = 200, freq = 880) {
+  try {
+    const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!AC) return;
+    beep.ac ||= new AC();
+    const o = beep.ac.createOscillator(), g = beep.ac.createGain();
+    o.frequency.value = freq; g.gain.value = 0.15; o.connect(g); g.connect(beep.ac.destination);
+    o.start(); o.stop(beep.ac.currentTime + ms / 1000);
+  } catch { /* sound is a bonus */ }
+  try { globalThis.navigator?.vibrate?.(ms); } catch { /* ignore */ }
+}
+
+// Each player in turn takes the phone and holds to see their secret. onDone runs after the last one.
+export function dealRoles(f, players, secretFor, onDone, { label = 'Your secret' } = {}) {
+  let i = 0;
+  const one = () => {
+    if (i >= players.length) return onDone();
+    const p = players[i];
+    f.show(passScreen({ to: p, onReady: () => {
+      f.show(h('div', { class: 'eyebrow', text: p.name }), holdToReveal({ secret: () => secretFor(p, i), hint: `Hold to see ${label.toLowerCase()}` }),
+        h('p', { class: 'muted', text: 'It hides again after three seconds. Do not show anyone.' }),
+        button('I have seen it', { kind: 'sun', block: true, onClick: () => { i++; one(); } }));
+    } }));
+  };
+  one();
+}
+
+// Pick one of the camp's teams, for games that score a whole team.
+export function pickTeam(ctx, title, onPick) {
+  const s = sheet({ title, body: h('div', { class: 'stack' }, (ctx.teams || []).map((t) => button(`${t.symbol} ${t.name}`, { kind: 'ghost', block: true, onClick: () => { onPick(t); s.close(); } }))) });
+  return s;
+}
+
+// Heads Up and charades style rounds over a word deck. One phone, a friend taps Got it or Pass.
+export function wordRound(def) {
+  return {
+    id: def.id, title: def.title, blurb: def.blurb, group: 'guess', icon: def.icon || '\u2753', minPlayers: 2, maxPlayers: 40, pass: true, content: ['words'],
+    mount(root, ctx) {
+      const f = gameFrame(root, ctx, def.title);
+      let dead = false;
+      (async () => {
+        const { decks } = await ctx.content('words');
+        const mine = decks.filter((d) => def.decks.includes(d.id));
+        let chosen = mine[0];
+        const order = turnOrder(ctx.players, ctx.rng);
+        const decksSeen = {};
+        const setup = () => f.show(h('p', { class: 'muted', text: def.blurb }),
+          mine.length > 1 ? card([h('div', { class: 'eyebrow', text: 'Deck' }), h('div', { class: 'row' }, mine.map((d) => chip(d.name, { pressed: d === chosen, onClick: (e) => { chosen = d; setup(); } })))]) : null,
+          rulesCard(def.how), button('Start', { kind: 'sun', big: true, block: true, onClick: next }));
+        const next = () => f.show(passScreen({ to: order.current(), onReady: ready }));
+        const ready = () => {
+          const p = order.current();
+          f.show(card([h('div', { class: 'prompt' }, h('div', { class: 'eyebrow', text: def.role(p) }), h('div', { class: 'text', text: def.prep }))]), button('Go', { kind: 'sun', big: true, block: true, onClick: () => countdown(p) }));
+        };
+        const countdown = (p) => {
+          let n = 3; const t = h('div', { class: 'timer', text: '3' }); f.show(t);
+          const iv = setInterval(() => { n--; if (n <= 0) { clearInterval(iv); play(p); } else t.textContent = String(n); }, 700);
+        };
+        const play = (p) => {
+          if (dead) return;
+          const deck = (decksSeen[chosen.id] ||= ctx.rng.deck(chosen.words.map((w) => ({ id: w, w })), {}));
+          let got = 0, passed = 0, word = deck.draw();
+          const wordEl = h('div', { class: 'text', text: word?.w || '' });
+          const score = h('div', { class: 'muted', text: 'Got it: 0' });
+          const t = f.timer({ seconds: def.seconds || 60, nowFn: ctx.now, onDone: () => { beep(500, 440); finish(p, got, passed); } });
+          const draw = () => { word = deck.draw() || (deck.reset(), deck.draw()); wordEl.textContent = word.w; };
+          f.show(t.el, card([h('div', { class: 'prompt' }, wordEl)]), score,
+            h('div', { class: 'grid2' },
+              button('Got it', { kind: 'sun', big: true, onClick: () => { got++; score.textContent = `Got it: ${got}`; draw(); } }),
+              button('Pass', { kind: 'ghost', big: true, onClick: () => { passed++; draw(); } })),
+            button('End round', { kind: 'ghost', block: true, onClick: () => { t.pause(); finish(p, got, passed); } }));
+          t.start();
+        };
+        const finish = (p, got, passed) => {
+          if (dead) return;
+          const pts = Math.min(got, 10);
+          if (pts) awardPoints(ctx, p, pts, def.title, def.id);
+          f.show(card([h('h2', { text: `${p.name} got ${got}` }), h('p', { class: 'muted', text: `${passed} passed.${pts && p.teamName ? ` ${p.teamName} earns ${pts}.` : ''}` })]),
+            button('Next player', { kind: 'sun', big: true, block: true, onClick: () => { order.advance(); next(); } }), button('Finish game', { kind: 'ghost', block: true, onClick: () => ctx.back() }));
+        };
+        setup();
+      })().catch((e) => f.show(card([h('h3', { text: 'Something went wrong' }), h('p', { class: 'muted', text: String(e.message || e) })])));
+      return { destroy() { dead = true; f.destroy(); } };
+    },
+  };
+}
+import { chip } from '../ui/components.js';

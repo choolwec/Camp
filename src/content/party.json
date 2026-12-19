@@ -205,6 +205,106 @@
       "text": "What is one thing you hope to learn this camp?"
     }
   ],
+  "categories": [
+    {
+      "id": "ct001",
+      "text": "Zambian foods"
+    },
+    {
+      "id": "ct002",
+      "text": "Bible books"
+    },
+    {
+      "id": "ct003",
+      "text": "Animals"
+    },
+    {
+      "id": "ct004",
+      "text": "Things in a tent"
+    },
+    {
+      "id": "ct005",
+      "text": "Hymns and songs"
+    },
+    {
+      "id": "ct006",
+      "text": "Things you carry in a backpack"
+    },
+    {
+      "id": "ct007",
+      "text": "Football clubs or players"
+    },
+    {
+      "id": "ct008",
+      "text": "Towns and cities in Africa"
+    },
+    {
+      "id": "ct009",
+      "text": "Things that are muddy"
+    },
+    {
+      "id": "ct010",
+      "text": "Jobs"
+    },
+    {
+      "id": "ct011",
+      "text": "Fruits and vegetables"
+    },
+    {
+      "id": "ct012",
+      "text": "Things you find at a wedding"
+    },
+    {
+      "id": "ct013",
+      "text": "Famous Zambians"
+    },
+    {
+      "id": "ct014",
+      "text": "Things that are round"
+    },
+    {
+      "id": "ct015",
+      "text": "Sports"
+    },
+    {
+      "id": "ct016",
+      "text": "Words that rhyme with fire"
+    }
+  ],
+  "twists": [
+    {
+      "id": "tw001",
+      "text": "A surprise visitor arrives."
+    },
+    {
+      "id": "tw002",
+      "text": "Suddenly everything is in slow motion."
+    },
+    {
+      "id": "tw003",
+      "text": "It starts to rain."
+    },
+    {
+      "id": "tw004",
+      "text": "Someone loses something important."
+    },
+    {
+      "id": "tw005",
+      "text": "A very strange noise comes from nearby."
+    },
+    {
+      "id": "tw006",
+      "text": "A famous person walks in."
+    },
+    {
+      "id": "tw007",
+      "text": "The food runs out."
+    },
+    {
+      "id": "tw008",
+      "text": "Someone makes a bold promise."
+    }
+  ],
   "finish": [
     {
       "id": "fs001",
