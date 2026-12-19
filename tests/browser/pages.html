@@ -1,0 +1,14 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pages harness</title>
+<link rel="stylesheet" href="../../src/ui/tokens.css"><link rel="stylesheet" href="../../src/ui/components.css"></head>
+<body><div id="app"></div>
+<script type="module">
+import { PAGES } from '../../src/features/camp-pages.js';
+import { createStore, memoryAdapter } from '../../src/lib/storage.js';
+import { toEpochDT } from '../../src/lib/time.js';
+const q = new URLSearchParams(location.search);
+const at = q.get('at') || '2026-12-25T07:00';
+const ctx = { content: async (n) => (await fetch(`../../src/content/${n}.json`)).json(), now: () => toEpochDT(at), store: createStore(memoryAdapter(), 'pg'), back: () => {} };
+window.__page = await PAGES[q.get('page')](document.getElementById('app'), ctx);
+window.__ok = true;
+</script></body></html>
