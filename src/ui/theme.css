@@ -114,3 +114,13 @@ body.onmap { overflow: hidden; }
 .storyclose { position: fixed; top: 14px; right: 14px; }
 @keyframes pop { from { transform: scale(.4); opacity: 0; } } @keyframes bob { 50% { transform: translateY(-6px); } }
 .mapframe { width: 100%; height: min(62vh, 520px); border: 3px solid var(--border); border-radius: var(--radius); display: block; }
+
+/* Offline screens */
+.scanframe { position: relative; border: 3px solid var(--border); border-radius: 18px; overflow: hidden; margin-bottom: 12px; background: #000; }
+.scanview { width: 100%; display: block; max-height: 46vh; object-fit: cover; }
+.scanaim { position: absolute; inset: 18% 18%; border: 4px dashed rgba(255,255,255,.85); border-radius: 18px; pointer-events: none; }
+.scanmsg { font-weight: 800; margin: 8px 0; }
+.qrbox { background: #fff; border: 3px solid #2A1530; border-radius: 18px; padding: 8px; max-width: 320px; margin: 10px auto; }
+.qrbox svg { width: 100%; height: auto; display: block; }
+.okline { color: var(--ok, #1F6B3A); font-weight: 800; } .warnline { color: #B3282D; font-weight: 800; }
+select.input { appearance: none; }

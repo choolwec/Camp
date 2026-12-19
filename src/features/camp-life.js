@@ -38,7 +38,9 @@ export async function pointsBoard(root, ctx) {
       ...b.rows.map((r) => card([h('div', { class: 'row' }, h('h3', { text: `${r.hidden ? '?' : r.rank}. ${r.team.symbol || ''} ${r.team.name}` }), h('strong', { text: r.total == null ? 'Hidden' : `${r.total} pts` }))])));
   };
   paint();
-  return out(root, ctx, 'Team points', body);
+  const snap = await ctx.store.get('lbSnap', null);
+  const snapCard = snap ? card([h('h3', { text: `Latest from the leaders, ${new Date(snap.t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` }), ...snap.rows.map((r) => { const t = camp.teams.find((x) => x.id === r.team); return h('div', { class: 'row' }, h('span', { text: `${r.rank}. ${t ? t.symbol + ' ' + t.name : r.team}` }), h('strong', { text: r.total == null ? 'Secret until Awards Night' : `${r.total} pts` })); })]) : null;
+  return out(root, ctx, 'Team points', body, snapCard, h('div', { class: 'row' }, button('Scan a code', { kind: 'ghost', onClick: () => ctx.go('scan') }), button('Send my scores', { kind: 'ghost', onClick: () => ctx.go('share') })));
 }
 
 export async function hunt(root, ctx) {

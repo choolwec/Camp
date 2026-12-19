@@ -4,6 +4,8 @@
 <body><div id="app"></div>
 <script type="module">
 import { LIFE_PAGES } from '../../src/features/camp-life.js';
+import { OFFLINE_PAGES } from '../../src/features/offline-pages.js';
+import { packLeaderboard } from '../../src/features/offline-share-logic.js';
 import { createStore, memoryAdapter } from '../../src/lib/storage.js';
 import { createLog } from '../../src/lib/eventlog.js';
 import { generateCodes } from '../../src/lib/teamcode.js';
@@ -14,11 +16,12 @@ const store = createStore(memoryAdapter(), 'life');
 const log = createLog(store, { dev: 'd1' });
 let at = toEpochDT('2026-12-25T12:00'), cur = null, me = null;
 const ctx = { content: async (n) => (await fetch(`../../src/content/${n}.json`)).json(), now: () => at, store, back: () => {}, go: (id) => window.__mount(id),
-  getMe: async () => me, setMe: async (m) => { me = m; }, record: (p) => log.append(p), events: () => log.active() };
+  getMe: async () => me, setMe: async (m) => { me = m; }, record: (p) => log.append(p), events: () => log.active(), dev: 'd1', mergeEvents: async (e) => (await log.merge(e)).length, addNews: async () => {} };
 window.__ctx = ctx; window.__log = log;
 window.__code = generateCodes(camp.teamCodeSeed, camp.teams.map((t) => t.id), camp.codesPerTeam)[0].code;
 window.__word = hunt.stations[0].codeword;
 window.__setNow = (iso) => { at = toEpochDT(iso); };
-window.__mount = async (id) => { cur?.destroy?.(); cur = await LIFE_PAGES[id](document.getElementById('app'), ctx); };
+window.__mount = async (id) => { cur?.destroy?.(); cur = await ({ ...LIFE_PAGES, ...OFFLINE_PAGES })[id](document.getElementById('app'), ctx); };
+window.__lbPacket = () => packLeaderboard(log.active(), {}, camp, 1, 0);
 window.__ok = true;
 </script></body></html>

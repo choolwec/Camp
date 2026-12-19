@@ -45,3 +45,30 @@ test('QR draws and scans back (end to end through jsQR)', async () => {
   assert.equal(await scan({ data, width: size, height: size }), text);
   assert.equal(await scan({ data: new Uint8ClampedArray(100 * 100 * 4).fill(255), width: 100, height: 100 }), null);
 });
+
+test('offline sharing: events, leaderboard, news and PIN round trip through packets', async () => {
+  const L = await import('../src/features/offline-share-logic.js');
+  const ev = (i, o = {}) => ({ id: 'id' + i, t: 1000 + i, dev: 'phoneA', type: 'points', team: 't1', cid: 'c1', who: 'Ann', pts: 5, reason: 'Game', ref: 'g' + i, meta: { cat: 'game' }, ...o });
+  const events = [...Array(25)].map((_, i) => ev(i)), extra = [ev(99, { type: 'vote', pts: null, ref: 'aw1', meta: { nominee: 'Ruth' } })];
+  const unshared = L.unsharedEvents([...events, ...extra, ev(100, { dev: 'other' })], 'phoneA', ['id0']);
+  assert.equal(unshared.length, 25);
+  const packets = L.packEvents(unshared);
+  assert.ok(packets.length > 1);
+  const rx = L.createReceiver(); let last;
+  for (const p of packets.reverse()) last = rx.add(p);
+  assert.equal(last.state, 'ev'); assert.equal(last.events.length, 25);
+  assert.deepEqual(last.events.find((e) => e.id === 'id5'), events[5]);
+  assert.equal(last.events.find((e) => e.id === 'id99')?.meta.nominee, 'Ruth');
+  // bad rows are dropped
+  const bad = L.createReceiver().add(pack('ev', { r: [['x', 1, 'd', 'points', 't1', null, null, 99999, '', null, '']] })[0]);
+  assert.equal(bad.events.length, 0); assert.equal(bad.dropped, 1);
+  const camp = { teams: [{ id: 't1' }, { id: 't2' }] };
+  const lb = L.createReceiver().add(L.packLeaderboard(events, {}, camp, 5, 1));
+  assert.equal(lb.state, 'lb'); assert.equal(lb.snap.rows[0].team, 't1'); assert.equal(lb.snap.rows[0].total, 125);
+  const news = L.createReceiver().add(L.packNews({ id: 'n1', t: 1, title: 'Hello', body: 'World' }));
+  assert.equal(news.item.title, 'Hello');
+  const h = await L.hashPin('1234');
+  assert.equal(await L.checkPin({ leaderPinHash: h }, ' 1234 '), true);
+  assert.equal(await L.checkPin({ leaderPinHash: h }, '9999'), false);
+  assert.equal(await L.checkPin({}, '1234'), false);
+});

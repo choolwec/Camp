@@ -12,6 +12,7 @@ import { deviceId, newId } from '../lib/ids.js';
 import { inWindow, toEpochDT, clockSuspect, toEpoch, localParts, countdown, formatTime, currentAndNext } from '../lib/time.js';
 import { PAGES, scheduleModel } from '../features/camp-pages.js';
 import { LIFE_PAGES } from '../features/camp-life.js';
+import { OFFLINE_PAGES } from '../features/offline-pages.js';
 import { GAME_IDS, loadGame } from '../games/index.js';
 import { SUPABASE_URL, SUPABASE_ANON_KEY, ONLINE_ENABLED } from '../config.js';
 
@@ -39,12 +40,15 @@ const ctx = {
   back: () => { location.hash = '#/home'; },
   go: (id) => { location.hash = `#/${id}`; },
   getMe: async () => me, setMe: async (m) => { me = m; await store.set('me', m); renderNav(); },
-  record: (p) => sync.record(p), events: () => log.active(),
+  record: (p) => sync.record(p), events: () => log.active(), dev,
+  mergeEvents: async (evs) => (await log.merge(evs)).length,
+  addNews: async (item) => { const cur = await store.get('newsExtra', []); if (!cur.some((n) => n.id === item.id)) await store.set('newsExtra', [item, ...cur]); },
+  leaderOk: false,
 };
 const saveSettings = () => store.set('settings', settings);
 
 // The map is the home screen, so there is no tab bar. Pages show which place they belong to.
-const PLACE_OF = { schedule: ['Main Shelter', 'calendar'], announcements: ['Main Shelter', 'mail'], meals: ['Kitchen', 'meals'], points: ['Play Area', 'team'], people: ['Play Area', 'users'], hunt: ['Adventure Trail', 'pin'], 'fire-words': ['Riverside', 'pen'], letter: ['Riverside', 'pen'], 'getting-there': ['Car Park', 'car'], packing: ['Tents', 'camp'], join: ['Tents', 'camp'], awards: ['Quiet Corner', 'trophy'], wrapped: ['Quiet Corner', 'trophy'], rules: ['Washrooms', 'rules'], games: ['Fire Pit', 'games'], emergency: ['Help', 'alert'], more: ['Settings', 'more'], places: ['Map', 'map'] };
+const PLACE_OF = { schedule: ['Main Shelter', 'calendar'], announcements: ['Main Shelter', 'mail'], meals: ['Kitchen', 'meals'], points: ['Play Area', 'team'], people: ['Play Area', 'users'], hunt: ['Adventure Trail', 'pin'], 'fire-words': ['Riverside', 'pen'], letter: ['Riverside', 'pen'], 'getting-there': ['Car Park', 'car'], packing: ['Tents', 'camp'], join: ['Tents', 'camp'], awards: ['Quiet Corner', 'trophy'], wrapped: ['Quiet Corner', 'trophy'], rules: ['Washrooms', 'rules'], games: ['Fire Pit', 'games'], emergency: ['Help', 'alert'], more: ['Settings', 'more'], places: ['Map', 'map'], scan: ['Scan', 'qr'], share: ['Send scores', 'qr'], leader: ['Leaders', 'qr'] };
 function renderNav() {}
 
 const menu = (title, items, extra) => async (el) => {
@@ -83,7 +87,7 @@ async function home(el) {
     hud.replaceChildren(
       me ? h('button', { class: 'teamchip', style: `--team:${tm.colour}`, type: 'button', onClick: () => ctx.go('points') }, h('span', { class: 'sym', text: tm.symbol }), h('span', {}, h('small', { text: me.name }), h('b', { text: tm.name })))
          : h('button', { class: 'teamchip join', type: 'button', onClick: () => ctx.go('join') }, h('span', { class: 'sym', html: icon('users') }), h('span', {}, h('small', { text: 'New here?' }), h('b', { text: 'Join your team' }))),
-      h('div', { class: 'rcol' }, dayBtn, round('mail', 'Announcements', () => ctx.go('announcements')), round('more', 'Settings', () => ctx.go('more')), round('alert', 'Emergency', () => ctx.go('emergency'), 'sos')));
+      h('div', { class: 'rcol' }, dayBtn, round('mail', 'Announcements', () => ctx.go('announcements')), round('qr', 'Scan a code', () => ctx.go('scan')), round('more', 'Settings', () => ctx.go('more')), round('alert', 'Emergency', () => ctx.go('emergency'), 'sos')));
   };
   const paintRibbon = () => {
     const now = Date.now();
@@ -115,6 +119,15 @@ async function home(el) {
   return { destroy() { clearInterval(iv); removeEventListener('message', onMsg); el.replaceChildren(); } };
 }
 
+async function offlineStatus() {
+  try {
+    const base = new URL('../../', import.meta.url);
+    const { files } = await (await fetch(new URL('precache.json', base), { cache: 'no-store' })).json();
+    let have = 0;
+    for (const f of files) if (await caches.match(new URL(f, base).href, { ignoreSearch: true })) have++;
+    return { ok: have === files.length, have, total: files.length };
+  } catch { return { ok: false, have: 0, total: 0 }; }
+}
 async function players() { return store.get('players', []); }
 async function lobby(el) {
   const defs = await Promise.all(GAME_IDS.map(loadGame));
@@ -165,13 +178,16 @@ async function moreInfo(el) {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const themeRow = h('div', { class: 'row' }, ...[['auto', 'Auto (day and night)'], ['light', 'Day'], ['dark', 'Night'], ['sun', 'High contrast']].map(([t, l]) => chip(l, { pressed: settings.theme === t, onClick: () => { settings.theme = t; applyTheme(); saveSettings(); more(el); } })));
   const lvRow = h('div', { class: 'row' }, ...['chill', 'spicy', 'bold', 'wild'].map((l) => chip(l[0].toUpperCase() + l.slice(1), { pressed: settings.maxLevel === l, onClick: () => { settings.maxLevel = l; saveSettings(); more(el); } })));
+  const ready = h('p', { class: 'muted', text: 'Checking saved files...' });
+  offlineStatus().then((r) => { ready.textContent = r.ok ? `Ready for camp. All ${r.total} files are saved on this phone.` : `Not ready: ${r.have} of ${r.total} files saved. Open the app once with signal or Wi-Fi and keep it open for a minute.`; ready.className = r.ok ? 'okline' : 'warnline'; });
   const suspect = clockSuspect(Date.now(), camp.start, camp.end);
   el.replaceChildren(screen('More', { back: ctx.back },
     card([h('h3', { text: 'Look' }), themeRow, h('h3', { text: 'Highest Truth or Dare level' }), lvRow]),
+    card([h('h3', { text: 'Offline check' }), ready, h('p', { class: 'muted', text: 'There is no signal at camp. Install first (below), then check this says Ready.' })]),
     card([h('h3', { text: 'Install on your phone' }), h('p', { text: standalone ? 'Installed. It works with no signal.' : 'Open the browser menu and choose Add to Home Screen (on iPhone: Share, then Add to Home Screen). Installed, it works with no signal.' })]),
     card([h('h3', { text: 'Sync' }), h('p', { text: ONLINE_ENABLED ? `Waiting to send: ${st.pending}. ${st.lastSync ? 'Last sync ' + new Date(st.lastSync).toLocaleTimeString('en-GB') : 'Not synced yet.'}` : 'Offline mode. Points are kept on this phone.' }), ONLINE_ENABLED ? button('Sync now', { kind: 'ghost', block: true, onClick: async () => { const s = await sync.run(); toast(s.lastError ? 'No connection, try later.' : 'Synced'); more(el); } }) : null]),
     suspect ? card([h('p', { text: 'Your phone clock looks wrong for these dates. Times on screen may be off.' })]) : null,
-    card([h('h3', { text: 'Other pages' }), ...[['announcements', 'Announcements'], ['fire-words', 'Fire Words'], ['letter', 'Letter to 2030 me'], ['awards', 'Awards Night'], ['wrapped', 'Camp Wrapped'], ['people', 'People met'], ['hunt', 'Stamp hunt']].map(([id, l]) => button(l, { kind: 'ghost', block: true, onClick: () => ctx.go(id) }))])));
+    card([h('h3', { text: 'Other pages' }), ...[['scan', 'Scan a code'], ['share', 'Send my scores'], ['leader', 'Leader tools'], ['announcements', 'Announcements'], ['fire-words', 'Fire Words'], ['letter', 'Letter to 2030 me'], ['awards', 'Awards Night'], ['wrapped', 'Camp Wrapped'], ['people', 'People met'], ['hunt', 'Stamp hunt']].map(([id, l]) => button(l, { kind: 'ghost', block: true, onClick: () => ctx.go(id) }))])));
   return { destroy() { el.replaceChildren(); } };
 }
 const more = (el) => moreInfo(el);
@@ -179,7 +195,7 @@ const more = (el) => moreInfo(el);
 const ROUTES = {
   home, games: lobby, more: moreInfo,
   camp: menu('Camp', [['schedule', 'Schedule', 'Day by day'], ['meals', 'Meals', 'What and when'], ['places', 'Camp map', 'Places and what they are for'], ['packing', 'Packing list', 'Tick things off'], ['rules', 'Camp rules', 'Look after each other'], ['getting-there', 'Getting there', 'Meeting point and travel'], ['emergency', 'Emergency', 'Who to call and what to say']]),
-  ...PAGES, ...LIFE_PAGES,
+  ...PAGES, ...LIFE_PAGES, ...OFFLINE_PAGES,
 };
 delete ROUTES['whats-next'];
 

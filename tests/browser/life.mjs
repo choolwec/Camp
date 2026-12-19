@@ -33,6 +33,11 @@ check(/Your vote is in/.test(await text()) || /Winner/.test(await text()), 'vote
 await mount('wrapped'); check(/stations found/.test(await text()) && /people met/.test(await text()), 'wrapped summary');
 await mount('letter'); await page.locator('textarea').fill('Hello future me'); await page.getByRole('button', { name: 'Save' }).click();
 await mount('letter'); check(/Hello future me/.test(await text()), 'letter kept on phone');
+await mount('share'); await page.waitForSelector('.qrbox svg'); check(/new record/.test(await text()), 'send my scores shows a QR');
+await mount('scan'); await page.getByLabel('Pasted code').fill(await page.evaluate(() => window.__lbPacket())); await page.getByRole('button', { name: 'Use pasted code' }).click();
+check(/Leaderboard saved/.test(await text()), 'scan page accepts a leaderboard code');
+await mount('points'); check(/Latest from the leaders/.test(await text()), 'points page shows the leaders\' leaderboard');
+await mount('leader'); check(/not set up|Leader PIN/i.test(await text()), 'leader tools need a PIN');
 check(!errs.length, 'no errors ' + errs.join(';'));
 await page.screenshot({ path: '/home/user/shots/life-letter.png' });
 await browser.close(); process.exit(failed ? 1 : 0);

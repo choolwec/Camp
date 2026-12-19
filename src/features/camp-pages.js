@@ -90,7 +90,9 @@ export async function emergency(root, ctx) {
 }
 
 export async function announcements(root, ctx) {
-  const a = (await ctx.content('announcements')).items;
+  const base = (await ctx.content('announcements')).items;
+  const extra = (await ctx.store.get('newsExtra', [])) || [];
+  const a = [...extra, ...base].sort((x, y) => String(y.t).localeCompare(String(x.t)));
   return page(root, ctx, 'Announcements', a.length ? a.map((x) => card([h('h3', { text: x.title }), h('p', { text: x.body }), x.t ? h("p", { class: "muted", text: x.t.slice(0, 16).replace("T", " ") }) : null])) : emptyState('Nothing yet', 'Leaders post updates here.'));
 }
 
