@@ -23,7 +23,7 @@ export function todLogic({ cards, rng, seen = new Set(), maxLevel = 'wild' }) {
 }
 
 export default {
-  id: 'truth-or-dare', title: 'Truth or Dare', blurb: 'Four levels, always skippable, never repeats.', group: 'cards', icon: '\u2753',
+  id: 'truth-or-dare', title: 'Truth or Dare', blurb: 'Four levels, from Chill to Wild. Cards never repeat.', group: 'cards', icon: '\u2753',
   minPlayers: 2, maxPlayers: 40, pass: true, content: ['truth-or-dare'],
   mount(root, ctx) {
     const f = gameFrame(root, ctx, 'Truth or Dare');

@@ -23,13 +23,13 @@ export async function whatsNext(root, ctx) {
   const paint = () => {
     const now = ctx.now();
     const { current, next, before, after } = currentAndNext(timed, now);
-    body.replaceChildren(
+    body.replaceChildren(...[
       before ? card([h('h2', { text: 'Camp starts soon' }), h('p', { text: `First item: ${timed[0].title} in ${countdown(timed[0].startMs - now)}.` })], { hero: true })
         : after ? card([h('h2', { text: 'Camp is over' }), h('p', { text: 'Thank you for coming. Keep the memories.' })], { hero: true })
         : card([h('div', { class: 'eyebrow', text: current ? 'Happening now' : 'Up next' }), h('h2', { text: (current || next).title }),
             h('p', { text: current ? `Until ${formatTime(current.endMs)}` : `At ${formatTime(next.startMs)}, in ${countdown(next.startMs - now)}` }),
             (current || next).todo ? TBC() : null], { hero: true }),
-      current && next ? card([h('div', { class: 'eyebrow', text: 'Then' }), h('h3', { text: next.title }), h('p', { class: 'muted', text: `${formatTime(next.startMs)}, in ${countdown(next.startMs - now)}` })]) : null);
+      current && next ? card([h('div', { class: 'eyebrow', text: 'Then' }), h('h3', { text: next.title }), h('p', { class: 'muted', text: `${formatTime(next.startMs)}, in ${countdown(next.startMs - now)}` })]) : null].filter(Boolean));
   };
   paint();
   const t = setInterval(paint, 30000);
