@@ -17,7 +17,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY, ONLINE_ENABLED } from '../config.js';
 const root = document.getElementById('app');
 const navEl = document.getElementById('nav');
 const store = createStore(pickAdapter());
-const content = (() => { const c = new Map(); return (n) => { if (!c.has(n)) c.set(n, fetch(`/src/content/${n}.json`).then((r) => r.json())); return c.get(n); }; })();
+const content = (() => { const c = new Map(); return (n) => { if (!c.has(n)) c.set(n, fetch(new URL(`../content/${n}.json`, import.meta.url)).then((r) => r.json())); return c.get(n); }; })();
 
 const dev = await deviceId(store);
 const log = createLog(store, { dev });
@@ -140,5 +140,5 @@ async function route() {
 addEventListener('hashchange', route);
 route();
 if (ONLINE_ENABLED) { sync.run(); addEventListener('online', () => sync.run()); }
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});

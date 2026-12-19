@@ -9,12 +9,12 @@ const files = [];
   for (const f of readdirSync(dir)) {
     const p = join(dir, f), rel = relative(root, p);
     if (SKIP.test(rel) || /^\./.test(f)) continue;
-    statSync(p).isDirectory() ? walk(p) : files.push('/' + rel);
+    statSync(p).isDirectory() ? walk(p) : files.push('./' + rel);
   }
 })(root);
 files.sort();
 const hash = createHash('sha256');
 for (const f of files) hash.update(f).update(readFileSync(join(root, f)));
 const version = hash.digest('hex').slice(0, 10);
-writeFileSync(join(root, 'precache.json'), JSON.stringify({ version, files: ['/', ...files] }, null, 2));
+writeFileSync(join(root, 'precache.json'), JSON.stringify({ version, files: ['./', ...files] }, null, 2));
 console.log(`precache: ${files.length} files, version ${version}`);

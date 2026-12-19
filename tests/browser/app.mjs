@@ -27,7 +27,7 @@ await page.getByRole('button', { name: 'Truth', exact: true }).click();
 await page.getByRole('button', { name: /^Done/ }).click();
 await page.goto(BASE + '/#/points'); await page.waitForSelector('text=Team points');
 check(/\d+ pts|Hidden/.test(await text()), 'points board shows');
-const ev = await page.evaluate(async () => { const s = await import('/src/lib/storage.js'); const st = s.createStore(s.pickAdapter()); return st.get('log', []); });
+const ev = await page.evaluate(async () => { const s = await import('./src/lib/storage.js'); const st = s.createStore(s.pickAdapter()); return st.get('log', []); });
 check(ev.some((e) => e.type === 'points' && e.meta.cat === 'game' && e.pts > 0), 'game points were logged');
 for (const r of ['home', 'camp', 'more', 'schedule', 'meals', 'packing', 'rules', 'getting-there', 'places', 'emergency', 'announcements', 'hunt', 'people', 'awards', 'wrapped', 'fire-words', 'letter']) {
   await page.goto(`${BASE}/#/${r}`); await page.waitForTimeout(250);
