@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Kuzipa Camp Map</title>
+<meta name="claude:search" content="Illustrated map of Kuzipa Camp near Chongwe, Zambia, with a day look and a night look (campfire, glowing tents, fireflies). A button switches day and night, and another turns the map.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+ *{box-sizing:border-box}
+ body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:#1d211c;color:#eef0e6}
+ header{padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#141813;border-bottom:1px solid #333b30}
+ header h1{font:700 17px 'Segoe UI';margin:0}
+ nav{display:flex;gap:6px;flex-wrap:wrap}
+ nav button,.tog{font:600 13.5px 'Segoe UI';padding:8px 13px;border-radius:9px;border:1px solid #4a5a46;background:#252d22;color:#e3ead8;cursor:pointer}
+ nav button[aria-selected=true]{background:#f0dfa8;color:#2b2410;border-color:#f0dfa8}
+ .ctl{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+ .stage{padding:12px 18px 6px;max-width:1500px;margin:0 auto}
+ .stage{display:grid}
+ .stage svg{grid-area:1/1;width:100%;height:auto;opacity:0;pointer-events:none;transition:opacity .9s ease;border-radius:14px;box-shadow:0 8px 30px #000a}
+ .stage svg.on{opacity:1;pointer-events:auto}
+ .cap{max-width:1500px;margin:0 auto;padding:4px 18px;font-size:13px;color:#b8c3ab}
+ .chips{max-width:1500px;margin:0 auto;padding:6px 18px 24px;display:flex;flex-wrap:wrap;gap:6px}
+ .chip{display:flex;gap:7px;align-items:center;padding:5px 10px 5px 6px;border-radius:99px;background:#272f24;font-size:12.5px;border:1px solid #3b4637}
+ .chip:hover,.chip.hl{background:#4a4222;border-color:#e8c85a}
+ .chip i{font:700 11.5px 'Segoe UI';font-style:normal;width:12px;height:12px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f3b81a;color:#2a2000}
+ .chip i.b{background:#4b5fb0;color:#fff}.chip i.g{background:#777;color:#fff}
+ .note{max-width:1500px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:#a2ad96}
+ .mk{transition:filter .2s;cursor:pointer}.mk.sel{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 5px #ff9d2e)}
+ .embed header,.embed .cap,.embed .chips,.embed .note{display:none}.embed body{background:transparent}.embed .stage{padding:0;max-width:none;overflow:auto;height:100vh;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}.embed .stage svg{width:max(100%,760px);border-radius:0;box-shadow:none}.mk.hl{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 3px #ffd54a)}
+ @keyframes flow{to{stroke-dashoffset:-90}}
+ @keyframes sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+ @keyframes drift{from{transform:translateX(-300px)}to{transform:translateX(2000px)}}
+ @keyframes flick{0%,100%{opacity:.85;transform:scale(1)}30%{opacity:1;transform:scale(1.06)}60%{opacity:.75;transform:scale(.96)}}
+ @keyframes flame{0%,100%{transform:scale(1,1)}50%{transform:scale(.9,1.18)}}
+ @keyframes rise{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx,10px),-90px);opacity:0}}
+ @keyframes ff{0%{transform:translate(0,0);opacity:0}20%{opacity:1}50%{transform:translate(var(--dx),var(--dy));opacity:.3}80%{opacity:1}100%{transform:translate(calc(var(--dx)*-.6),calc(var(--dy)*.4));opacity:0}}
+ @keyframes twinkle{0%,100%{opacity:.35}50%{opacity:1}}
+ @keyframes shoot{0%{transform:translate(0,0);opacity:0}5%{opacity:1}20%,100%{transform:translate(-520px,260px);opacity:0}}
+ @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+ @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+ @keyframes wob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+ .flow{animation:flow 5s linear infinite}
+ .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}
+ .cloud{animation:drift 110s linear infinite}
+ .flick{transform-box:fill-box;transform-origin:50% 50%;animation:flick 1.6s ease-in-out infinite}
+ .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flame .7s ease-in-out infinite}
+ .spark{animation:rise 3s ease-out infinite}
+ .ff{animation:ff 7s ease-in-out infinite}
+ .tw{animation:twinkle 3s ease-in-out infinite}
+ .shoot{animation:shoot 11s linear infinite}
+ .pulse{transform-box:fill-box;transform-origin:50% 50%;animation:pulse 3s ease-in-out infinite}
+ .bobm{animation:bob 4s ease-in-out infinite}
+ .wob{transform-box:fill-box;transform-origin:50% 50%;animation:wob 6s ease-in-out infinite}
+ .lay{transition:transform .25s ease-out}
+ @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<header><h1>Kuzipa Camp</h1><div class="ctl"><button class="tog" id="dn"></button><button class="tog" id="orient"></button></div></header>
+<div class="stage" id="stage"></div>
+<div class="cap" id="cap"></div>
+<div class="chips" id="chips"></div>
+<div class="note">Draft for checking by the camp. Positions come from satellite images and can be a few metres out. Footpaths between buildings are drawn for looks. The obstacle course is hidden by trees, so it is only an outline. The fire pit near the play area is a design choice, not a surveyed feature.</div>
+<script>
+// ===== shared data (metres east / north of the Google pin) =====
+const X0=-280,X1=160,Y0=-110,Y1=190;
+let FLIP=true;
+const PLACES=[
+ {id:'slabs',n:1,k:'b',name:'Tents',at:[-13,59]},
+ {id:'chess',n:2,k:'y',name:'Play Area',at:[-27,136]},
+ {id:'car',n:3,k:'y',name:'Car Park',at:[70,7]},
+ {id:'long',n:4,k:'y',name:'Main Shelter',at:[14,41]},
+ {id:'D',n:5,k:'b',name:'Kitchen',at:[-67,21]},
+ {id:'sec',n:6,k:'y',name:'Secondary Shelter',at:[-114,-10]},
+ {id:'riv',n:7,k:'y',name:'Riverside',at:[-168,-5]},
+ {id:'course',n:9,k:'y',name:'Obstacle course (hidden by trees)',at:[-40,-95]},
+ {id:'track',n:10,k:'y',name:'Track in from the north',at:[58,153]},
+ {id:'wc',n:11,k:'b',name:'Toilets and showers',at:[-49,71]},
+ {id:'fire',n:12,k:'y',name:'Fire Pit',at:[-60,134]}
+];
+const at=id=>PLACES.find(p=>p.id===id).at;
+const SLABS=[[-5.1,56.1],[-8.7,47.9],[-8.5,67.2],[-14.1,59.8],[-18,51.8],[-17.4,69.3],[-21.7,63.4]];
+const WC1=[[-35.8,75],[-45.8,71.4],[-47.8,64.3],[-54.2,67.8],[-62.4,61.4],[-60.5,70.8],[-35.6,84]];
+const WC2=[-67.5,110.7];
+const SMALL=[[-47.7,-21.5,0],[-89.1,-53.5,0],[-126.1,45.3,1],[-84.9,119.6,0]];
+const FIRE=[-60,134];
+const route=[[96,192],[70,170],[58,153],[44,120],[30,88],[14,56],[-4,24],[0,0]];
+const paths=[route,[[0,0],[-18,6],[-40,12],[-67,21]],[[-67,21],[-90,6],[-114,-10]],[[-114,-10],[-140,-8],[-168,-5]],[[0,0],[30,5],[70,7]],[[-4,24],[-8,38],[-13,59]],[[-13,59],[-30,70],[-49,71]],[[-49,71],[-60,95],[-67.5,110.7]],[[-67.5,110.7],[-40,125],[-27,136]],[[14,41],[30,46],[46,36],[70,7]]];
+const riverLine=[[-232,200],[-244,140],[-254,70],[-248,10],[-256,-55],[-268,-120]];
+const course=[[-40,-95],[40,-82],[84,-22],[90,60],[60,118],[-44,140],[-132,108],[-172,30],[-150,-52],[-100,-92]];
+let sd=21;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+const dseg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1];const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p[0]-(a[0]+t*dx),p[1]-(a[1]+t*dy))};
+const nearPath=(p,r)=>paths.some(pl=>pl.some((_,i)=>i<pl.length-1&&dseg(p,pl[i],pl[i+1])<r));
+const riverDist=p=>{let m=1e9;for(let i=0;i<riverLine.length-1;i++)m=Math.min(m,dseg(p,riverLine[i],riverLine[i+1]));return m};
+const riverX=y=>{for(let k=0;k<riverLine.length-1;k++){const a=riverLine[k],b=riverLine[k+1];if(y<=a[1]&&y>=b[1])return a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0])}return -250};
+const f1=n=>n.toFixed(1);
+// trees: sampled once, shared by every concept
+const TR=(()=>{sd=21;const keep=PLACES.map(p=>p.at).concat([[-30,25]],SMALL.map(q=>[q[0],q[1]]),SLABS,WC1,[FIRE,WC2]);const T=[];let tries=0;
+ while(T.length<360&&tries<40000){tries++;const p=[X0+rnd()*440,Y0+rnd()*300];const rd=riverDist(p);if(rd<28)continue;
+  const inC=Math.hypot(p[0]+20,p[1]-20)<125&&p[0]>-130;if(nearPath(p,9))continue;
+  if(keep.some(k=>Math.hypot(p[0]-k[0],p[1]-k[1])<(inC?19:13)))continue;
+  if(Math.abs(p[0]+27)<32&&Math.abs(p[1]-136)<28)continue;if(Math.hypot((p[0]-70)/46,(p[1]-7)/38)<1)continue;
+  if(inC&&rnd()<.6)continue;if(T.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<(inC?7:4.4)))continue;
+  T.push([p[0],p[1],.8+rnd()*.6,Math.floor(rnd()*6),rd<70])}
+ return T})();
+const mk=(id,inner,tf='')=>`<g class="mk" data-id="${id}" ${tf?`transform="${tf}"`:''}><circle r="34" fill="transparent"/>${inner}</g>`;
+const badge=(n,k,r=17,fs=17,extra='')=>{const c=k==='y'?['#f3b81a','#2a2000']:['#2b3a8c','#fff'];return `<circle r="${r}" fill="${c[0]}" stroke="#fff" stroke-width="3" ${extra}/><text y="${fs*.36}" text-anchor="middle" font-family="Segoe UI,Trebuchet MS,sans-serif" font-weight="800" font-size="${fs}" fill="${c[1]}">${n}</text>`};
+const SERIF="Georgia,'Palatino Linotype',serif";
+const SANS="'Segoe UI',Arial,sans-serif";
+// ===== base map projection for concepts B..E (1760 x 1160) =====
+const W=1760,H=1160,S=4;
+const bx=x=>FLIP?(X1-x)*S:(x-X0)*S, by=y=>FLIP?(y+110)*S:(Y1-y)*S;
+const bsm=(pts)=>{const q=pts.map(([x,y])=>[bx(x),by(y)]);let d=`M${f1(q[0][0])} ${f1(q[0][1])}`;for(let i=0;i<q.length-1;i++){const a=q[i-1]||q[i],b=q[i],c=q[i+1],e=q[i+2]||c;d+=`C${f1(b[0]+(c[0]-a[0])/6)} ${f1(b[1]+(c[1]-a[1])/6)} ${f1(c[0]-(e[0]-b[0])/6)} ${f1(c[1]-(e[1]-b[1])/6)} ${f1(c[0])} ${f1(c[1])}`}return d};
+const flipSign=()=>FLIP?-1:1;// =====================================================================
+// D. CAMP BY DAY AND BY NIGHT
+// =====================================================================
+function conceptD(day){
+ sd=7;const sx=day?'Day':'Night';
+ const u=n=>`url(#${n}${sx})`;
+ const g=day?'':`filter="${u('glow')}"`;
+ const stops=a=>a.map(([o,c,op])=>`<stop offset="${o}" stop-color="${c}"${op!=null?` stop-opacity="${op}"`:''}/>`).join('');
+ let s=`<defs><radialGradient id="bg${sx}" cx="22%" cy="14%" r="95%">${day?stops([[0,'#d6ec9a'],[.5,'#a9d07c'],[1,'#6fa45a']]):stops([[0,'#27436a'],[.5,'#14263f'],[1,'#070d18']])}</radialGradient>
+ <radialGradient id="fire${sx}">${stops([[0,'#ffd27a',.95],[.35,'#ff8a2e',.55],[1,'#ff6a00',0]])}</radialGradient>
+ <radialGradient id="lamp${sx}">${stops([[0,'#ffe7a0',.8],[1,'#ffd070',0]])}</radialGradient>
+ <linearGradient id="river${sx}" x1="0" y1="0" x2="1" y2="0">${day?stops([[0,'#4b9fc4'],[.5,'#7fcbe0'],[1,'#4b9fc4']]):stops([[0,'#0b2a44'],[.5,'#1c4d73'],[1,'#0b2a44']])}</linearGradient>
+ <filter id="glow${sx}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+ <rect width="${W}" height="${H}" fill="${u('bg')}"/>`;
+ if(!day)for(let i=0;i<110;i++){const x=rnd()*W,y=rnd()*H;if(Math.hypot(x-W/2,y-H/2)<420)continue;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${(rnd()*1.6+.5).toFixed(1)}" fill="#fff" class="tw" style="animation-delay:${(-rnd()*3).toFixed(1)}s"/>`}
+ const rv=bsm(riverLine);
+ if(day)s+=`<path d="${rv}" stroke="#d9c48f" stroke-width="150" fill="none" stroke-linecap="round" opacity=".9"/><path d="${rv}" stroke="#8fc07a" stroke-width="120" fill="none" stroke-linecap="round" opacity=".5"/><path d="${rv}" stroke="#3b86ad" stroke-width="86" fill="none" stroke-linecap="round"/><path d="${rv}" stroke="${u('river')}" stroke-width="68" fill="none" stroke-linecap="round"/><path d="${rv}" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="10 40" stroke-linecap="round" class="flow" opacity=".75"/><path d="${rv}" stroke="#fff" stroke-width="2.4" fill="none" stroke-dasharray="3 70" stroke-linecap="round" class="flow" style="animation-duration:8s" transform="translate(6 0)" opacity=".95"/>`;
+ else s+=`<path d="${rv}" stroke="#0b1a14" stroke-width="170" fill="none" stroke-linecap="round" opacity=".7"/><path d="${rv}" stroke="#1c2d33" stroke-width="96" fill="none" stroke-linecap="round"/><path d="${rv}" stroke="${u('river')}" stroke-width="68" fill="none" stroke-linecap="round"/><path d="${rv}" stroke="#7fa8cf" stroke-width="3" fill="none" stroke-dasharray="10 40" stroke-linecap="round" class="flow" opacity=".7"/><path d="${rv}" stroke="#e8f1ff" stroke-width="2.4" fill="none" stroke-dasharray="3 70" stroke-linecap="round" class="flow" style="animation-duration:8s" transform="translate(6 0)" opacity=".9"/>`;
+ s+=`<ellipse cx="${bx(-25)}" cy="${by(30)}" rx="470" ry="380" fill="${day?'#bfe08f':'#1b3626'}" opacity="${day?.6:.55}"/><ellipse cx="${bx(70)}" cy="${by(7)}" rx="150" ry="122" fill="${day?'#dcc99c':'#3b3a2c'}" opacity="${day?.9:.7}"/>`;
+ paths.forEach((p,i)=>s+=`<path d="${bsm(p)}" stroke="${day?'#cdb98a':'#4d4a3a'}" stroke-width="${i?15:22}" fill="none" stroke-linecap="round"/><path d="${bsm(p)}" stroke="${day?'#eadcb4':'#7a6f52'}" stroke-width="${i?6:9}" fill="none" stroke-linecap="round" opacity="${day?.85:.6}"/>`);
+ s+=`<path d="${bsm([...course,course[0],course[1]])}" stroke="${day?'#fff':'#ffe7a0'}" stroke-width="3" fill="none" stroke-dasharray="2 14" stroke-linecap="round" opacity="${day?.75:.5}"/>`;
+ const fx=bx(FIRE[0]),fy=by(FIRE[1]);
+ if(!day){
+  s+=`<circle cx="${fx}" cy="${fy}" r="230" fill="${u('fire')}" class="flick" opacity=".75"/>`;
+  [[0,0],[-40,12],[14,41],[-67,21],[-114,-10],[-27,136],[-13,59],[40,6],[-49,71],[-68,111]].forEach(([x,y])=>s+=`<circle cx="${bx(x)}" cy="${by(y)}" r="${70+((x*7)%30)}" fill="${u('lamp')}" opacity=".55" class="flick" style="animation-delay:${(-Math.abs(x)%3).toFixed(1)}s"/>`);
+ }
+ TR.forEach(([x,y,sz,t,rip])=>{const X=bx(x),Y=by(y),r=19*sz;const near=Math.hypot(x-FIRE[0],y-FIRE[1])<60;
+  const base=day?(near?'#58a04a':rip?'#2f8a58':['#3a8d45','#4a9c4c','#2f7d3e'][t%3]):(near?'#2b3a22':rip?'#0f2a22':'#12261c');
+  const hi=day?(near?'#8bc760':['#62b055','#74bd5e'][t%2]):(near?'#3f5430':'#1a3a2a');
+  s+=`<g ${Math.floor(x*3)%6===0?'class="sway"':''}><ellipse cx="${X+9}" cy="${Y+5}" rx="${r*1.1}" ry="${r*.4}" fill="${day?'#1c3a1a':'#000'}" opacity="${day?.22:.4}"/><circle cx="${X}" cy="${Y-r*1.1}" r="${r}" fill="${base}"/><circle cx="${X-r*.32}" cy="${Y-r*1.3}" r="${r*.7}" fill="${hi}"/><path d="M${X-r*.85} ${Y-r*1.35}A${r} ${r} 0 0 1 ${X-r*.1} ${Y-r*2.05}" stroke="${day?'#fff6b0':'#7aa6d8'}" stroke-width="2.4" fill="none" opacity="${day?.5:.55}" stroke-linecap="round"/></g>`});
+ const sh=day?.22:.4;
+ const bld=(x,y,w,h,roof,win=true)=>{const X=bx(x)-w/2,Y=by(y)-h/2;return `<ellipse cx="${X+w/2+14}" cy="${Y+h+10}" rx="${w*.7}" ry="9" fill="#000" opacity="${sh}"/><rect x="${X}" y="${Y}" width="${w}" height="${h}" fill="${day?'#efe4c8':'#3a3a44'}"/><polygon points="${X-6},${Y+4} ${X+w+6},${Y+4} ${X+w+16},${Y-14} ${X+10},${Y-14}" fill="${roof}"/><polygon points="${X+10},${Y-14} ${X+w+16},${Y-14} ${X+w+13},${Y-19} ${X+13},${Y-19}" fill="${day?'#fff':'#9fb8d8'}" opacity="${day?.4:.55}"/>${win?(day?`<rect x="${X+8}" y="${Y+9}" width="11" height="10" fill="#8fbddb" stroke="#fff" stroke-width="1.5"/><rect x="${X+w-19}" y="${Y+9}" width="11" height="10" fill="#8fbddb" stroke="#fff" stroke-width="1.5"/>`:`<rect x="${X+8}" y="${Y+9}" width="11" height="10" fill="#ffd070" ${g} class="flick"/><rect x="${X+w-19}" y="${Y+9}" width="11" height="10" fill="#ffd070" ${g} class="flick" style="animation-delay:-.7s"/>`):''}`};
+ s+=bld(...at('D'),60,40,day?'#3f78b8':'#35557e');
+ SMALL.forEach(([x,y])=>s+=bld(x,y,24,17,day?'#b5705a':'#52586a',false));
+ s+=bld(WC2[0],WC2[1],64,24,day?'#7a6a9a':'#4c566a',false);
+ WC1.forEach(([x,y])=>s+=`<rect x="${bx(x)-11}" y="${by(y)-9}" width="22" height="17" fill="${day?'#e2ddcc':'#43434c'}" stroke="${day?'#a49e8b':'#6a6a76'}" stroke-width="2"/>`);
+ // main shelter: big open roof on posts
+ const lg=at('long'),LX=bx(lg[0]),LY=by(lg[1]);
+ s+=`<ellipse cx="${LX+14}" cy="${LY+20}" rx="90" ry="10" fill="#000" opacity="${sh}"/><rect x="${LX-64}" y="${LY-18}" width="128" height="30" fill="${day?'#cdb48a':'#2a2420'}"/>`;
+ for(let i=0;i<7;i++)s+=`<rect x="${LX-62+i*20}" y="${LY-18}" width="4" height="30" fill="${day?'#8a6a48':'#1a1512'}"/>`;
+ s+=`<polygon points="${LX-74},${LY-14} ${LX-50},${LY-46} ${LX+74},${LY-46} ${LX+70},${LY-14}" fill="${day?'#b7684b':'#5a4a3e'}"/><polygon points="${LX-50},${LY-46} ${LX+74},${LY-46} ${LX+72},${LY-51} ${LX-48},${LY-51}" fill="${day?'#fff':'#9fb8d8'}" opacity="${day?.4:.5}"/>`;
+ const bunt=['#e8735a','#f0b94b','#4f9ec9','#7ab86a'];
+ for(let i=0;i<14;i++)s+=day?`<circle cx="${LX-66+i*10.4}" cy="${LY-12+Math.sin(i)*2}" r="3.6" fill="${bunt[i%4]}"/>`:`<circle cx="${LX-66+i*10.4}" cy="${LY-12+Math.sin(i)*2}" r="3.6" fill="#ffd070" ${g} class="tw" style="animation-delay:${(-i*.23).toFixed(2)}s"/>`;
+ const sc=at('sec'),SX=bx(sc[0]),SY=by(sc[1]);
+ s+=`<rect x="${SX-30}" y="${SY-12}" width="60" height="20" fill="${day?'#cdb48a':'#2a2420'}"/><polygon points="${SX-38}, ${SY-10} ${SX-24},${SY-32} ${SX+38},${SY-32} ${SX+34},${SY-10}" fill="${day?'#b7684b':'#5a4a3e'}"/>${day?'':`<circle cx="${SX}" cy="${SY-4}" r="3.4" fill="#ffd070" ${g} class="tw"/>`}`;
+ // tents: each on its own pale concrete slab, bright colours, so they read apart from the shelter
+ const tc=['#e8735a','#f0b94b','#4f9ec9','#7ab86a'];
+ SLABS.forEach(([x,y],i)=>{const X=bx(x),Y=by(y);
+  s+=`<rect x="${X-20}" y="${Y-12}" width="40" height="30" rx="3" fill="${day?'#d6d3c8':'#3c3f44'}" stroke="${day?'#a9a699':'#565a60'}" stroke-width="2"/><ellipse cx="${X+7}" cy="${Y+12}" rx="20" ry="5" fill="#000" opacity="${sh}"/>`;
+  s+=day?`<path d="M${X-17} ${Y+10}L${X} ${Y-20}L${X+17} ${Y+10}Z" fill="${tc[i%4]}"/><path d="M${X} ${Y-20}L${X+17} ${Y+10}L${X+3} ${Y+10}Z" fill="#000" opacity=".2"/><path d="M${X-4} ${Y+10}L${X} ${Y-2}L${X+4} ${Y+10}Z" fill="#3a2a1a" opacity=".55"/>`
+   :`<path d="M${X-17} ${Y+10}L${X} ${Y-20}L${X+17} ${Y+10}Z" fill="${['#ffb347','#ffc15e','#ff9f3a'][i%3]}" class="flick" style="animation-delay:${(-i*.4).toFixed(1)}s" ${g}/><path d="M${X} ${Y-20}L${X+17} ${Y+10}L${X+3} ${Y+10}Z" fill="#7a3a10" opacity=".45"/>`});
+ // play area
+ {const c=at('chess'),X=bx(c[0]),Y=by(c[1]);
+  s+=`<rect x="${X-92}" y="${Y-62}" width="184" height="124" rx="14" fill="${day?'#d8c294':'#3b3226'}"/><rect x="${X-80}" y="${Y-50}" width="60" height="62" fill="${day?'#d9644a':'#6a3a2c'}"/><rect x="${X-78}" y="${Y+18}" width="56" height="34" fill="${day?'#4aa05a':'#1f4a32'}"/>`;
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++)s+=`<rect x="${X+2+i*10}" y="${Y-42+j*10}" width="10" height="10" fill="${(i+j)%2?(day?'#2a2a30':'#1c1c24'):(day?'#f1ede0':'#8d8a80')}"/>`}
+ const cp=at('car');
+ s+=`<g transform="translate(${bx(cp[0])-6} ${by(cp[1])+8})"><ellipse cx="8" cy="12" rx="30" ry="7" fill="#000" opacity="${sh}"/><rect x="-24" y="-9" width="48" height="19" rx="6" fill="${day?'#c9453a':'#5b6270'}"/><rect x="-10" y="-7" width="24" height="12" rx="4" fill="${day?'#cfe6f5':'#8aa3bf'}"/>${day?'':`<circle cx="-24" cy="-3" r="4" fill="#ffe7a0" ${g}/><circle cx="-24" cy="5" r="4" fill="#ffe7a0" ${g}/>`}</g>`;
+ // fire pit beside the play area
+ s+=`<ellipse cx="${fx}" cy="${fy}" rx="34" ry="25" fill="${day?'#cbbf9f':'#3a2a1c'}" stroke="${day?'#8c8070':'#6a5238'}" stroke-width="3"/>`;
+ if(day){
+  s+=`<ellipse cx="${fx}" cy="${fy}" rx="20" ry="14" fill="#4a3a2c"/>`;
+  for(let i=0;i<6;i++)s+=`<circle cx="${fx+(rnd()-.5)*14}" cy="${fy-8}" r="${5+rnd()*4}" fill="#d5d5d0" class="spark" opacity=".55" style="--dx:${((rnd()-.5)*40).toFixed(0)}px;animation-delay:${(-i*.9).toFixed(1)}s;animation-duration:5.4s"/>`;
+ } else {
+  s+=`<g transform="translate(${fx} ${fy+6})"><g class="flame" ${g}><path d="M0 0c-14 -8 -6 -24 0 -34c7 10 14 26 0 34z" fill="#ff8a2e"/><path d="M0 0c-6 -4 -3 -14 0 -20c4 6 7 15 0 20z" fill="#ffe27a"/></g></g>`;
+  for(let i=0;i<14;i++)s+=`<circle cx="${fx+(rnd()-.5)*20}" cy="${fy-6}" r="${1.6+rnd()*2}" fill="#ffc15e" class="spark" style="--dx:${((rnd()-.5)*60).toFixed(0)}px;animation-delay:${(-rnd()*3).toFixed(1)}s;animation-duration:${(2+rnd()*2).toFixed(1)}s" ${g}/>`;
+ }
+ for(let i=0;i<6;i++){const a=i*Math.PI/3+.3;s+=`<rect x="${fx+Math.cos(a)*44-8}" y="${fy+Math.sin(a)*30-4}" width="16" height="8" rx="3" fill="${day?'#8a6a48':'#5b4028'}" transform="rotate(${(a*57).toFixed(0)} ${fx+Math.cos(a)*44} ${fy+Math.sin(a)*30})"/>`}
+ if(day){
+  // sun, clouds with shadows, birds, butterflies
+  [[160,130,1.1],[820,80,1.4],[1300,230,.9]].forEach(([x,y,k],i)=>s+=`<g class="cloud" style="animation-delay:${-i*45}s;animation-duration:${150+i*30}s"><g transform="translate(${x-300+90} ${y+330}) scale(${k})" fill="#14320f" opacity=".12"><ellipse rx="80" ry="26"/><ellipse cx="-34" cy="-14" rx="40" ry="24"/><ellipse cx="24" cy="-22" rx="46" ry="28"/></g><g transform="translate(${x-300} ${y}) scale(${k})" fill="#fff" opacity=".92"><ellipse rx="70" ry="22"/><ellipse cx="-34" cy="-14" rx="36" ry="22"/><ellipse cx="22" cy="-22" rx="42" ry="26"/></g></g>`);
+  [[300,2,50],[360,28,62],[1040,60,58]].forEach(([y,d,dur],i)=>s+=`<g class="cloud" style="animation-delay:${-d}s;animation-duration:${dur}s"><path transform="translate(0 ${y})" d="M0 0q7 -8 14 0q7 -8 14 0" stroke="#2c3a2a" stroke-width="2.6" fill="none" stroke-linecap="round" class="bobm"/></g>`);
+  for(let i=0;i<12;i++){const x=rnd()*W,y=H*.2+rnd()*H*.7;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="3.4" fill="${['#fff','#ffd36a','#ff9a5a','#fff'][i%4]}" stroke="#0003" stroke-width=".8" class="ff" style="--dx:${((rnd()-.5)*120).toFixed(0)}px;--dy:${((rnd()-.5)*80).toFixed(0)}px;animation-delay:${(-rnd()*7).toFixed(1)}s;animation-duration:${(6+rnd()*5).toFixed(1)}s"/>`}
+  s+=`<g transform="translate(${W-130} 130)"><circle r="100" fill="#fff6b8" opacity=".3" class="pulse"/><circle r="64" fill="#fff0a0" opacity=".6"/><circle r="40" fill="#ffe36a"/></g>`;
+ } else {
+  for(let i=0;i<34;i++){const x=rnd()*W,y=rnd()*H;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="2.6" fill="#d8ff7a" class="ff" style="--dx:${((rnd()-.5)*90).toFixed(0)}px;--dy:${((rnd()-.5)*70).toFixed(0)}px;animation-delay:${(-rnd()*7).toFixed(1)}s;animation-duration:${(5+rnd()*5).toFixed(1)}s" ${g}/>`}
+  s+=`<g class="shoot" style="animation-delay:-3s"><line x1="${W-200}" y1="90" x2="${W-120}" y2="60" stroke="#fff" stroke-width="3" stroke-linecap="round" ${g}/></g>`;
+  s+=`<circle cx="${W-130}" cy="130" r="40" fill="#f6f0d0" ${g} opacity=".9"/><circle cx="${W-118}" cy="122" r="36" fill="#14263f"/>`;
+ }
+ // pins: tents and main shelter get clearly separate spots
+ const off={slabs:[0,62],chess:[0,76],car:[0,-62],long:[0,-80],D:[0,-58],sec:[0,-42],riv:[0,-40],course:[0,0],track:[34,0],wc:[-70,10],fire:[0,-46]};
+ PLACES.forEach(p=>{let [dx,dy]=off[p.id]||[0,-50];if(FLIP)dx=-dx;
+  const pc=p.k==='b'?['#3a4fb8','#fff']:['#ffc94a','#2a1a00'];
+  s+=mk(p.id,`<text y="6" text-anchor="middle" font-family="${SANS}" font-weight="700" font-size="17" fill="${day?'#fff':'#ffe9b0'}" stroke="${day?'#2c4a22':'#0a1220'}" stroke-width="5" paint-order="stroke" ${g}>${p.name}</text>`,`translate(${bx(p.at[0])+dx} ${by(p.at[1])+dy})`)});
+ s+=`<g transform="translate(50 50)"><text font-family="${SANS}" font-weight="800" font-size="52" fill="${day?'#1f4a2a':'#ffe9b0'}" ${day?'stroke="#fff" stroke-width="6" paint-order="stroke"':g}>Kuzipa Camp</text><text y="34" font-family="${SANS}" font-size="20" fill="${day?'#2f5a38':'#9fb8d8'}" letter-spacing="6" ${day?'stroke="#fff" stroke-width="5" paint-order="stroke"':''}>${day?'BY DAY':'AFTER DARK'}</text></g>`;
+ return {svg:s,vb:`0 0 ${W} ${H}`}}
+// ===== mount =====
+const stage=document.getElementById('stage'),chips=document.getElementById('chips'),cap=document.getElementById('cap'),dn=document.getElementById('dn');
+let day=(h=>h>=6&&h<18)(new Date().getHours());
+const CAPS={true:'Daytime: sunshine, drifting clouds and their shadows, birds, butterflies, sparkling river, and a thin wisp of smoke from the fire pit beside the play area.',false:'After dark: a glowing campfire beside the play area, lit windows, tents lit from inside, fireflies and a moonlit river.'};
+function apply(){[...stage.children].forEach(v=>v.classList.toggle('on',(v.dataset.day==='true')===day));cap.textContent=CAPS[day];dn.textContent=day?'Switch to night':'Switch to day'}
+function renderAll(){stage.innerHTML='';[true,false].forEach(dm=>{const r=conceptD(dm);const v=document.createElementNS('http://www.w3.org/2000/svg','svg');v.setAttribute('viewBox',r.vb);v.setAttribute('role','img');v.setAttribute('aria-label','Kuzipa Camp map, '+(dm?'day':'night'));v.dataset.day=dm;v.innerHTML=r.svg;stage.appendChild(v)});
+ document.getElementById('orient').textContent=FLIP?'River on the right (north at the bottom): switch to north up':'North up: switch to river on the right';bindHover();apply()}
+PLACES.forEach(p=>{const d=document.createElement('div');d.className='chip';d.dataset.id=p.id;d.innerHTML=`<i class="${p.k==='b'?'b':''}"></i>${p.name}`;
+ d.onmouseenter=()=>document.querySelectorAll(`.mk[data-id="${p.id}"]`).forEach(x=>x.classList.add('hl'));d.onmouseleave=()=>document.querySelectorAll(`.mk[data-id="${p.id}"]`).forEach(x=>x.classList.remove('hl'));chips.appendChild(d)});
+function bindHover(){document.querySelectorAll('.mk').forEach(m=>{const c=chips.querySelector(`[data-id="${m.dataset.id}"]`);m.onmouseenter=()=>c.classList.add('hl');m.onmouseleave=()=>c.classList.remove('hl')})}
+document.getElementById('orient').onclick=()=>{FLIP=!FLIP;renderAll()};
+dn.onclick=()=>{day=!day;apply()};
+const APPID={slabs:'tents',chess:'play-area',car:'car-park',long:'main-shelter',D:'kitchen',sec:'secondary-shelter',riv:'riverside',course:'obstacle-course',wc:'toilets',fire:'fire-pit'};
+const MAPID=Object.fromEntries(Object.entries(APPID).map(([k,v])=>[v,k]));
+function select(appId){document.querySelectorAll('.mk.sel').forEach(x=>x.classList.remove('sel'));const m=MAPID[appId];if(!m)return;const el=document.querySelector('svg.on .mk[data-id="'+m+'"]');if(!el)return;el.classList.add('sel');const svg=el.ownerSVGElement,r=el.getBoundingClientRect();stage.scrollBy({left:r.left+r.width/2-innerWidth/2,behavior:'smooth'})}
+stage.addEventListener('click',e=>{const m=e.target.closest('.mk');if(!m)return;const id=APPID[m.dataset.id];if(!id)return;select(id);parent.postMessage({type:'kuzipa-place',id},'*')});
+addEventListener('message',e=>{const d=e.data||{};if(d.type==='kuzipa-select')select(d.id);if(d.type==='kuzipa-day'){day=!!d.day;apply()}});
+const q=new URLSearchParams(location.search);if(q.has('day'))day=q.get('day')==='1';
+renderAll();
+if(q.get('flip')==='0'){FLIP=false;renderAll()}
+</script>
+</body>
+</html>

@@ -110,3 +110,13 @@ export function holdToReveal({ secret, hint = 'Hold to reveal', autoHideMs = 300
 }
 
 export const emptyState = (title, body) => h('div', { class: 'card', style: 'text-align:center' }, h('h3', { text: title }), h('p', { class: 'muted', text: body }));
+
+// Confetti burst. Skipped when the phone asks for reduced motion.
+export function celebrate(root = document.body, n = 46) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colours = ['#FFD65A', '#FF9F4A', '#E8574B', '#E0446A', '#7A4BD6', '#35C48B'];
+  const box = h('div', { class: 'confetti', 'aria-hidden': 'true' });
+  for (let i = 0; i < n; i++) box.append(h('i', { style: `left:${Math.random() * 100}%;background:${colours[i % colours.length]};--dx:${(Math.random() - .5) * 160}px;--rot:${Math.random() * 720}deg;animation-delay:${Math.random() * .25}s` }));
+  root.append(box);
+  setTimeout(() => box.remove(), 2200);
+}

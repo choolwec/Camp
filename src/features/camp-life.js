@@ -1,6 +1,6 @@
 // The camp life screens: join a team, points board, stamp hunt, people met, awards, fire words, letter, wrapped.
 // mount(root, ctx) -> { destroy }. ctx: content(), now(), store, back(), go(id), getMe(), setMe(m), record(partial), events().
-import { h, screen, card, button, chip, emptyState, toast } from '../ui/components.js';
+import { h, screen, card, button, chip, emptyState, toast, celebrate } from '../ui/components.js';
 import { newId } from '../lib/ids.js';
 import { formatCode } from '../lib/teamcode.js';
 import { pack, createAssembler, qrSvg, scan } from '../lib/qrcodec.js';
@@ -56,7 +56,7 @@ export async function hunt(root, ctx) {
     if (r.already) { msg.textContent = 'You already found that one.'; return; }
     await ctx.record({ type: 'stamp', cid: me.cid, who: me.name, team: me.teamId, ref: r.station.id, reason: 'Stamp hunt' });
     await ctx.record({ type: 'points', cid: me.cid, who: me.name, team: me.teamId, pts: r.station.points, reason: `Station ${r.station.id}`, ref: r.station.id, meta: { cat: 'hunt' } });
-    input.value = ''; msg.textContent = `Found it! +${r.station.points} points for your team.`; toast('Station found'); paint();
+    input.value = ''; msg.textContent = `Found it! +${r.station.points} points for your team.`; toast('Station found'); celebrate(); paint();
   };
   paint();
   return out(root, ctx, 'Stamp hunt', card([input, msg, button('Check codeword', { kind: 'sun', block: true, onClick: submit })]), list);
@@ -140,8 +140,18 @@ export async function wrappedPage(root, ctx) {
   const me = await ctx.getMe(); if (!me) return needJoin(root, ctx);
   const [camp, huntData] = await Promise.all([ctx.content('camp'), ctx.content('hunt')]);
   const w = wrapped(ctx.events(), me.cid, camp, huntData, me.name);
-  return out(root, ctx, 'Camp Wrapped', card([h('h2', { text: `${w.name}'s camp` }), h('p', { text: `${w.points} points earned for your team` }), h('p', { text: `${w.stamps} of ${w.stations} stations found` }), h('p', { text: `${w.met} people met` }), h('p', { text: `${w.games} game turns` })], { hero: true }),
-    w.badges.length ? card([h('h3', { text: 'Badges' }), ...w.badges.map((b) => h('p', { text: `${b.name}: ${b.text}` }))]) : emptyState('No badges yet', 'Find stations, meet people and play games to earn them.'));
+  const team = camp.teams.find((t) => t.id === me.teamId);
+  const slide = (big, lab, hint = true) => h('section', {}, h('div', { class: 'num', text: String(big) }), h('div', { class: 'lab', text: lab }), hint ? h('div', { class: 'hint', text: 'Swipe up' }) : null);
+  const badges = w.badges.length ? w.badges.map((b) => b.name).join(', ') : 'Keep going';
+  const story = h('div', { class: 'story' },
+    h('section', {}, h('div', { class: 'lab', text: `${w.name}'s camp` }), h('div', { class: 'num', text: `${team.symbol}` }), h('div', { class: 'lab', text: `Team ${team.name}. Higher Ground 2026.` }), h('div', { class: 'hint', text: 'Swipe up' })),
+    slide(w.points, 'points earned for your team'),
+    slide(w.stamps, `of ${w.stations} stations found`),
+    slide(w.met, 'people met'),
+    h('section', {}, h('div', { class: 'num', text: String(w.badges.length) }), h('div', { class: 'lab', text: w.badges.length === 1 ? 'badge earned' : 'badges earned' }), h('p', { class: 'lab', style: 'font-size:1.1rem', text: badges })));
+  root.replaceChildren(story, button('Close', { kind: 'ghost storyclose', onClick: ctx.back }));
+  celebrate();
+  return { destroy() { root.replaceChildren(); } };
 }
 
 export const LIFE_PAGES = { join, points: pointsBoard, hunt, people, awards, 'fire-words': fireWords, letter, wrapped: wrappedPage };

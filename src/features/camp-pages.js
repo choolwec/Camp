@@ -94,14 +94,31 @@ export async function announcements(root, ctx) {
   return page(root, ctx, 'Announcements', a.length ? a.map((x) => card([h('h3', { text: x.title }), h('p', { text: x.body }), x.t ? h("p", { class: "muted", text: x.t.slice(0, 16).replace("T", " ") }) : null])) : emptyState('Nothing yet', 'Leaders post updates here.'));
 }
 
-// Map page: list of places with tap-a-place cards. When x and y are supplied the camp map component is shown above (ctx.mapComponent).
+// Map page: the illustrated Kuzipa map (day and night) with tappable places. Tapping a place on the map or in the list shows its card.
 export async function places(root, ctx) {
   const pl = (await ctx.content('places')).places;
+  const timed = await scheduleModel(ctx);
+  const hour = Number(localParts(ctx.now()).time.slice(0, 2));
+  let day = hour >= 6 && hour < 18;
+  const src = new URL('./map/kuzipa-map.html', import.meta.url).href;
+  const frame = h('iframe', { class: 'mapframe', title: 'Illustrated map of Kuzipa Camp. Swipe sideways to look around, tap a place for details.', loading: 'eager', src: `${src}?embed=1&day=${day ? 1 : 0}` });
   const detail = h('div');
-  const show = (p) => detail.replaceChildren(card([h('h3', { text: p.name }), h('p', { text: p.blurb }), h('p', { class: 'muted', text: (p.tags || []).join(', ') })], { hero: true }));
-  const list = h('div', {}, ...pl.map((p) => card([h('h3', { text: p.name }), h('p', { class: 'muted', text: p.blurb })], { onClick: () => show(p), label: p.name })));
-  const mapEl = pl.every((p) => p.x != null && p.y != null) && ctx.mapComponent ? ctx.mapComponent(pl, show) : null;
-  return page(root, ctx, 'Camp map', mapEl, detail, list);
+  const send = (m) => frame.contentWindow?.postMessage(m, '*');
+  const show = (p, fromMap) => {
+    const now = ctx.now();
+    const here = timed.filter((i) => i.place === p.id);
+    const cur = here.find((i) => i.startMs <= now && now < i.endMs), nxt = here.find((i) => i.startMs > now);
+    const line = cur ? `Happening here now: ${cur.title}` : nxt ? `Next here: ${nxt.title}, ${formatTime(nxt.startMs)} on ${dayLabel(nxt.day).split(' ')[0]}` : null;
+    detail.replaceChildren(card([h('h3', { text: p.name }), h('p', { text: p.blurb }), line ? h('p', { class: 'eyebrow', text: line }) : null], { hero: true }));
+    detail.firstChild.classList.add('placecard');
+    if (!fromMap) send({ type: 'kuzipa-select', id: p.id });
+  };
+  const onMsg = (e) => { if (e.data?.type === 'kuzipa-place') { const p = pl.find((x) => x.id === e.data.id); if (p) show(p, true); } };
+  addEventListener('message', onMsg);
+  const toggle = button(day ? 'Show night' : 'Show day', { kind: 'ghost', onClick: () => { day = !day; send({ type: 'kuzipa-day', day }); toggle.textContent = day ? 'Show night' : 'Show day'; } });
+  const list = h('div', { class: 'stack' }, ...pl.map((p) => card([h('h3', { text: p.name }), h('p', { class: 'muted', text: p.blurb })], { onClick: () => { show(p); scrollTo({ top: 0, behavior: 'smooth' }); }, label: p.name })));
+  const p = page(root, ctx, 'Camp map', frame, h('div', { class: 'mapbar' }, toggle), detail, h('p', { class: 'muted', text: 'Drawn from satellite images, so positions can be a few metres out. The obstacle course is hidden by trees, so it is only approximate.' }), list);
+  return { destroy() { removeEventListener('message', onMsg); p.destroy(); } };
 }
 
 export const PAGES = { 'whats-next': whatsNext, schedule, meals, packing, rules, 'getting-there': gettingThere, emergency, announcements, places };
