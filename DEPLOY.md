@@ -27,3 +27,11 @@ What the public key can do: add a registration, and add or read points events (f
 - Run `npm test` and the checks in `tests/browser`. Then open the live address on about 10 real phones, install it, switch to airplane mode and confirm it still opens and a game works.
 - Decide how long registration details are kept and delete them from the dashboard after that date. Check the Data Protection Act 2021 requirements against the official text before collecting parents' details.
 - Print the paper programme as a backup. The camp must not depend on the app.
+
+## Working with no signal at camp (confirmed: there is none)
+Everything campers use works offline once the app is installed. Do these while still on signal:
+1. Every camper opens the live address, adds it to the Home Screen, and opens it once. More, then Offline check, must say **Ready for camp**.
+2. Registration needs signal, so it happens before camp. Nothing at camp talks to Supabase.
+3. Points on one phone stay on that phone until shared. Campers open **Team points, Send my scores** and a leader scans the codes with **Scan a code**. Leaders open **More, Leader tools** to add bonus points, show a **leaderboard code** that campers scan, and post **news codes**.
+4. **Leader PIN:** pick a PIN of 4 or more digits and run `node tools/leader-pin.mjs <PIN>`. Paste the printed value into `src/content/camp.json` as `"leaderPinHash"`, commit and push. Only the hash is stored. This is a convenience lock for a friendly game, not strong security, so do not reuse a PIN you use anywhere else. Until it is set, Leader tools stay locked.
+5. Do a trial at the church: two phones in airplane mode, send scores, scan, check the leaderboard code.

@@ -1,6 +1,7 @@
 // Camp information pages. Each page is mount(root, ctx) -> { destroy }.
 // ctx: { content(name), now(), store, back(), go(pageId) }. Items marked todo show "To be confirmed".
-import { h, screen, card, chip, tabs, emptyState, button } from '../ui/components.js';
+import { h, screen, card, chip, tabs, emptyState, button, progress, celebrate } from '../ui/components.js';
+import { icon } from '../ui/icons.js';
 import { withTimes, currentAndNext, countdown, localParts, formatTime, toEpoch } from '../lib/time.js';
 
 const TBC = () => h('span', { class: 'chip', text: 'To be confirmed' });
@@ -37,14 +38,27 @@ export async function whatsNext(root, ctx) {
   return { destroy() { clearInterval(t); p.destroy(); } };
 }
 
+const KIND_ICON = { travel: 'car', worship: 'flame', meal: 'meals', night: 'moon', free: 'sun', activity: 'games' };
+const ico = (name, cls = 'ib') => h('span', { class: cls, html: icon(name) });
+const mealIcon = (t) => (/breakfast/i.test(t) ? 'sun' : /lunch/i.test(t) ? 'meals' : 'moon');
+
 export async function schedule(root, ctx) {
   const timed = await scheduleModel(ctx);
   const days = [...new Set(timed.map((i) => i.day))];
   const today = localParts(ctx.now()).date;
   let sel = days.includes(today) ? today : days[0];
-  const list = h('div'), label = h('p', { class: 'muted' });
-  const paint = () => { label.textContent = dayLabel(sel); list.replaceChildren(...timed.filter((i) => i.day === sel).map((i) =>
-    card([h('div', { class: 'eyebrow', text: `${formatTime(i.startMs)} to ${formatTime(i.endMs)}` }), h('h3', { text: i.title }), i.todo ? TBC() : null]))); };
+  const list = h('div', { class: 'tl' }), label = h('p', { class: 'daylabel' });
+  const paint = () => {
+    const now = ctx.now();
+    label.textContent = dayLabel(sel);
+    list.replaceChildren(...timed.filter((i) => i.day === sel).map((i) => {
+      const st = i.endMs <= now ? 'done' : i.startMs <= now ? 'now' : 'later';
+      return h('div', { class: `tli ${st}` },
+        h('div', { class: 'tt' }, formatTime(i.startMs), h('small', { text: formatTime(i.endMs) })), h('span', { class: 'dot' }),
+        h('div', { class: 'tb' }, h('div', { class: 'row' }, ico(KIND_ICON[i.kind] || 'games'), h('h3', { text: i.title })), h('div', { class: 'row tags' }, st === 'now' ? h('span', { class: 'chip hot', text: 'Happening now' }) : st === 'done' ? h('span', { class: 'muted', text: 'Done' }) : null, i.todo ? TBC() : null)));
+    }));
+    list.querySelector('.now')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
   const bar = tabs(days.map((d) => ({ id: d, label: dayLabel(d).split(' ')[0] })), sel, (d) => { sel = d; paint(); });
   paint();
   return page(root, ctx, 'Schedule', bar, label, list);
@@ -52,39 +66,46 @@ export async function schedule(root, ctx) {
 
 export async function meals(root, ctx) {
   const info = await ctx.content('info');
-  return page(root, ctx, 'Meals', ...info.meals.map((m) => card([h('div', { class: 'eyebrow', text: `${dayLabel(m.day)}, ${m.start}` }), h('h3', { text: m.title }), h('p', { text: m.menu }), m.todo ? TBC() : null])),
-    info.provided ? h('p', { class: 'muted', text: info.provided }) : null);
+  const byDay = new Map();
+  for (const m of info.meals) byDay.set(m.day, [...(byDay.get(m.day) || []), m]);
+  return page(root, ctx, 'Meals', ...[...byDay].flatMap(([d, ms]) => [h('div', { class: 'grouphead', text: dayLabel(d) }), ...ms.map((m) => card([h('div', { class: 'row' }, ico(mealIcon(m.title), 'ib big'), h('div', {}, h('div', { class: 'eyebrow', text: m.start }), h('h3', { text: m.title, style: 'margin:0' }))), h('p', { text: m.menu, style: 'margin:10px 0 0' }), m.todo ? TBC() : null]))]),
+    info.provided ? card([h('p', { text: info.provided })]) : null);
 }
 
 export async function packing(root, ctx) {
   const info = await ctx.content('info');
   const done = new Set(await ctx.store.get('packed', []));
-  const body = h('div');
+  const total = info.packing.reduce((n, g) => n + g.items.length, 0);
+  const meter = h('div', { class: 'packmeter' }), body = h('div');
+  const paintMeter = () => meter.replaceChildren(...[h('b', { text: `${done.size} of ${total} packed` }), progress((done.size / total) * 100), done.size === total ? h('p', { class: 'okline', text: 'All packed. Well done!' }) : null].filter(Boolean));
   const paint = () => body.replaceChildren(...info.packing.map((g) => card([h('h3', { text: g.group }),
-    ...g.items.map((it) => h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: done.has(it.id) ? '' : null, onChange: async (e) => { e.target.checked ? done.add(it.id) : done.delete(it.id); await ctx.store.set('packed', [...done]); } }), ` ${it.text}${it.must ? ' (must)' : ''}`))])));
-  paint();
-  return page(root, ctx, 'Packing list', body);
+    ...g.items.map((it) => h('label', { class: 'pk' }, h('input', { type: 'checkbox', checked: done.has(it.id) ? '' : null, onChange: async (e) => { e.target.checked ? done.add(it.id) : done.delete(it.id); await ctx.store.set('packed', [...done]); paintMeter(); if (done.size === total) celebrate(); } }), h('span', { class: 'box', html: icon('check') }), h('span', { text: it.text + (it.must ? ' (must)' : '') })))])));
+  paintMeter(); paint();
+  return page(root, ctx, 'Packing list', card([meter], { hero: true }), body);
 }
 
 export async function rules(root, ctx) {
   const info = await ctx.content('info');
-  return page(root, ctx, 'Camp rules', ...info.rules.map((r) => card([h('p', { text: r.text }), r.todo ? TBC() : null])));
+  return page(root, ctx, 'Camp rules', ...info.rules.map((r, i) => card([h('div', { class: 'row nowrap' }, h('span', { class: 'numdot', text: String(i + 1) }), h('div', {}, h('p', { text: r.text, style: 'margin:0 0 6px;font-weight:700' }), r.todo ? TBC() : null))])));
 }
 
 export async function gettingThere(root, ctx) {
   const t = (await ctx.content('info')).travel;
   const camp = await ctx.content('camp');
   const c = camp.location || {};
-  return page(root, ctx, 'Getting there', card([h('ol', {}, ...t.steps.map((s) => h('li', { text: s })))]),
-    card([h('h3', { text: 'Meeting point' }), h('p', { text: t.meetingPoint.text }), t.meetingPoint.todo ? TBC() : null]),
-    ...(t.contacts || []).map((x) => card([h('h3', { text: x.label }), x.phone ? h('a', { href: `tel:${x.phone}`, text: x.phone }) : TBC()])),
-    c.lat ? card([h('p', { text: `Kuzipa Campsite: ${c.lat}, ${c.lng}` })]) : null);
+  return page(root, ctx, 'Getting there',
+    card([h('div', { class: 'row nowrap' }, ico('pin', 'ib big'), h('div', {}, h('div', { class: 'eyebrow', text: 'Meeting point' }), h('h3', { text: t.meetingPoint.text, style: 'margin:0' }), t.meetingPoint.todo ? TBC() : null))], { hero: true }),
+    h('div', { class: 'tl route' }, ...t.steps.map((st, i) => h('div', { class: 'tli later' }, h('div', { class: 'tt', text: String(i + 1) }), h('span', { class: 'dot' }), h('div', { class: 'tb' }, h('p', { text: st, style: 'margin:0;font-weight:600' }))))),
+    ...(t.contacts || []).map((x) => card([h('div', { class: 'row' }, ico('alert', 'ib'), h('div', {}, h('h3', { text: x.label, style: 'margin:0' }), x.phone ? h('a', { class: 'callbtn', href: `tel:${x.phone}`, text: x.phone }) : TBC()))])),
+    c.lat ? card([h('div', { class: 'eyebrow', text: 'Kuzipa Campsite' }), h('p', { text: `${c.lat}, ${c.lng}`, style: 'margin:0;font-family:monospace;font-weight:700' }), h('p', { class: 'muted', text: 'About 45 km east of Lusaka, by the Chongwe River. Save these coordinates in your maps app before you leave signal.' })]) : null);
 }
 
 export async function emergency(root, ctx) {
   const e = (await ctx.content('info')).emergency;
-  return page(root, ctx, 'Emergency', card([h('h3', { text: 'Call' }), ...e.numbers.map((n) => h('p', {}, `${n.label}: `, n.phone ? h('a', { href: `tel:${n.phone}`, text: n.phone }) : TBC()))], { hero: true }),
-    card([h('h3', { text: 'What to say' }), h('ul', {}, ...e.say.map((s) => h('li', { text: s })))]),
+  return page(root, ctx, 'Emergency',
+    h('div', { class: 'sosbox' }, h('p', { class: 'sostext', text: 'Stay calm. Find a leader first if one is near.' })),
+    ...e.numbers.map((n) => (n.phone ? h('a', { class: 'sosbtn', href: `tel:${n.phone}` }, ico('alert', 'ib'), h('span', {}, h('small', { text: 'Call' }), n.label), h('b', { text: n.phone })) : h('div', { class: 'sosbtn off' }, ico('alert', 'ib'), h('span', {}, h('small', { text: 'Number to be confirmed' }), n.label)))),
+    card([h('h3', { text: 'What to say' }), h('ol', {}, ...e.say.map((s) => h('li', { text: s })))]),
     card([h('h3', { text: 'Where we are' }), h('p', { text: e.location })]),
     e.todo ? h('p', { class: 'muted', text: e.note }) : null);
 }
@@ -93,7 +114,9 @@ export async function announcements(root, ctx) {
   const base = (await ctx.content('announcements')).items;
   const extra = (await ctx.store.get('newsExtra', [])) || [];
   const a = [...extra, ...base].sort((x, y) => String(y.t).localeCompare(String(x.t)));
-  return page(root, ctx, 'Announcements', a.length ? a.map((x) => card([h('h3', { text: x.title }), h('p', { text: x.body }), x.t ? h("p", { class: "muted", text: x.t.slice(0, 16).replace("T", " ") }) : null])) : emptyState('Nothing yet', 'Leaders post updates here.'));
+  const paper = ['#FFF3A8', '#FFD0DC', '#C9ECFF', '#D4F5D0'];
+  return page(root, ctx, 'News', a.length ? h('div', { class: 'board' }, ...a.map((x, i) => h('article', { class: 'note', style: `--paper:${paper[i % 4]};--tilt:${(i % 2 ? 1 : -1) * (1 + (i % 3) * .6)}deg` }, h('span', { class: 'tack' }), h('h3', { text: x.title }), h('p', { text: x.body }), x.t ? h('small', { text: String(x.t).slice(0, 16).replace('T', ' ') }) : null))) : emptyState('Nothing yet', 'Leaders post updates here. You can also scan a news code.'),
+    button('Scan a news code', { kind: 'ghost', block: true, onClick: () => ctx.go('scan') }));
 }
 
 // Map page: the illustrated Kuzipa map (day and night) with tappable places. Tapping a place on the map or in the list shows its card.

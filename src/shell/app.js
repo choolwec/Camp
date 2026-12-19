@@ -48,7 +48,7 @@ const ctx = {
 const saveSettings = () => store.set('settings', settings);
 
 // The map is the home screen, so there is no tab bar. Pages show which place they belong to.
-const PLACE_OF = { schedule: ['Main Shelter', 'calendar'], announcements: ['Main Shelter', 'mail'], meals: ['Kitchen', 'meals'], points: ['Play Area', 'team'], people: ['Play Area', 'users'], hunt: ['Adventure Trail', 'pin'], 'fire-words': ['Riverside', 'pen'], letter: ['Riverside', 'pen'], 'getting-there': ['Car Park', 'car'], packing: ['Tents', 'camp'], join: ['Tents', 'camp'], awards: ['Quiet Corner', 'trophy'], wrapped: ['Quiet Corner', 'trophy'], rules: ['Washrooms', 'rules'], games: ['Fire Pit', 'games'], emergency: ['Help', 'alert'], more: ['Settings', 'more'], places: ['Map', 'map'], scan: ['Scan', 'qr'], share: ['Send scores', 'qr'], leader: ['Leaders', 'qr'] };
+const PLACE_OF = { schedule: ['Main Shelter', 'calendar'], announcements: ['Main Shelter', 'mail'], meals: ['Kitchen', 'meals'], points: ['Play Area', 'team'], people: ['Play Area', 'users'], hunt: ['Adventure Trail', 'pin'], 'fire-words': ['Riverside', 'pen'], letter: ['Riverside', 'pen'], 'getting-there': ['Car Park', 'car'], packing: ['Tents', 'camp'], join: ['Tents', 'camp'], awards: ['Quiet Corner', 'trophy'], wrapped: ['Quiet Corner', 'trophy'], rules: ['Washrooms', 'rules'], games: ['Fire Pit', 'games'], play: ['Fire Pit', 'games'], emergency: ['Help', 'alert'], more: ['Settings', 'more'], places: ['Map', 'map'], scan: ['Scan', 'qr'], share: ['Send scores', 'qr'], leader: ['Leaders', 'qr'] };
 function renderNav() {}
 
 const menu = (title, items, extra) => async (el) => {
@@ -199,10 +199,16 @@ const ROUTES = {
 };
 delete ROUTES['whats-next'];
 
+const PLACE_COLOUR = { 'Main Shelter': '#FFC94A', Kitchen: '#FF8FA8', 'Play Area': '#B79CFF', 'Adventure Trail': '#FFA95A', Riverside: '#6FD0F7', 'Car Park': '#B0C4CE', Tents: '#8BE09C', 'Quiet Corner': '#FFA8CB', Washrooms: '#8FDCD2', 'Fire Pit': '#FF8A4C', Help: '#FF6B6B', Settings: '#C5CCD6', Map: '#9ED8A0', Scan: '#7FC8FF', 'Send scores': '#7FC8FF', Leaders: '#FFD65A' };
+const SCENE = '<svg class="scene" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="318" cy="46" r="27" fill="#fff" opacity=".6"/><g class="drift"><ellipse cx="70" cy="40" rx="34" ry="11" fill="#fff" opacity=".55"/><ellipse cx="92" cy="33" rx="22" ry="10" fill="#fff" opacity=".55"/></g><g class="drift2"><ellipse cx="230" cy="26" rx="28" ry="9" fill="#fff" opacity=".45"/><ellipse cx="248" cy="21" rx="18" ry="8" fill="#fff" opacity=".45"/></g><path d="M0 150V100Q70 62 140 98T270 92T400 82V150z" fill="#000" opacity=".1"/><path d="M0 150V120Q90 92 190 118T400 108V150z" fill="#000" opacity=".16"/><g fill="#000" opacity=".2"><circle cx="30" cy="124" r="13"/><circle cx="52" cy="128" r="10"/><circle cx="350" cy="118" r="14"/><circle cx="376" cy="124" r="10"/></g></svg>';
 function tagPlace(id) {
   const pl = PLACE_OF[id]; const bar = root.querySelector('.topbar');
   if (!pl || !bar) return;
-  bar.before(h('div', { class: 'pagetag' }, h('span', { html: icon(pl[1]) }), `At ${pl[0] === 'Settings' || pl[0] === 'Map' || pl[0] === 'Help' ? pl[0] : 'the ' + pl[0]}`));
+  const banner = h('header', { class: 'banner', style: `--pc:${PLACE_COLOUR[pl[0]] || '#FFD65A'}` });
+  banner.innerHTML = SCENE;
+  banner.append(h('div', { class: 'pagetag' }, h('span', { html: icon(pl[1]) }), pl[0]), h('span', { class: 'bsticker', html: icon(pl[1]) }));
+  bar.before(banner); banner.append(bar);
+  document.body.style.setProperty('--pc', PLACE_COLOUR[pl[0]] || '#FFD65A');
 }
 async function route() {
   const [, id = 'home', arg] = location.hash.split('/');
@@ -210,6 +216,7 @@ async function route() {
   window.scrollTo(0, 0);
   renderNav(id);
   const fn = id === 'play' ? (el) => play(el, arg) : ROUTES[id] || home;
+  document.body.classList.toggle('playing', id === 'play');
   document.body.classList.toggle('onmap', id === 'home' || !ROUTES[id]);
   try { current = await fn(root, ctx); tagPlace(id); } catch (e) { root.replaceChildren(screen('Something went wrong', { back: ctx.back }, emptyState('This page could not open', String(e.message || e)))); }
 }

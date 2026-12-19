@@ -1,6 +1,7 @@
 // The camp life screens: join a team, points board, stamp hunt, people met, awards, fire words, letter, wrapped.
 // mount(root, ctx) -> { destroy }. ctx: content(), now(), store, back(), go(id), getMe(), setMe(m), record(partial), events().
-import { h, screen, card, button, chip, emptyState, toast, celebrate } from '../ui/components.js';
+import { h, screen, card, button, chip, emptyState, toast, celebrate, progress } from '../ui/components.js';
+import { icon } from '../ui/icons.js';
 import { newId } from '../lib/ids.js';
 import { formatCode } from '../lib/teamcode.js';
 import { pack, createAssembler, qrSvg, scan } from '../lib/qrcodec.js';
@@ -10,100 +11,88 @@ import { joinWithCode, redeem, board, tallyAwards, wrapped, badgesEarned, camper
 const out = (root, ctx, title, ...kids) => { root.replaceChildren(screen(title, { back: ctx.back }, ...kids)); return { destroy() { root.replaceChildren(); } }; };
 const needJoin = (root, ctx) => out(root, ctx, 'Join first', emptyState('Join your team first', 'Enter your team code card on the Join screen.'), button('Join a team', { kind: 'sun', block: true, onClick: () => ctx.go('join') }));
 
+const hue = (str) => { let n = 0; for (const c of String(str)) n = (n * 31 + c.charCodeAt(0)) % 360; return n; };
+const avatar = (name) => h('span', { class: 'avatar', style: `--h:${hue(name)}`, text: (String(name).trim()[0] || '?').toUpperCase() });
+
 export async function join(root, ctx) {
   const camp = await ctx.content('camp');
   const me = await ctx.getMe();
-  if (me) return out(root, ctx, 'Your team', teamCard(camp, me), button('Done', { block: true, onClick: ctx.back }));
+  if (me) {
+    const t = camp.teams.find((x) => x.id === me.teamId);
+    return out(root, ctx, 'Your team', h('div', { class: 'teamreveal', style: `--team:${t.colour}` }, h('div', { class: 'bigsym', text: t.symbol }), h('div', { class: 'eyebrow', text: `Welcome, ${me.name}` }), h('h2', { text: `Team ${t.name}` }), h('p', { class: 'mottoline', text: t.motto }), h('p', { class: 'muted', text: `Your code: ${formatCode(me.code)}` })), button('Back to the map', { kind: 'sun', block: true, onClick: ctx.back }));
+  }
   const name = h('input', { class: 'input', placeholder: 'Your first name', 'aria-label': 'Your name', autocomplete: 'off' });
-  const code = h('input', { class: 'input', placeholder: 'ABC-DEF', 'aria-label': 'Team code', autocapitalize: 'characters', autocomplete: 'off' });
-  const msg = h('p', { class: 'muted', role: 'alert' });
+  const code = h('input', { class: 'input codein', placeholder: 'ABC-DEF', 'aria-label': 'Team code', autocapitalize: 'characters', autocomplete: 'off', maxlength: '8' });
+  const msg = h('p', { class: 'warnline', role: 'alert' });
   const submit = async () => {
     const n = name.value.trim(); if (!n) { msg.textContent = 'Type your name first.'; return; }
     const r = joinWithCode(camp, code.value);
-    if (!r.ok) { msg.textContent = r.reason; return; }
+    if (!r.ok) { msg.textContent = r.reason; navigator.vibrate?.(30); return; }
     await ctx.setMe({ cid: newId(ctx.now()), name: n, teamId: r.team.id, code: r.code });
-    join(root, ctx);
+    await join(root, ctx); celebrate();
   };
-  return out(root, ctx, 'Join your team', card([h('label', {}, 'Name', name), h('label', {}, 'Team code from your card', code), msg, button('Join', { kind: 'sun', block: true, onClick: submit })]));
+  return out(root, ctx, 'Join your team', h('p', { class: 'lead', text: 'Your team code is on the card a leader gave you. Type it in to find out which team you are on.' }), card([h('label', { class: 'fld' }, 'Your name', name), h('label', { class: 'fld' }, 'Team code', code), msg, button('Find my team', { kind: 'sun', big: true, block: true, onClick: submit })]));
 }
-const teamCard = (camp, me) => { const t = camp.teams.find((x) => x.id === me.teamId); return card([h('div', { class: 'eyebrow', text: me.name }), h('h2', { text: `${t.symbol} ${t.name}` }), h('p', { text: t.motto }), h('p', { class: 'muted', text: `Code ${formatCode(me.code)}` })], { hero: true }); };
 
 export async function pointsBoard(root, ctx) {
   const [camp, rules] = await Promise.all([ctx.content('camp'), ctx.content('rules')]);
   const reveal = toEpochDT(camp.awardsReveal || '2026-12-26T20:00');
-  const body = h('div');
+  const body = h('div', { class: 'lanes' });
   const paint = () => {
     const b = board(ctx.events(), rules, camp, ctx.now(), reveal);
-    body.replaceChildren(b.hidden ? card([h('p', { text: 'The top three stay secret until Awards Night.' })], { hero: true }) : null,
-      ...b.rows.map((r) => card([h('div', { class: 'row' }, h('h3', { text: `${r.hidden ? '?' : r.rank}. ${r.team.symbol || ''} ${r.team.name}` }), h('strong', { text: r.total == null ? 'Hidden' : `${r.total} pts` }))])));
+    const max = Math.max(1, ...b.rows.map((r) => r.total || 0));
+    body.replaceChildren(...b.rows.map((r) => {
+      const hid = r.hidden, w = hid ? 62 : Math.max(10, ((r.total || 0) / max) * 100);
+      const lane = h('div', { class: `lane${hid ? ' secret' : ''}`, style: `--team:${r.team.colour || '#FFD65A'}` },
+        h('span', { class: 'rank', text: hid ? '?' : String(r.rank) }),
+        h('div', { class: 'lmain' }, h('span', { class: 'lname', text: hid ? 'Secret team' : r.team.name }), h('div', { class: 'track' }, h('div', { class: 'run', style: 'width:0%' }, h('span', { class: 'runner', text: r.team.symbol || '' })))),
+        h('b', { class: 'score', text: hid ? '? pts' : `${r.total} pts` }));
+      requestAnimationFrame(() => requestAnimationFrame(() => { lane.querySelector('.run').style.width = `${w}%`; }));
+      return lane;
+    }));
+    return b.hidden;
   };
-  paint();
+  const hidden = paint();
   const snap = await ctx.store.get('lbSnap', null);
-  const snapCard = snap ? card([h('h3', { text: `Latest from the leaders, ${new Date(snap.t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` }), ...snap.rows.map((r) => { const t = camp.teams.find((x) => x.id === r.team); return h('div', { class: 'row' }, h('span', { text: `${r.rank}. ${t ? t.symbol + ' ' + t.name : r.team}` }), h('strong', { text: r.total == null ? 'Secret until Awards Night' : `${r.total} pts` })); })]) : null;
-  return out(root, ctx, 'Team points', body, snapCard, h('div', { class: 'row' }, button('Scan a code', { kind: 'ghost', onClick: () => ctx.go('scan') }), button('Send my scores', { kind: 'ghost', onClick: () => ctx.go('share') })));
+  const snapCard = snap ? card([h('h3', { text: `Latest from the leaders, ${new Date(snap.t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` }), ...snap.rows.map((r) => { const t = camp.teams.find((x) => x.id === r.team); return h('div', { class: 'row between' }, h('span', { text: `${r.rank}. ${t ? t.symbol + ' ' + t.name : r.team}` }), h('strong', { text: r.total == null ? 'Secret until Awards Night' : `${r.total} pts` })); })]) : null;
+  return out(root, ctx, 'Team points', hidden ? h('div', { class: 'secretbanner' }, 'The top three stay secret until Awards Night!') : null, body, snapCard, h('p', { class: 'muted', text: 'Points show what this phone knows. Send your scores to a leader to add yours to the camp total.' }), h('div', { class: 'row' }, button('Send my scores', { kind: 'sun', onClick: () => ctx.go('share') }), button('Scan a code', { kind: 'ghost', onClick: () => ctx.go('scan') })));
 }
 
 export async function hunt(root, ctx) {
   const me = await ctx.getMe(); if (!me) return needJoin(root, ctx);
-  const [data, camp] = await Promise.all([ctx.content('hunt'), ctx.content('camp')]);
-  const input = h('input', { class: 'input', placeholder: 'Codeword', 'aria-label': 'Codeword', autocomplete: 'off', autocapitalize: 'characters' });
-  const list = h('div'), msg = h('p', { class: 'muted', role: 'alert' });
+  const [data] = await Promise.all([ctx.content('hunt')]);
+  const input = h('input', { class: 'input codein', placeholder: 'SECRET WORD', 'aria-label': 'Codeword', autocomplete: 'off', autocapitalize: 'characters' });
+  const grid = h('div', { class: 'stamps' }), meter = h('div'), msg = h('p', { class: 'scanmsg', role: 'status' });
   const paint = () => {
     const have = new Set(ctx.events().filter((e) => e.type === 'stamp' && e.cid === me.cid).map((e) => e.ref));
-    list.replaceChildren(...data.stations.map((s) => card([h('div', { class: 'eyebrow', text: have.has(s.id) ? `Found, ${s.points} pts` : `${s.tier}, ${s.points} pts` }), h('p', { text: have.has(s.id) ? s.clue : s.clue })])));
+    meter.replaceChildren(h('b', { class: 'big', text: `${have.size} of ${data.stations.length} stamps` }), progress((have.size / data.stations.length) * 100));
+    grid.replaceChildren(...data.stations.map((s, i) => { const f = have.has(s.id); return h('div', { class: `stamp${f ? ' got' : ''}`, style: `--tilt:${(i % 2 ? 1 : -1) * (2 + (i % 3))}deg` }, h('div', { class: 'seal', html: f ? icon('check') : '?' }), h('small', { class: 'tier', text: f ? `+${s.points} points` : `${s.tier} \u00B7 ${s.points} pts` }), h('p', { text: s.clue })); }));
   };
   const submit = async () => {
     const r = redeem(data, ctx.events(), me.cid, input.value);
-    if (!r.ok) { msg.textContent = r.reason; return; }
+    if (!r.ok) { msg.textContent = r.reason; navigator.vibrate?.(30); return; }
     if (r.already) { msg.textContent = 'You already found that one.'; return; }
     await ctx.record({ type: 'stamp', cid: me.cid, who: me.name, team: me.teamId, ref: r.station.id, reason: 'Stamp hunt' });
     await ctx.record({ type: 'points', cid: me.cid, who: me.name, team: me.teamId, pts: r.station.points, reason: `Station ${r.station.id}`, ref: r.station.id, meta: { cat: 'hunt' } });
-    input.value = ''; msg.textContent = `Found it! +${r.station.points} points for your team.`; toast('Station found'); celebrate(); paint();
+    input.value = ''; msg.textContent = `Found it! +${r.station.points} points for your team.`; celebrate(); navigator.vibrate?.([20, 40, 20]); paint();
   };
   paint();
-  return out(root, ctx, 'Stamp hunt', card([input, msg, button('Check codeword', { kind: 'sun', block: true, onClick: submit })]), list);
+  return out(root, ctx, 'Stamp hunt', card([meter], { hero: true }), card([h('h3', { text: 'Found a station?' }), h('p', { class: 'muted', text: 'Each station has a secret word. Type it in to collect the stamp.' }), input, msg, button('Collect stamp', { kind: 'sun', big: true, block: true, onClick: submit })]), grid);
 }
 
 export async function people(root, ctx) {
   const me = await ctx.getMe(); if (!me) return needJoin(root, ctx);
+  const camp = await ctx.content('camp'); const t = camp.teams.find((x) => x.id === me.teamId);
   const mine = pack('card', { c: me.cid, n: me.name })[0];
-  const metList = h('div'), msg = h('p', { class: 'muted', role: 'alert' });
-  const names = new Map();
+  const album = h('div', { class: 'album' });
   const paint = () => {
     const met = ctx.events().filter((e) => e.type === 'met' && e.cid === me.cid);
-    metList.replaceChildren(h('h3', { text: `People met: ${met.length}` }), ...met.map((e) => h('p', { text: e.who2 || e.meta?.name || e.ref })));
+    album.replaceChildren(h('h3', { text: `Friends met: ${met.length}` }), met.length ? h('div', { class: 'faces' }, ...met.map((e) => h('div', { class: 'face' }, avatar(e.meta?.name || e.ref), h('span', { text: e.meta?.name || 'Friend' })))) : h('p', { class: 'muted', text: 'Nobody yet. Scan a friend\'s card to start your album.' }));
   };
-  const accept = async (text) => {
-    const r = createAssembler().add(text);
-    if (r.state !== 'complete' || r.kind !== 'card') { msg.textContent = 'That is not a camper card.'; return false; }
-    const { c, n } = r.data;
-    if (c === me.cid) { msg.textContent = 'That is your own card.'; return false; }
-    if (ctx.events().some((e) => e.type === 'met' && e.cid === me.cid && e.ref === c)) { msg.textContent = `You already met ${n}.`; return false; }
-    await ctx.record({ type: 'met', cid: me.cid, who: me.name, team: me.teamId, ref: c, reason: 'People met', meta: { name: n } });
-    msg.textContent = `Met ${n}!`; paint(); return true;
-  };
-  const paste = h('input', { class: 'input', placeholder: 'Paste a friend\'s card code', 'aria-label': 'Card code' });
-  const video = h('video', { playsinline: '', muted: '', style: 'width:100%;border-radius:12px;display:none' });
-  let stream = null, stop = false;
-  const startScan = async () => {
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      video.srcObject = stream; video.style.display = 'block'; await video.play();
-      const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
-      const tick = async () => {
-        if (stop) return;
-        if (video.videoWidth) { cv.width = video.videoWidth; cv.height = video.videoHeight; g.drawImage(video, 0, 0); const t = await scan(g.getImageData(0, 0, cv.width, cv.height)); if (t && await accept(t)) { halt(); return; } }
-        setTimeout(tick, 250);
-      };
-      tick();
-    } catch { msg.textContent = 'The camera is not available. Paste the code instead.'; }
-  };
-  const halt = () => { stop = true; stream?.getTracks().forEach((t) => t.stop()); video.style.display = 'none'; };
   paint();
-  const p = out(root, ctx, 'People met',
-    card([h('h3', { text: 'Your card' }), h('div', { html: qrSvg(mine), style: 'max-width:260px;margin:auto' }), h('p', { class: 'muted', text: 'Let a new friend scan this. You can also copy the code.' }), button('Copy my code', { kind: 'ghost', block: true, onClick: () => { navigator.clipboard?.writeText(mine); toast('Copied'); } })]),
-    card([button('Scan a friend', { kind: 'sun', block: true, onClick: startScan }), video, paste, button('Add pasted code', { kind: 'ghost', block: true, onClick: async () => { if (await accept(paste.value)) paste.value = ''; } }), msg]), metList);
-  return { destroy() { halt(); p.destroy(); } };
+  return out(root, ctx, 'People met',
+    h('div', { class: 'pass', style: `--team:${t.colour}` }, h('div', { class: 'passtop' }, h('span', { text: t.symbol }), h('b', { text: `Team ${t.name}` })), h('div', { class: 'qrbox', html: qrSvg(mine, { cell: 6, margin: 3 }) }), h('h2', { text: me.name }), h('p', { class: 'muted', text: 'Show this to a new friend to scan.' })),
+    button('Scan a friend', { kind: 'sun', big: true, block: true, onClick: () => ctx.go('scan') }), card([album]));
 }
 
 export async function awards(root, ctx) {
@@ -111,32 +100,32 @@ export async function awards(root, ctx) {
   const data = await ctx.content('awards'), camp = await ctx.content('camp');
   const reveal = toEpochDT(camp.awardsReveal || '2026-12-26T20:00');
   const showWinners = ctx.now() >= reveal;
-  const list = h('div');
+  const list = h('div', { class: 'stack' });
   const paint = () => {
     const tally = tallyAwards(ctx.events(), data);
     list.replaceChildren(...tally.map((a) => {
       const voted = ctx.events().some((e) => e.type === 'vote' && e.cid === me.cid && e.ref === a.id);
       const inp = h('input', { class: 'input', placeholder: 'Who gets it?', 'aria-label': `Nominee for ${a.category}` });
-      return card([h('h3', { text: a.category }), h('p', { class: 'muted', text: a.text }),
-        showWinners ? h('p', { text: a.winner ? `Winner: ${a.winner}` : 'No votes' }) : voted ? h('p', { text: 'Your vote is in.' }) : h('div', {}, inp, button('Vote', { kind: 'sun', block: true, onClick: async () => { if (!inp.value.trim()) return; await ctx.record({ type: 'vote', cid: me.cid, who: me.name, ref: a.id, reason: 'Awards vote', meta: { nominee: inp.value.trim() } }); paint(); } }))]);
+      return card([h('div', { class: 'row nowrap' }, h('span', { class: 'ib big', html: icon('trophy') }), h('div', {}, h('h3', { text: a.category, style: 'margin:0' }), h('p', { class: 'muted', text: a.text, style: 'margin:2px 0 0' }))),
+        showWinners ? h('div', { class: 'winner', text: a.winner ? `Winner: ${a.winner}` : 'No votes' }) : voted ? h('p', { class: 'okline', text: 'Your vote is in.' }) : h('div', { class: 'stack', style: 'margin-top:12px' }, inp, button('Vote', { kind: 'sun', block: true, onClick: async () => { if (!inp.value.trim()) return; await ctx.record({ type: 'vote', cid: me.cid, who: me.name, ref: a.id, reason: 'Awards vote', meta: { nominee: inp.value.trim() } }); celebrate(); paint(); } }))]);
     }));
   };
   paint();
-  return out(root, ctx, 'Awards Night', list);
+  return out(root, ctx, 'Awards Night', h('p', { class: 'lead', text: showWinners ? 'The winners are in!' : 'Vote for the people who made camp special. Winners are shown at Awards Night.' }), list);
 }
 
-async function writer(root, ctx, { title, kind, promptKind, note, label }) {
+async function writer(root, ctx, { title, kind, promptKind, note, label, icon: ic }) {
   const me = await ctx.getMe(); if (!me) return needJoin(root, ctx);
   const prompts = (await ctx.content('prompts')).items.filter((p) => p.kind === promptKind);
   const prompt = prompts[Math.floor(Math.random() * prompts.length)];
-  const ta = h('textarea', { class: 'input', rows: 6, placeholder: prompt ? prompt.text : 'Write here', 'aria-label': label });
+  const ta = h('textarea', { class: 'input paper', rows: 7, placeholder: 'Write here...', 'aria-label': label });
   const old = await ctx.store.get(`words:${kind}`, []);
-  return out(root, ctx, title, h('p', { class: 'muted', text: note }), card([prompt ? h('p', { text: prompt.text }) : null, ta,
-    button('Save', { kind: 'sun', block: true, onClick: async () => { const t = ta.value.trim(); if (!t) return; await ctx.store.set(`words:${kind}`, [...old, { t: ctx.now(), text: t }]); await ctx.record({ type: 'letter', cid: me.cid, who: me.name, ref: kind, reason: label, meta: { kind } }); ta.value = ''; toast('Saved on this phone'); } })]),
-    old.length ? card([h('h3', { text: 'Saved' }), ...old.map((o) => h('p', { text: o.text }))]) : null);
+  return out(root, ctx, title, h('p', { class: 'lead', text: note }), prompt ? h('div', { class: 'promptnote' }, h('span', { class: 'tack' }), prompt.text) : null, ta,
+    button('Save it', { kind: 'sun', big: true, block: true, onClick: async () => { const t = ta.value.trim(); if (!t) return; await ctx.store.set(`words:${kind}`, [...old, { t: ctx.now(), text: t }]); await ctx.record({ type: 'letter', cid: me.cid, who: me.name, ref: kind, reason: label, meta: { kind } }); ta.value = ''; toast('Saved on this phone'); celebrate(); } }),
+    old.length ? h('div', { class: 'stack' }, h('div', { class: 'grouphead', text: 'Saved on this phone' }), ...old.map((o) => h('div', { class: 'saved', text: o.text }))) : null);
 }
-export const fireWords = (root, ctx) => writer(root, ctx, { title: 'Fire Words', kind: 'fire', promptKind: 'fire', label: 'Fire words', note: 'What you write stays on your phone. Nothing is sent to anyone.' });
-export const letter = (root, ctx) => writer(root, ctx, { title: 'Letter to 2030 me', kind: 'letter', promptKind: 'letter', label: 'Letter', note: 'Written for you to read in 2030. It stays on this phone only.' });
+export const fireWords = (root, ctx) => writer(root, ctx, { title: 'Fire Words', kind: 'fire', promptKind: 'fire', label: 'Fire words', note: 'Write a few words for the fire. What you write stays on your phone. Nothing is sent to anyone.' });
+export const letter = (root, ctx) => writer(root, ctx, { title: 'Letter to 2030 me', kind: 'letter', promptKind: 'letter', label: 'Letter', note: 'Write to the person you will be in 2030. It stays on this phone only.' });
 
 export async function wrappedPage(root, ctx) {
   const me = await ctx.getMe(); if (!me) return needJoin(root, ctx);

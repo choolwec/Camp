@@ -15,8 +15,8 @@ const code = generateCodes(camp.teamCodeSeed, camp.teams.map((t) => t.id), camp.
 await page.goto(BASE + '/'); await page.waitForSelector('.maphome');
 check(await page.locator('iframe.mapfull').count() === 1 && /Join your team/.test(await text()), 'home is the map and asks to join');
 await page.locator('.teamchip').click();
-await page.getByLabel('Your name').fill('Tester'); await page.getByLabel('Team code').fill(code); await page.getByRole('button', { name: 'Join', exact: true }).click();
-await page.waitForSelector('text=Code ');
+await page.getByLabel('Your name').fill('Tester'); await page.getByLabel('Team code').fill(code); await page.getByRole('button', { name: 'Find my team' }).click();
+await page.waitForSelector('text=Your code');
 await page.goto(BASE + '/#/games'); await page.waitForSelector('text=Truth or Dare');
 check(/1 playing/.test(await text()), 'joined camper is on the roster');
 await page.getByLabel('Player name').fill('Friend'); await page.getByRole('button', { name: 'Add player' }).click();
@@ -26,7 +26,7 @@ await page.getByRole('button', { name: 'Ready' }).click();
 await page.getByRole('button', { name: 'Truth', exact: true }).click();
 await page.getByRole('button', { name: /^Done/ }).click();
 await page.goto(BASE + '/#/points'); await page.waitForSelector('text=Team points');
-check(/\d+ pts|Hidden/.test(await text()), 'points board shows');
+check(/pts/.test(await text()), 'points board shows');
 const ev = await page.evaluate(async () => { const s = await import('./src/lib/storage.js'); const st = s.createStore(s.pickAdapter()); return st.get('log', []); });
 check(ev.some((e) => e.type === 'points' && e.meta.cat === 'game' && e.pts > 0), 'game points were logged');
 for (const r of ['home', 'more', 'schedule', 'meals', 'packing', 'rules', 'getting-there', 'places', 'emergency', 'announcements', 'hunt', 'people', 'awards', 'wrapped', 'fire-words', 'letter']) {
@@ -39,7 +39,7 @@ await page.frameLocator('iframe.mapfull').locator('.pin[data-id="D"]').first().c
 await page.waitForSelector('.sheet');
 check(/Kitchen/.test(await page.locator('.sheet').innerText()), 'tapping the kitchen pin opens its card');
 await page.locator('.sheet .tile', { hasText: 'Meals' }).click();
-await page.waitForSelector('text=At the Kitchen');
+await page.waitForSelector('.pagetag >> text=Kitchen');
 check(/Lunch/.test(await text()), 'the card opens the meals page');
 // offline: the service worker should have cached the app
 await page.goto(BASE + '/'); await page.waitForTimeout(1500);

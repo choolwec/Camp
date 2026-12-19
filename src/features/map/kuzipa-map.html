@@ -39,6 +39,12 @@
  .walker .legL,.walker .legR{transform-box:fill-box;transform-origin:50% 0;animation:leg .55s ease-in-out infinite alternate}.walker .legR{animation-direction:alternate-reverse}
  @keyframes leg{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
  .walker .body{animation:hop .55s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-2px)}}
+ .flagw{transform-box:fill-box;transform-origin:0 50%;animation:flagw 1.3s ease-in-out infinite}@keyframes flagw{0%,100%{transform:skewY(-5deg) scaleX(1)}50%{transform:skewY(6deg) scaleX(.86)}}
+ .wag{transform-box:fill-box;transform-origin:100% 100%;animation:wag .35s ease-in-out infinite alternate}@keyframes wag{to{transform:rotate(-24deg)}}
+ .hop{transform-box:fill-box;transform-origin:50% 100%;animation:hopa 2.4s ease-in-out infinite}@keyframes hopa{0%,60%,100%{transform:translateY(0)}70%{transform:translateY(-14px)}80%{transform:translateY(0)}}
+ .fish{transform-box:fill-box;transform-origin:50% 100%;animation:fishj 7s ease-in-out infinite;opacity:0}@keyframes fishj{0%,70%{transform:translateY(8px) rotate(-60deg);opacity:0}78%{opacity:1;transform:translateY(-30px) rotate(0)}88%{transform:translateY(-4px) rotate(60deg);opacity:1}92%,100%{transform:translateY(10px) rotate(80deg);opacity:0}}
+ .splash{transform-box:fill-box;transform-origin:50% 50%;animation:spl 7s ease-out infinite;opacity:0}@keyframes spl{0%,86%{transform:scale(.3);opacity:0}88%{opacity:.9}100%{transform:scale(1.8);opacity:0}}
+ .blink{animation:blink 5s infinite}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
  .sit{animation:sitbob 3s ease-in-out infinite}@keyframes sitbob{50%{transform:translateY(-2px)}}
  .bubble{position:fixed;z-index:9;max-width:190px;padding:8px 12px;border-radius:16px;background:#fff;color:#2A1530;font:800 14px/1.25 'Segoe UI',system-ui,sans-serif;border:3px solid #2A1530;box-shadow:3px 3px 0 #2A1530;transform:translate(-50%,-100%);pointer-events:none;animation:bpop .25s cubic-bezier(.2,1.5,.4,1)}
  @keyframes bpop{from{transform:translate(-50%,-80%) scale(.5);opacity:0}}
@@ -78,7 +84,7 @@
 </head>
 <body>
 <script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed');if(/[?&]home=1/.test(location.search))document.documentElement.classList.add('home')</script>
-<div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">&minus;</button></div>
+<div class="zoom"><button id="zc" aria-label="Centre the map">&#9678;</button><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">&minus;</button></div>
 <header><h1>Kuzipa Camp</h1><div class="ctl"><button class="tog" id="dn"></button><button class="tog" id="orient"></button></div></header>
 <div class="stage" id="stage"></div>
 <div class="cap" id="cap"></div>
@@ -217,9 +223,42 @@ function conceptD(day){
  PLACES.forEach(p=>{let [dx,dy]=off[p.id]||[0,-50];if(FLIP)dx=-dx;
   const pc=p.k==='b'?['#3a4fb8','#fff']:['#ffc94a','#2a1a00'];
   s+=mk(p.id,`<text y="6" text-anchor="middle" font-family="${SANS}" font-weight="700" font-size="17" fill="${day?'#fff':'#ffe9b0'}" stroke="${day?'#2c4a22':'#0a1220'}" stroke-width="5" paint-order="stroke" ${g}>${p.name}</text>`,`translate(${bx(p.at[0])+dx} ${by(p.at[1])+dy})`)});
- if(HOME)s+=pinsAndFolk(day);
+ if(HOME)s+=decor(day)+pinsAndFolk(day);
  s+=`<g transform="translate(50 50)"><text font-family="${SANS}" font-weight="800" font-size="52" fill="${day?'#1f4a2a':'#ffe9b0'}" ${day?'stroke="#fff" stroke-width="6" paint-order="stroke"':g}>Kuzipa Camp</text><text y="34" font-family="${SANS}" font-size="20" fill="${day?'#2f5a38':'#9fb8d8'}" letter-spacing="6" ${day?'stroke="#fff" stroke-width="5" paint-order="stroke"':''}>${day?'BY DAY':'AFTER DARK'}</text></g>`;
  return {svg:s,vb:`0 0 ${W} ${H}`}}
+// ===== home mode: extra life in the world =====
+function decor(day){
+let r=7,o='',sx=day?'Day':'Night';const R=()=>{r=(r*48271)%2147483647;return r/2147483647};const P=(x,y)=>[bx(x),by(y)];
+ const qp=(a,b,lift)=>{const A=P(...a),B=P(...b);return [A,B,[(A[0]+B[0])/2,Math.max(A[1],B[1])+lift]]};
+ // string of bunting (day) or lanterns (night) from the main shelter to the kitchen, and tents to washrooms
+ [[[14,41],[-67,21]],[[-13,59],[-49,71]]].forEach(([a,b],k)=>{const [A,B,M]=qp(a,b,38);
+  o+=`<path d="M${f1(A[0])} ${f1(A[1]-26)}Q${f1(M[0])} ${f1(M[1]-10)} ${f1(B[0])} ${f1(B[1]-26)}" stroke="${day?'#5a4632':'#c9a86a'}" stroke-width="2.4" fill="none"/>`;
+  for(let i=1;i<10;i++){const t=i/10,x=(1-t)*(1-t)*A[0]+2*t*(1-t)*M[0]+t*t*B[0],y=(1-t)*(1-t)*(A[1]-26)+2*t*(1-t)*(M[1]-10)+t*t*(B[1]-26);const col=['#E5484D','#FFD65A','#4FC3F7','#7BD88F','#F78FB3'][i%5];
+   o+=day?`<g class="sway" style="animation-delay:${(-i*.4).toFixed(1)}s"><path d="M${f1(x-8)} ${f1(y)}h16l-8 17z" fill="${col}" stroke="#2A1530" stroke-width="1.6"/></g>`:`<circle cx="${f1(x)}" cy="${f1(y+7)}" r="9" fill="#ffd27a" class="flick" style="animation-delay:${(-i*.3).toFixed(1)}s" filter="url(#glow${sx})"/><circle cx="${f1(x)}" cy="${f1(y+7)}" r="4" fill="#fff6c8"/>`}});
+ // flag at the car park
+ {const [x,y]=P(58,16);o+=`<g transform="translate(${f1(x)} ${f1(y)})"><rect x="-2" y="-70" width="4" height="72" fill="${day?'#6b5a48':'#8a7a66'}"/><g class="flagw"><path d="M2 -68h46l-10 12 10 12H2z" fill="#E5484D" stroke="#2A1530" stroke-width="2.5"/><circle cx="16" cy="-56" r="5" fill="#FFD65A"/></g></g>`}
+ if(day){
+  // flowers in the meadow
+  for(let i=0;i<90;i++){const x=-215+R()*330,y=-95+R()*270;const [px,py]=P(x,y);const c=['#fff','#FFD65A','#FF8FB1','#B79CFF','#FF9F4A'][i%5];o+=`<g transform="translate(${f1(px)} ${f1(py)})"><circle r="4.2" fill="${c}" stroke="#2A1530" stroke-width="1.2"/><circle r="1.4" fill="#e6a100"/></g>`}
+  // a dog that patrols between the car park and the tents
+  {const a=P(66,12),b=P(-5,52),c=P(-30,70);o+=`<g><animateMotion dur="26s" repeatCount="indefinite" path="M${f1(a[0])} ${f1(a[1])} L${f1(b[0])} ${f1(b[1])} L${f1(c[0])} ${f1(c[1])} L${f1(b[0])} ${f1(b[1])} Z"/><g transform="scale(1.7)"><ellipse cy="10" rx="12" ry="3" fill="#000" opacity=".22"/><g class="body"><rect x="-12" y="-3" width="22" height="11" rx="5" fill="#C98B4B" stroke="#2A1530" stroke-width="2"/><circle cx="12" cy="-3" r="6" fill="#C98B4B" stroke="#2A1530" stroke-width="2"/><path d="M8 -8l-2 -7 6 4z" fill="#8A5A2B" stroke="#2A1530" stroke-width="1.5"/><path d="M-12 0q-6 -6 -4 -10" stroke="#2A1530" stroke-width="3" fill="none" stroke-linecap="round" class="wag"/></g></g></g>`}
+  // a rabbit near the quiet corner
+  {const [x,y]=P(-100,8);o+=`<g transform="translate(${f1(x)} ${f1(y)}) scale(1.6)"><g class="hop"><ellipse rx="10" ry="7" fill="#f1ece4" stroke="#2A1530" stroke-width="2"/><circle cx="8" cy="-4" r="5" fill="#f1ece4" stroke="#2A1530" stroke-width="2"/><rect x="6" y="-16" width="3" height="10" rx="1.5" fill="#f1ece4" stroke="#2A1530" stroke-width="1.5"/><rect x="10" y="-15" width="3" height="9" rx="1.5" fill="#f1ece4" stroke="#2A1530" stroke-width="1.5"/></g></g>`}
+  // fish leaping in the river
+  riverLine.forEach(([x,y],i)=>{if(i%2)return;const [px,py]=P(x+6,y);o+=`<g transform="translate(${f1(px)} ${f1(py)})"><g class="fish" style="animation-delay:${(-i*2.3).toFixed(1)}s"><path d="M-16 0q16 -34 32 0" stroke="#2A1530" stroke-width="0" fill="none"/><ellipse rx="11" ry="5" fill="#ff9f43" stroke="#2A1530" stroke-width="1.8"/><path d="M10 0l9 -6v12z" fill="#ff9f43" stroke="#2A1530" stroke-width="1.5"/></g><ellipse class="splash" rx="16" ry="6" fill="none" stroke="#fff" stroke-width="3" style="animation-delay:${(-i*2.3).toFixed(1)}s"/></g>`});
+  // hot air balloon drifting across the sky
+  o+=`<g class="cloud" style="animation-duration:140s;animation-delay:-40s"><g transform="translate(0 ${f1(H*.16)}) scale(1.4)"><ellipse cx="0" cy="62" rx="40" ry="8" fill="#000" opacity=".1" transform="translate(40 560)"/><path d="M0 0c-34 0 -48 30 -34 56c6 10 20 18 34 24c14 -6 28 -14 34 -24c14 -26 0 -56 -34 -56z" fill="#FF6B8A" stroke="#2A1530" stroke-width="3"/><path d="M-12 2c-18 14 -18 52 12 78M12 2c18 14 18 52 -12 78" stroke="#FFD65A" stroke-width="9" fill="none"/><rect x="-10" y="88" width="20" height="14" rx="3" fill="#C98B4B" stroke="#2A1530" stroke-width="2.4"/><path d="M-9 80l3 8M9 80l-3 8" stroke="#2A1530" stroke-width="2"/></g></g>`;
+  // chimney smoke at the kitchen
+  {const [x,y]=P(-67,21);for(let i=0;i<5;i++)o+=`<circle cx="${f1(x+14)}" cy="${f1(y-30)}" r="${7+i*2}" fill="#e8e8e2" opacity=".7" class="spark" style="--dx:${10+i*4}px;animation-delay:${(-i*.7).toFixed(1)}s;animation-duration:4s"/>`}
+ } else {
+  // an owl that blinks
+  {const [x,y]=P(-98,104);o+=`<g transform="translate(${f1(x)} ${f1(y)}) scale(1.6)"><ellipse rx="11" ry="14" fill="#7a5c3c" stroke="#2A1530" stroke-width="2"/><circle cx="-4.5" cy="-4" r="5" fill="#ffe27a"/><circle cx="4.5" cy="-4" r="5" fill="#ffe27a"/><g class="blink"><circle cx="-4.5" cy="-4" r="2.3" fill="#2A1530"/><circle cx="4.5" cy="-4" r="2.3" fill="#2A1530"/></g><path d="M-2 1l2 4l2 -4z" fill="#ff9f43"/></g>`}
+  // bats
+  [[.22,38],[.5,52],[.74,44]].forEach(([y,d],i)=>o+=`<g class="cloud" style="animation-duration:${d}s;animation-delay:${-i*14}s"><path transform="translate(0 ${f1(H*y)}) scale(1.6)" d="M0 0q6 -9 12 0q6 -9 12 0q-6 3 -12 -1q-6 4 -12 1z" fill="#0c1020" stroke="#7a89c8" stroke-width="1" class="bobm"/></g>`);
+  // ripples where frogs sit in the river
+  riverLine.forEach(([x,y],i)=>{const [px,py]=P(x+4,y);o+=`<ellipse cx="${f1(px)}" cy="${f1(py)}" rx="20" ry="7" fill="none" stroke="#9fd2ff" stroke-width="2.5" class="splash" style="animation-delay:${(-i*1.1).toFixed(1)}s"/>`});
+ }
+ return o}
 // ===== home mode: pins to tap, campers to meet =====
 const HOME=document.documentElement.classList.contains('home');
 const ICON={games:'<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r=".6"/><circle cx="17.5" cy="13" r=".6"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',meals:'<path d="M7 3v8a2 2 0 002 2v8M7 3v6M11 3v6M16 21V3c-2 1-3 4-3 8h3"/>',team:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',car:'<path d="M4 16l1.5-6A2 2 0 017.4 8.5h9.2a2 2 0 011.9 1.5L20 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="18" r=".7"/><circle cx="16.5" cy="18" r=".7"/>',camp:'<path d="M3 20L12 4l9 16z"/><path d="M12 20v-6l-3 6M12 14l3 6"/>',pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',trophy:'<path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3M12 14v4M8 20h8"/>',rules:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'};
@@ -271,8 +310,10 @@ stage.addEventListener('click',e=>{const pin=e.target.closest('.pin');const m=pi
  if(Math.hypot(q.x-bx(FIRE[0]),q.y-by(FIRE[1]))<70){burst(e.clientX,e.clientY,['#ffe27a','#ff8a2e','#ff5a1f']);bubble(e.clientX,e.clientY-30,day?'Cold ashes. Come back tonight!':'Crackle! Tap the fire pit pin to play.');navigator.vibrate?.(20);return}
  if(Math.hypot(q.x-(W-130),q.y-130)<90){burst(e.clientX,e.clientY,['#fff6b8','#ffe36a','#fff']);bubble(e.clientX,e.clientY+90,day?'Good morning, camp!':'Goodnight moon.');return}
  ripple(e.clientX,e.clientY)});
-let Z=HOME?0.72:1;document.documentElement.style.setProperty('--z',Z);function layout(){const t=Math.max(0,(innerHeight-innerHeight*Z)/2);stage.querySelectorAll('svg').forEach(v=>v.style.top=t+'px');stage.style.background=day?'#78a85c':'#070d18'}
-function zoom(f){const cx=(stage.scrollLeft+innerWidth/2)/stage.scrollWidth,cy=(stage.scrollTop+innerHeight/2)/stage.scrollHeight;Z=Math.max(.55,Math.min(2.6,Z*f));document.documentElement.style.setProperty('--z',Z);layout();stage.scrollLeft=cx*stage.scrollWidth-innerWidth/2;stage.scrollTop=cy*stage.scrollHeight-innerHeight/2}
+let Z=1;document.documentElement.style.setProperty('--z',Z);function layout(){const t=Math.max(0,(innerHeight-innerHeight*Z)/2);stage.querySelectorAll('svg').forEach(v=>v.style.top=t+'px');stage.style.background=day?'#78a85c':'#070d18'}
+function zoom(f){const cx=(stage.scrollLeft+innerWidth/2)/stage.scrollWidth,cy=(stage.scrollTop+innerHeight/2)/stage.scrollHeight;Z=Math.max(.8,Math.min(2.6,Z*f));document.documentElement.style.setProperty('--z',Z);layout();stage.scrollLeft=cx*stage.scrollWidth-innerWidth/2;stage.scrollTop=cy*stage.scrollHeight-innerHeight/2}
+function centre(){Z=1;document.documentElement.style.setProperty('--z',1);layout();const c=at('slabs');stage.scrollTo({left:Math.max(0,bx(c[0])/W*stage.scrollWidth-innerWidth*.5),top:0,behavior:'smooth'})}
+document.getElementById('zc').onclick=centre;
 document.getElementById('zi').onclick=()=>zoom(1.35);document.getElementById('zo').onclick=()=>zoom(1/1.35);
 function hot(ids){document.querySelectorAll('.pin').forEach(p=>p.classList.toggle('hot',ids.includes(APPID[p.dataset.id])))}
 let HOT=[];

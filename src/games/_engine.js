@@ -35,7 +35,9 @@ export async function seenDeck(ctx, gameId, items, key = 'id') {
 
 // "Pass the phone to ..." screen. Calls onReady when the next player taps Ready.
 export function passScreen({ to, text, onReady }) {
-  return h('div', { class: 'card prompt' },
+  const hue = (str) => { let n = 0; for (const c of String(str || '')) n = (n * 31 + c.charCodeAt(0)) % 360; return n; };
+  return h('div', { class: 'card prompt passto' },
+    to ? h('span', { class: 'avatar huge', style: `--h:${hue(to.name)}`, text: (String(to.name).trim()[0] || '?').toUpperCase() }) : null,
     h('div', { class: 'eyebrow', text: 'Pass the phone' }),
     h('div', { class: 'text' }, to ? h('span', {}, 'To ', h('em', { text: to.name })) : text),
     to?.teamName ? h('div', { class: 'muted', text: `${to.teamSymbol || ''} ${to.teamName}`.trim() }) : null,
