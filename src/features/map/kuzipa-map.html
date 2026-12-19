@@ -26,6 +26,27 @@
  .chip i.b{background:#4b5fb0;color:#fff}.chip i.g{background:#777;color:#fff}
  .note{max-width:1500px;margin:0 auto;padding:0 18px 24px;font-size:12px;color:#a2ad96}
  .mk{transition:filter .2s;cursor:pointer}.mk.sel{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 5px #ff9d2e)}
+
+ .home body{overflow:hidden;background:#1d211c}.home .stage{height:100vh;height:100dvh;padding:0;max-width:none;display:block;position:relative;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}.home .stage::-webkit-scrollbar{display:none}
+ .home .stage svg{position:absolute;left:0;top:0;grid-area:auto;width:auto;height:calc(100% * var(--z,1));min-width:100%;border-radius:0;box-shadow:none;max-width:none}
+ .home.embed .stage svg{width:auto;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 46px,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 46px,#000 calc(100% - 46px),transparent)}
+ .home .mk{display:none}
+ .pin{cursor:pointer;-webkit-tap-highlight-color:transparent}.pin .bob{animation:pinbob 2.6s ease-in-out infinite}
+ @keyframes pinbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+ .pin .ring{display:none;transform-box:fill-box;transform-origin:50% 50%;animation:pring 1.4s ease-out infinite}.pin.hot .ring{display:block}
+ @keyframes pring{from{transform:scale(.7);opacity:.9}to{transform:scale(1.9);opacity:0}}
+ .pin:active .bob{animation-play-state:paused;transform:scale(.92)}
+ .walker .legL,.walker .legR{transform-box:fill-box;transform-origin:50% 0;animation:leg .55s ease-in-out infinite alternate}.walker .legR{animation-direction:alternate-reverse}
+ @keyframes leg{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+ .walker .body{animation:hop .55s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-2px)}}
+ .sit{animation:sitbob 3s ease-in-out infinite}@keyframes sitbob{50%{transform:translateY(-2px)}}
+ .bubble{position:fixed;z-index:9;max-width:190px;padding:8px 12px;border-radius:16px;background:#fff;color:#2A1530;font:800 14px/1.25 'Segoe UI',system-ui,sans-serif;border:3px solid #2A1530;box-shadow:3px 3px 0 #2A1530;transform:translate(-50%,-100%);pointer-events:none;animation:bpop .25s cubic-bezier(.2,1.5,.4,1)}
+ @keyframes bpop{from{transform:translate(-50%,-80%) scale(.5);opacity:0}}
+ .spk{position:fixed;z-index:9;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:spkfly .9s ease-out forwards}
+ @keyframes spkfly{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+ .rip{position:fixed;z-index:8;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #fff;pointer-events:none;animation:rip .6s ease-out forwards}@keyframes rip{to{transform:scale(3);opacity:0}}
+ .zoom{position:fixed;right:12px;bottom:calc(112px + env(safe-area-inset-bottom));display:none;flex-direction:column;gap:8px;z-index:6}.home .zoom{display:flex}
+ .zoom button{width:46px;height:46px;border-radius:14px;border:3px solid #2A1530;background:#fff;color:#2A1530;font:900 24px/1 system-ui;box-shadow:3px 3px 0 #2A1530;cursor:pointer}.zoom button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2A1530}
  .embed header,.embed .cap,.embed .chips,.embed .note{display:none}.embed body{background:transparent}.embed .stage{padding:0;max-width:none;overflow:auto;height:100vh;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}.embed .stage svg{width:max(100%,760px);border-radius:0;box-shadow:none}.mk.hl{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 3px #ffd54a)}
  @keyframes flow{to{stroke-dashoffset:-90}}
  @keyframes sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
@@ -56,7 +77,8 @@
 </style>
 </head>
 <body>
-<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed');if(/[?&]home=1/.test(location.search))document.documentElement.classList.add('home')</script>
+<div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">&minus;</button></div>
 <header><h1>Kuzipa Camp</h1><div class="ctl"><button class="tog" id="dn"></button><button class="tog" id="orient"></button></div></header>
 <div class="stage" id="stage"></div>
 <div class="cap" id="cap"></div>
@@ -195,13 +217,42 @@ function conceptD(day){
  PLACES.forEach(p=>{let [dx,dy]=off[p.id]||[0,-50];if(FLIP)dx=-dx;
   const pc=p.k==='b'?['#3a4fb8','#fff']:['#ffc94a','#2a1a00'];
   s+=mk(p.id,`<text y="6" text-anchor="middle" font-family="${SANS}" font-weight="700" font-size="17" fill="${day?'#fff':'#ffe9b0'}" stroke="${day?'#2c4a22':'#0a1220'}" stroke-width="5" paint-order="stroke" ${g}>${p.name}</text>`,`translate(${bx(p.at[0])+dx} ${by(p.at[1])+dy})`)});
+ if(HOME)s+=pinsAndFolk(day);
  s+=`<g transform="translate(50 50)"><text font-family="${SANS}" font-weight="800" font-size="52" fill="${day?'#1f4a2a':'#ffe9b0'}" ${day?'stroke="#fff" stroke-width="6" paint-order="stroke"':g}>Kuzipa Camp</text><text y="34" font-family="${SANS}" font-size="20" fill="${day?'#2f5a38':'#9fb8d8'}" letter-spacing="6" ${day?'stroke="#fff" stroke-width="5" paint-order="stroke"':''}>${day?'BY DAY':'AFTER DARK'}</text></g>`;
  return {svg:s,vb:`0 0 ${W} ${H}`}}
+// ===== home mode: pins to tap, campers to meet =====
+const HOME=document.documentElement.classList.contains('home');
+const ICON={games:'<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r=".6"/><circle cx="17.5" cy="13" r=".6"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',meals:'<path d="M7 3v8a2 2 0 002 2v8M7 3v6M11 3v6M16 21V3c-2 1-3 4-3 8h3"/>',team:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',car:'<path d="M4 16l1.5-6A2 2 0 017.4 8.5h9.2a2 2 0 011.9 1.5L20 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="18" r=".7"/><circle cx="16.5" cy="18" r=".7"/>',camp:'<path d="M3 20L12 4l9 16z"/><path d="M12 20v-6l-3 6M12 14l3 6"/>',pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',trophy:'<path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3M12 14v4M8 20h8"/>',rules:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'};
+// map id, label, icon, colour, label offset
+const PINS=[['fire','Fire Pit','games','#FF7A3D'],['long','Main Shelter','calendar','#FFC94A'],['D','Kitchen','meals','#FF6B8A'],['chess','Play Area','team','#9B7BFF'],['riv','Riverside','pen','#4FC3F7'],['car','Car Park','car','#B0BEC5'],['slabs','Tents','camp','#7BD88F'],['course','Adventure','pin','#FF9F43'],['sec','Quiet Corner','trophy','#F78FB3'],['wc','Washrooms','rules','#80CBC4']];
+function pinsAndFolk(day){
+ let o='';const lab=day?'#2A1530':'#fff';
+ PINS.forEach(([id,name,ic,col],i)=>{const p=PLACES.find(q=>q.id===id);const x=bx(p.at[0]),y=by(p.at[1])+(id==='fire'?-122:id==='long'||id==='D'?-70:id==='slabs'||id==='chess'?-86:-62);
+  const w=name.length*13.5+30;
+  o+=`<g class="pin" data-id="${id}" transform="translate(${f1(x)} ${f1(y)})"><g class="bob" style="animation-delay:${(-i*.37).toFixed(2)}s"><circle class="ring" r="40" fill="none" stroke="${col}" stroke-width="6"/><ellipse cy="52" rx="22" ry="7" fill="#000" opacity=".28"/><path d="M0 50C-8 38 -40 22 -40 -6A40 40 0 0 1 40 -6C40 22 8 38 0 50z" fill="${col}" stroke="#2A1530" stroke-width="5" stroke-linejoin="round"/><circle cy="-6" r="27" fill="#fff" stroke="#2A1530" stroke-width="4"/><g transform="translate(-18 -24) scale(1.5)" fill="none" stroke="#2A1530" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[ic]}</g><g class="tag" transform="translate(0 82)"><rect x="${-w/2}" y="-20" width="${w}" height="38" rx="19" fill="#fff" stroke="#2A1530" stroke-width="4"/><text text-anchor="middle" y="7" font-family="${SANS}" font-weight="800" font-size="21" fill="#2A1530">${name}</text></g><rect x="-60" y="-52" width="120" height="150" fill="transparent"/></g></g>`});
+ const teams=['#D99A00','#2F7DD1','#8E5A3C','#2E9E6B','#C8372D'],skin=['#8D5A3B','#6B4226','#A9714B','#5C3A21'];
+ const mkFig=(c,k,seat)=>`<g class="${seat?'sit':'body'}"><ellipse cy="${seat?14:19}" rx="9" ry="3" fill="#000" opacity=".25"/>${seat?'':'<rect class="legL" x="-6" y="8" width="5" height="12" rx="2.5" fill="#2A1530"/><rect class="legR" x="1" y="8" width="5" height="12" rx="2.5" fill="#2A1530"/>'}<rect x="-8" y="-4" width="16" height="${seat?16:16}" rx="6" fill="${c}" stroke="#2A1530" stroke-width="2.4"/><circle cy="-11" r="8" fill="${skin[k%4]}" stroke="#2A1530" stroke-width="2.4"/><path d="M-8 -13a8 8 0 0116 0z" fill="#2A1530"/></g>`;
+ if(day){
+  const route=[['car','long'],['long','slabs'],['slabs','wc'],['wc','chess'],['chess','fire'],['fire','D'],['D','sec'],['sec','long']];
+  const P=id=>{const a=at(id);return [bx(a[0])+(((a[0]*7)%5)-2)*8,by(a[1])+34]};
+  const loops=[['car','long','D','sec','long','car'],['slabs','chess','fire','chess','slabs'],['long','slabs','wc','chess','fire','long'],['D','long','car','long','D'],['fire','D','sec','D','fire']];
+  loops.forEach((l,i)=>{const pts=l.map(P);const d='M'+pts.map(q=>f1(q[0])+' '+f1(q[1])).join(' L');o+=`<g class="walker" data-k="${i}"><g><animateMotion dur="${46+i*9}s" begin="${-i*11}s" repeatCount="indefinite" path="${d}"/><g transform="scale(1.7)">${mkFig(teams[i],i)}</g></g></g>`});
+ } else {
+  const fx=bx(FIRE[0]),fy=by(FIRE[1]);
+  [[-52,22],[-30,46],[8,52],[44,34],[56,6],[-58,-4]].forEach(([dx,dy],i)=>{o+=`<g class="walker" data-k="${i}"><g transform="translate(${fx+dx} ${fy+dy}) scale(1.8)" style="animation-delay:${-i*.5}s">${mkFig(teams[i%5],i,true)}</g></g>`});
+  for(let i=0;i<4;i++)o+=`<text x="${fx-20+i*16}" y="${fy-60}" font-size="26" fill="#ffd9a0" class="spark" style="--dx:${(i-1.5)*18}px;animation-delay:${-i*.8}s" font-family="${SANS}">&#9834;</text>`;
+ }
+ return o}
+const SAY_DAY=['Is it supper yet?','Race you to the shelter!','Eagles are winning. Obviously.','Did you find the stamp stations?','Who has the sunscreen?','I swear that tree moved.','Higher Ground!','Be nice to the chess pieces.'];
+const SAY_NIGHT=['Sing the next one!','Mind the sparks.','This is the best bit of camp.','Is the marshmallow supposed to be black?','Shh, listen to the crickets.','Pass the blanket.'];
+function bubble(x,y,t){const b=document.createElement('div');b.className='bubble';b.textContent=t;b.style.left=x+'px';b.style.top=y+'px';document.body.append(b);setTimeout(()=>b.remove(),2300)}
+function burst(x,y,cols){for(let i=0;i<14;i++){const d=document.createElement('i');d.className='spk';d.style.left=x+'px';d.style.top=y+'px';d.style.background=cols[i%cols.length];d.style.setProperty('--dx',((Math.random()-.5)*130)+'px');d.style.setProperty('--dy',(-30-Math.random()*110)+'px');document.body.append(d);setTimeout(()=>d.remove(),1000)}}
+function ripple(x,y){const r=document.createElement('div');r.className='rip';r.style.left=x+'px';r.style.top=y+'px';document.body.append(r);setTimeout(()=>r.remove(),700)}
 // ===== mount =====
 const stage=document.getElementById('stage'),chips=document.getElementById('chips'),cap=document.getElementById('cap'),dn=document.getElementById('dn');
 let day=(h=>h>=6&&h<18)(new Date().getHours());
 const CAPS={true:'Daytime: sunshine, drifting clouds and their shadows, birds, butterflies, sparkling river, and a thin wisp of smoke from the fire pit beside the play area.',false:'After dark: a glowing campfire beside the play area, lit windows, tents lit from inside, fireflies and a moonlit river.'};
-function apply(){[...stage.children].forEach(v=>v.classList.toggle('on',(v.dataset.day==='true')===day));cap.textContent=CAPS[day];dn.textContent=day?'Switch to night':'Switch to day'}
+function apply(){if(typeof layout==='function'&&HOME)setTimeout(layout,0);[...stage.children].forEach(v=>v.classList.toggle('on',(v.dataset.day==='true')===day));cap.textContent=CAPS[day];dn.textContent=day?'Switch to night':'Switch to day'}
 function renderAll(){stage.innerHTML='';[true,false].forEach(dm=>{const r=conceptD(dm);const v=document.createElementNS('http://www.w3.org/2000/svg','svg');v.setAttribute('viewBox',r.vb);v.setAttribute('role','img');v.setAttribute('aria-label','Kuzipa Camp map, '+(dm?'day':'night'));v.dataset.day=dm;v.innerHTML=r.svg;stage.appendChild(v)});
  document.getElementById('orient').textContent=FLIP?'River on the right (north at the bottom): switch to north up':'North up: switch to river on the right';bindHover();apply()}
 PLACES.forEach(p=>{const d=document.createElement('div');d.className='chip';d.dataset.id=p.id;d.innerHTML=`<i class="${p.k==='b'?'b':''}"></i>${p.name}`;
@@ -211,12 +262,25 @@ document.getElementById('orient').onclick=()=>{FLIP=!FLIP;renderAll()};
 dn.onclick=()=>{day=!day;apply()};
 const APPID={slabs:'tents',chess:'play-area',car:'car-park',long:'main-shelter',D:'kitchen',sec:'secondary-shelter',riv:'riverside',course:'obstacle-course',wc:'toilets',fire:'fire-pit'};
 const MAPID=Object.fromEntries(Object.entries(APPID).map(([k,v])=>[v,k]));
-function select(appId){document.querySelectorAll('.mk.sel').forEach(x=>x.classList.remove('sel'));const m=MAPID[appId];if(!m)return;const el=document.querySelector('svg.on .mk[data-id="'+m+'"]');if(!el)return;el.classList.add('sel');const svg=el.ownerSVGElement,r=el.getBoundingClientRect();stage.scrollBy({left:r.left+r.width/2-innerWidth/2,behavior:'smooth'})}
-stage.addEventListener('click',e=>{const m=e.target.closest('.mk');if(!m)return;const id=APPID[m.dataset.id];if(!id)return;select(id);parent.postMessage({type:'kuzipa-place',id},'*')});
-addEventListener('message',e=>{const d=e.data||{};if(d.type==='kuzipa-select')select(d.id);if(d.type==='kuzipa-day'){day=!!d.day;apply()}});
+function select(appId){document.querySelectorAll('.mk.sel').forEach(x=>x.classList.remove('sel'));const m=MAPID[appId];if(!m)return;const sel=HOME?'svg.on .pin[data-id="'+m+'"]':'svg.on .mk[data-id="'+m+'"]';const el=document.querySelector(sel);if(!el)return;el.classList.add('sel');const r=el.getBoundingClientRect();stage.scrollBy({left:r.left+r.width/2-innerWidth/2,top:HOME?r.top+r.height/2-innerHeight*.35:0,behavior:'smooth'})}
+stage.addEventListener('click',e=>{const pin=e.target.closest('.pin');const m=pin||e.target.closest('.mk');
+ if(m){const id=APPID[m.dataset.id];if(!id)return;select(id);parent.postMessage({type:'kuzipa-place',id},'*');return}
+ if(!HOME)return;
+ const w=e.target.closest('.walker');if(w){const L=day?SAY_DAY:SAY_NIGHT;bubble(e.clientX,e.clientY-24,L[Math.floor(Math.random()*L.length)]);navigator.vibrate?.(12);return}
+ const svg=stage.querySelector('svg.on'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+ if(Math.hypot(q.x-bx(FIRE[0]),q.y-by(FIRE[1]))<70){burst(e.clientX,e.clientY,['#ffe27a','#ff8a2e','#ff5a1f']);bubble(e.clientX,e.clientY-30,day?'Cold ashes. Come back tonight!':'Crackle! Tap the fire pit pin to play.');navigator.vibrate?.(20);return}
+ if(Math.hypot(q.x-(W-130),q.y-130)<90){burst(e.clientX,e.clientY,['#fff6b8','#ffe36a','#fff']);bubble(e.clientX,e.clientY+90,day?'Good morning, camp!':'Goodnight moon.');return}
+ ripple(e.clientX,e.clientY)});
+let Z=HOME?0.72:1;document.documentElement.style.setProperty('--z',Z);function layout(){const t=Math.max(0,(innerHeight-innerHeight*Z)/2);stage.querySelectorAll('svg').forEach(v=>v.style.top=t+'px');stage.style.background=day?'#78a85c':'#070d18'}
+function zoom(f){const cx=(stage.scrollLeft+innerWidth/2)/stage.scrollWidth,cy=(stage.scrollTop+innerHeight/2)/stage.scrollHeight;Z=Math.max(.55,Math.min(2.6,Z*f));document.documentElement.style.setProperty('--z',Z);layout();stage.scrollLeft=cx*stage.scrollWidth-innerWidth/2;stage.scrollTop=cy*stage.scrollHeight-innerHeight/2}
+document.getElementById('zi').onclick=()=>zoom(1.35);document.getElementById('zo').onclick=()=>zoom(1/1.35);
+function hot(ids){document.querySelectorAll('.pin').forEach(p=>p.classList.toggle('hot',ids.includes(APPID[p.dataset.id])))}
+let HOT=[];
+addEventListener('message',e=>{const d=e.data||{};if(d.type==='kuzipa-select')select(d.id);if(d.type==='kuzipa-day'){day=!!d.day;apply();hot(HOT)}if(d.type==='kuzipa-hot'){HOT=d.ids||[];hot(HOT)}});
 const q=new URLSearchParams(location.search);if(q.has('day'))day=q.get('day')==='1';
 renderAll();
 if(q.get('flip')==='0'){FLIP=false;renderAll()}
+if(HOME){layout();const c=at('slabs');requestAnimationFrame(()=>{stage.scrollLeft=Math.max(0,bx(c[0])/W*stage.scrollWidth-innerWidth*.45);stage.scrollTop=Math.max(0,by(c[1])/H*stage.scrollHeight-innerHeight*.42)})}
 </script>
 </body>
 </html>

@@ -43,45 +43,76 @@ const ctx = {
 };
 const saveSettings = () => store.set('settings', settings);
 
-const NAV = [['home', 'Home', 'home'], ['games', 'Games', 'games'], ['points', 'Team', 'team'], ['camp', 'Camp', 'camp'], ['more', 'More', 'more']];
-const SECTION = { home: 'home', games: 'games', play: 'games', points: 'points', hunt: 'points', people: 'points', awards: 'points', wrapped: 'points', join: 'points', camp: 'camp', schedule: 'camp', meals: 'camp', packing: 'camp', rules: 'camp', 'getting-there': 'camp', places: 'camp', emergency: 'camp', more: 'more' };
-function renderNav(active = 'home') {
-  navEl.replaceChildren(...NAV.map(([id, label, ico]) => h('a', { href: `#/${id}`, 'aria-current': (SECTION[active] || 'more') === id ? 'page' : null }, h('span', { class: 'ico', html: icon(ico) }), label)));
-}
+// The map is the home screen, so there is no tab bar. Pages show which place they belong to.
+const PLACE_OF = { schedule: ['Main Shelter', 'calendar'], announcements: ['Main Shelter', 'mail'], meals: ['Kitchen', 'meals'], points: ['Play Area', 'team'], people: ['Play Area', 'users'], hunt: ['Adventure Trail', 'pin'], 'fire-words': ['Riverside', 'pen'], letter: ['Riverside', 'pen'], 'getting-there': ['Car Park', 'car'], packing: ['Tents', 'camp'], join: ['Tents', 'camp'], awards: ['Quiet Corner', 'trophy'], wrapped: ['Quiet Corner', 'trophy'], rules: ['Washrooms', 'rules'], games: ['Fire Pit', 'games'], emergency: ['Help', 'alert'], more: ['Settings', 'more'], places: ['Map', 'map'] };
+function renderNav() {}
 
 const menu = (title, items, extra) => async (el) => {
   el.replaceChildren(screen(title, {}, ...items.map(([id, label, blurb]) => card([h('h3', { text: label }), h('p', { class: 'muted', text: blurb })], { onClick: () => ctx.go(id), label })), extra?.()));
   return { destroy() { el.replaceChildren(); } };
 };
 
+// What each place on the map opens. [label, route, icon, short line]
+const PLACE_ACTIONS = {
+  'fire-pit': [['Play games', 'games', 'games', 'Truth or Dare and 19 more']],
+  'main-shelter': [['Schedule', 'schedule', 'calendar', 'Day by day'], ['News from the leaders', 'announcements', 'mail', 'Announcements']],
+  kitchen: [['Meals', 'meals', 'meals', 'What and when']],
+  'play-area': [['Team points', 'points', 'team', 'Who is ahead'], ['People met', 'people', 'users', 'Swap camper cards']],
+  riverside: [['Fire Words', 'fire-words', 'pen', 'Write what you will carry'], ['Letter to 2030 me', 'letter', 'mail', 'Kept on your phone']],
+  'car-park': [['Getting there', 'getting-there', 'car', 'Meeting point and travel']],
+  tents: [['Join your team', 'join', 'users', 'Use your code card'], ['Packing list', 'packing', 'bag', 'Tick things off']],
+  'obstacle-course': [['Stamp hunt', 'hunt', 'pin', 'Find the stations']],
+  'secondary-shelter': [['Awards Night', 'awards', 'trophy', 'Vote for your heroes'], ['Camp Wrapped', 'wrapped', 'gift', 'Your camp in cards']],
+  toilets: [['Camp rules', 'rules', 'rules', 'Look after each other'], ['Emergency card', 'emergency', 'alert', 'Who to call']],
+};
+
 async function home(el) {
   const timed = await scheduleModel(ctx);
-  const body = h('div', { class: 'stack' });
-  const t = () => camp.teams.find((x) => x.id === me?.teamId);
-  const tile = (id, label, sub, ic, cls = '', tint) => h('button', { class: `tile ${cls}`, type: 'button', style: tint ? `--tint:${tint}` : null, onClick: () => ctx.go(id) }, h('span', { class: 'ic', html: icon(ic) }), h('span', {}, label, h('small', { text: sub })));
-  const paint = () => {
+  const places = (await content('places')).places;
+  const frame = h('iframe', { class: 'mapfull', title: 'Illustrated map of Kuzipa Camp. Tap a pin to open that part of the camp.', src: '' });
+  const hud = h('div', { class: 'hud' });
+  const ribbon = h('button', { class: 'ribbon', type: 'button', onClick: () => ctx.go('schedule') });
+  const hint = h('div', { class: 'maphint', text: 'Tap a pin to explore the camp' });
+  let day = (() => { const hr = Number(localParts(Date.now()).time.slice(0, 2)); return settings.theme === 'dark' ? false : settings.theme === 'light' ? true : hr >= 6 && hr < 18; })();
+  frame.src = `${new URL('../features/map/kuzipa-map.html', import.meta.url).href}?embed=1&home=1&day=${day ? 1 : 0}`;
+  const send = (m) => frame.contentWindow?.postMessage(m, '*');
+  const round = (ic, label, onClick, cls = '') => h('button', { class: `rbtn ${cls}`, type: 'button', 'aria-label': label, onClick, html: icon(ic) });
+  const dayBtn = round(day ? 'moon' : 'sun', 'Switch between day and night', () => { day = !day; send({ type: 'kuzipa-day', day }); dayBtn.innerHTML = icon(day ? 'moon' : 'sun'); });
+  const paintHud = () => {
+    const tm = camp.teams.find((x) => x.id === me?.teamId);
+    hud.replaceChildren(
+      me ? h('button', { class: 'teamchip', style: `--team:${tm.colour}`, type: 'button', onClick: () => ctx.go('points') }, h('span', { class: 'sym', text: tm.symbol }), h('span', {}, h('small', { text: me.name }), h('b', { text: tm.name })))
+         : h('button', { class: 'teamchip join', type: 'button', onClick: () => ctx.go('join') }, h('span', { class: 'sym', html: icon('users') }), h('span', {}, h('small', { text: 'New here?' }), h('b', { text: 'Join your team' }))),
+      h('div', { class: 'rcol' }, dayBtn, round('mail', 'Announcements', () => ctx.go('announcements')), round('more', 'Settings', () => ctx.go('more')), round('alert', 'Emergency', () => ctx.go('emergency'), 'sos')));
+  };
+  const paintRibbon = () => {
     const now = Date.now();
     const { current, next, before, after } = currentAndNext(timed, now);
-    const today = localParts(now).date, dayNo = Math.min(3, Math.max(1, Math.round((toEpoch(today) - toEpoch(camp.start)) / 86400000) + 1));
-    const todays = timed.filter((i) => i.day === today), done = todays.filter((i) => i.endMs <= now).length;
     const it = current || next;
-    const hero = before ? card([h('div', { class: 'hero-day', text: 'Ambassador Camp 2026' }), h('div', { class: 'hero-big', text: 'Higher Ground' }), h('p', { class: 'hero-sub', text: `Camp starts in ${countdown(timed[0].startMs - now)}. Meet at University SDA Church, Lusaka.` })], { hero: true })
-      : after ? card([h('div', { class: 'hero-day', text: 'Higher Ground' }), h('div', { class: 'hero-big', text: 'Thank you for coming' }), h('p', { class: 'hero-sub', text: 'Open Camp Wrapped under Team to see your camp.' })], { hero: true })
-      : card([h('div', { class: 'hero-day', text: `Day ${dayNo} of 3 \u00B7 ${current ? 'Now' : 'Up next'}` }), h('div', { class: 'hero-big', text: it.title }), h('p', { class: 'hero-sub', text: current ? `Until ${formatTime(current.endMs)}${next ? `, then ${next.title}` : ''}` : `${formatTime(next.startMs)}, in ${countdown(next.startMs - now)}` }), it.todo ? h('span', { class: 'chip', text: 'Time to be confirmed' }) : null, todays.length ? h('div', { class: 'daybar' }, progress(todays.length ? (done / todays.length) * 100 : 0)) : null], { hero: true });
-    const tm = t();
-    body.replaceChildren(hero,
-      me ? h('button', { class: 'card tap teambar', style: `--team:${tm.colour}`, type: 'button', onClick: () => ctx.go('points') }, h('span', { class: 'sym', text: tm.symbol }), h('span', {}, h('div', { class: 'eyebrow', text: me.name }), h('h3', { style: 'margin:0', text: `Team ${tm.name}` }), h('small', { class: 'muted', text: tm.motto })))
-         : card([h('h3', { text: 'Join your team' }), h('p', { class: 'muted', text: 'Type the code from your team card.' }), button('Join', { kind: 'sun', block: true, onClick: () => ctx.go('join') })]),
-      h('div', { class: 'tiles' },
-        tile('games', 'Games', '20 to play', 'games', '', '#FFD65A'), tile('places', 'Camp map', 'Day and night', 'map', '', '#7FC8FF'),
-        tile('schedule', 'Schedule', 'Day by day', 'calendar', '', '#FF9F4A'), tile('points', 'Team points', 'Who is ahead', 'team', '', '#B79CFF'),
-        tile('hunt', 'Stamp hunt', 'Find the stations', 'pin', '', '#7FD9A0'), tile('people', 'People met', 'Swap cards', 'users', '', '#FF9BB5'),
-        tile('announcements', 'News', 'From the leaders', 'mail', '', '#FFD65A'), tile('emergency', 'Emergency', 'Who to call', 'alert', 'alert')));
+    ribbon.replaceChildren(h('span', { class: 'tag', text: before ? 'SOON' : after ? 'DONE' : current ? 'NOW' : 'NEXT' }),
+      h('span', { class: 'rt' }, h('b', { text: before ? 'Higher Ground starts soon' : after ? 'Thanks for coming. See you next year.' : it.title }), h('small', { text: before ? `In ${countdown(timed[0].startMs - now)}` : after ? 'Camp Wrapped is in the Quiet Corner' : current ? `Until ${formatTime(current.endMs)}` : `${formatTime(next.startMs)}, in ${countdown(next.startMs - now)}` })));
+    const here = it && !before && !after ? places.filter((p) => p.id === it.place).map((p) => p.id) : [];
+    send({ type: 'kuzipa-hot', ids: here }); hotIds = here;
   };
-  paint();
-  const iv = setInterval(paint, 30000);
-  el.replaceChildren(screen(camp.name || 'Higher Ground', {}, body));
-  return { destroy() { clearInterval(iv); el.replaceChildren(); } };
+  let hotIds = [];
+  const openPlace = (id) => {
+    const p = places.find((x) => x.id === id); if (!p) return;
+    store.set('seenHint', true); hint.remove();
+    const now = Date.now(), here = timed.filter((i) => i.place === id);
+    const cur = here.find((i) => i.startMs <= now && now < i.endMs), nxt = here.find((i) => i.startMs > now);
+    const line = cur ? `Happening here now: ${cur.title}` : nxt ? `Next here: ${nxt.title}, ${formatTime(nxt.startMs)}` : null;
+    const acts = (PLACE_ACTIONS[id] || []).filter(([, route]) => !(route === 'join' && me));
+    let sh = null;
+    sh = sheet({ title: p.name, body: h('div', { class: 'stack' }, h('p', { text: p.blurb }), line ? h('div', { class: 'eyebrow', text: line }) : null,
+      ...acts.map(([label, route, ic, sub]) => h('button', { class: 'tile wide', type: 'button', onClick: () => { sh.close(); ctx.go(route); } }, h('span', { class: 'ic', html: icon(ic) }), h('span', {}, label, h('small', { text: sub }))))) });
+  };
+  const onMsg = (e) => { if (e.source === frame.contentWindow && e.data?.type === 'kuzipa-place') openPlace(e.data.id); };
+  addEventListener('message', onMsg);
+  frame.addEventListener('load', () => { send({ type: 'kuzipa-hot', ids: hotIds }); });
+  paintHud(); paintRibbon();
+  const iv = setInterval(paintRibbon, 30000);
+  el.replaceChildren(h('main', { class: 'maphome' }, frame, hud, (await store.get('seenHint', false)) ? null : hint, ribbon));
+  return { destroy() { clearInterval(iv); removeEventListener('message', onMsg); el.replaceChildren(); } };
 }
 
 async function players() { return store.get('players', []); }
@@ -103,7 +134,7 @@ async function lobby(el) {
   const TINT = { cards: '#FFD65A', guess: '#FF9F4A', deduction: '#B79CFF', fast: '#FF9BB5', brain: '#7FD9A0', team: '#7FC8FF' };
   const GNAME = { cards: 'Card games', guess: 'Guessing games', deduction: 'Secret roles', fast: 'Fast and silly', brain: 'Brain games', team: 'Team games' };
   for (const g of [...new Set(defs.map((d) => d.group))]) groups.append(h('div', { class: 'grouphead', text: GNAME[g] || g }), h('div', { class: 'stack' }, ...defs.filter((d) => d.group === g).map((d) => card([h('div', { class: 'gcard' }, h('span', { class: 'gi', style: `--tint:${TINT[g] || '#FFD65A'}`, html: icon('games') }), h('div', {}, h('h3', { text: d.title }), h('p', { class: 'muted', text: `${d.blurb} ${d.minPlayers}+ players.` })))], { onClick: () => start(d, list), label: d.title }))));
-  el.replaceChildren(screen('Games', {}, card([roster, nameIn, teamRow, button('Add player', { kind: 'ghost', block: true, onClick: add })]), groups));
+  el.replaceChildren(screen('Games', { back: ctx.back }, card([roster, nameIn, teamRow, button('Add player', { kind: 'ghost', block: true, onClick: add })]), groups));
   return { destroy() { el.replaceChildren(); } };
 }
 
@@ -135,7 +166,7 @@ async function moreInfo(el) {
   const themeRow = h('div', { class: 'row' }, ...[['auto', 'Auto (day and night)'], ['light', 'Day'], ['dark', 'Night'], ['sun', 'High contrast']].map(([t, l]) => chip(l, { pressed: settings.theme === t, onClick: () => { settings.theme = t; applyTheme(); saveSettings(); more(el); } })));
   const lvRow = h('div', { class: 'row' }, ...['chill', 'spicy', 'bold', 'wild'].map((l) => chip(l[0].toUpperCase() + l.slice(1), { pressed: settings.maxLevel === l, onClick: () => { settings.maxLevel = l; saveSettings(); more(el); } })));
   const suspect = clockSuspect(Date.now(), camp.start, camp.end);
-  el.replaceChildren(screen('More', {},
+  el.replaceChildren(screen('More', { back: ctx.back },
     card([h('h3', { text: 'Look' }), themeRow, h('h3', { text: 'Highest Truth or Dare level' }), lvRow]),
     card([h('h3', { text: 'Install on your phone' }), h('p', { text: standalone ? 'Installed. It works with no signal.' : 'Open the browser menu and choose Add to Home Screen (on iPhone: Share, then Add to Home Screen). Installed, it works with no signal.' })]),
     card([h('h3', { text: 'Sync' }), h('p', { text: ONLINE_ENABLED ? `Waiting to send: ${st.pending}. ${st.lastSync ? 'Last sync ' + new Date(st.lastSync).toLocaleTimeString('en-GB') : 'Not synced yet.'}` : 'Offline mode. Points are kept on this phone.' }), ONLINE_ENABLED ? button('Sync now', { kind: 'ghost', block: true, onClick: async () => { const s = await sync.run(); toast(s.lastError ? 'No connection, try later.' : 'Synced'); more(el); } }) : null]),
@@ -152,13 +183,19 @@ const ROUTES = {
 };
 delete ROUTES['whats-next'];
 
+function tagPlace(id) {
+  const pl = PLACE_OF[id]; const bar = root.querySelector('.topbar');
+  if (!pl || !bar) return;
+  bar.before(h('div', { class: 'pagetag' }, h('span', { html: icon(pl[1]) }), `At ${pl[0] === 'Settings' || pl[0] === 'Map' || pl[0] === 'Help' ? pl[0] : 'the ' + pl[0]}`));
+}
 async function route() {
   const [, id = 'home', arg] = location.hash.split('/');
   current?.destroy?.(); current = null;
   window.scrollTo(0, 0);
   renderNav(id);
   const fn = id === 'play' ? (el) => play(el, arg) : ROUTES[id] || home;
-  try { current = await fn(root, ctx); } catch (e) { root.replaceChildren(screen('Something went wrong', { back: ctx.back }, emptyState('This page could not open', String(e.message || e)))); }
+  document.body.classList.toggle('onmap', id === 'home' || !ROUTES[id]);
+  try { current = await fn(root, ctx); tagPlace(id); } catch (e) { root.replaceChildren(screen('Something went wrong', { back: ctx.back }, emptyState('This page could not open', String(e.message || e)))); }
 }
 addEventListener('hashchange', route);
 route();
