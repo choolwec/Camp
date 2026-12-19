@@ -1,0 +1,28 @@
+/* Design tokens from the Ambassador Camp 2026 brochure. */
+:root {
+  --cream: #FBF3E6; --ink: #2A1A14; --brick: #A32A2A; --maroon: #6B1F1F;
+  --gold: #F7D56B; --amber: #F2A65A; --coral: #E8684E; --red: #C8372D;
+  --night: #0F1530; --night-gold: #F5D27A; --card: #FFF8EC; --line: #E5D6BC;
+  --sunset: linear-gradient(135deg, #F7D56B, #F2A65A 50%, #E8684E);
+  --radius: 18px; --radius-sm: 10px; --tap: 48px;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Semantic colours, switched by theme */
+  --bg: var(--cream); --fg: var(--ink); --muted: #6E5A4C; --accent: var(--brick);
+  --surface: var(--card); --border: var(--line); --on-primary: var(--cream); --primary: var(--ink);
+  --focus: #1A5FD0; --shadow: 0 6px 20px rgba(42, 26, 20, .10);
+  --ok: #1F6B3A; --warn: #8A5A00; --danger: var(--red);
+}
+[data-theme="dark"] {
+  --bg: var(--night); --fg: #F6EBD6; --muted: #B7AE9C; --accent: var(--night-gold);
+  --surface: #181F42; --border: #2C3562; --on-primary: var(--night); --primary: var(--night-gold);
+  --focus: #8FB8FF; --shadow: 0 6px 20px rgba(0, 0, 0, .4);
+  --ok: #7FD9A0; --warn: #F2C46A; --danger: #FF8A7A;
+}
+[data-theme="sun"] {
+  --bg: #FFFFFF; --fg: #000000; --muted: #333333; --accent: #8A1010;
+  --surface: #FFFFFF; --border: #000000; --on-primary: #FFFFFF; --primary: #000000;
+  --focus: #0033CC; --shadow: none; --ok: #004D1F; --warn: #5C3B00; --danger: #8A1010;
+}
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .001ms !important; transition-duration: .001ms !important; } }

@@ -1,0 +1,27 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Component gallery</title>
+<link rel="stylesheet" href="../src/ui/tokens.css"><link rel="stylesheet" href="../src/ui/components.css"></head>
+<body><div id="app"></div>
+<script type="module">
+import { h, setTheme, button, card, chip, levelPill, progress, screen, tabs, timer, holdToReveal, emptyState, sheet, toast } from '../src/ui/components.js';
+const q = new URLSearchParams(location.search);
+setTheme(q.get('theme') || 'light');
+const t = timer({ seconds: 4 });
+const app = screen('Higher Ground', { eyebrow: 'Ambassador Camp 2026' },
+  h('div', { class: 'stack' },
+    card([h('div', { class: 'eyebrow', text: 'Next up' }), h('h2', {}, 'Lunch at the ', h('em', {}, 'main shelter')), h('p', { class: 'muted', text: 'Starts in 12 min' })], { hero: true }),
+    card([h('h3', { text: 'Truth or Dare' }), h('div', { class: 'row' }, levelPill('chill', 'Chill'), levelPill('spicy', 'Spicy'), levelPill('bold', 'Bold'), levelPill('wild', 'Wild'))]),
+    h('div', { class: 'row' }, button('Start game', { kind: 'sun', big: true }), button('Skip', { kind: 'ghost' }), button('Delete', { kind: 'danger' })),
+    h('div', { class: 'row' }, chip('Toilets', { pressed: true }), chip('Water'), chip('First aid')),
+    tabs([{ id: 'a', label: 'Day 1' }, { id: 'b', label: 'Day 2' }, { id: 'c', label: 'Day 3' }], 'a', () => {}),
+    progress(62),
+    card([h('div', { class: 'prompt' }, h('div', { class: 'text', text: 'What is the best thing you have eaten on a minibus?' }), levelPill('chill', 'Chill'))]),
+    t.el, holdToReveal({ secret: 'You are a WOLF' }),
+    emptyState('Nothing here yet', 'Check back after the first game.')));
+document.getElementById('app').append(app, h('nav', { class: 'nav' },
+  h('a', { href: '#', 'aria-current': 'page' }, h('span', { class: 'ico', text: '\u2302' }), 'Home'), h('a', { href: '#' }, h('span', { class: 'ico', text: '\u265F' }), 'Games'),
+  h('a', { href: '#' }, h('span', { class: 'ico', text: '\u2605' }), 'Teams'), h('a', { href: '#' }, h('span', { class: 'ico', text: '\u2316' }), 'Map')));
+if (q.get('sheet')) sheet({ title: 'Pass the phone', body: h('p', { text: 'Hand the phone to Esther, then tap Ready.' }), actions: [{ label: 'Ready', kind: 'sun' }] });
+if (q.get('toast')) toast('Point added for Team Kudu');
+window.__ok = true;
+</script></body></html>
