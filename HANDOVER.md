@@ -107,7 +107,7 @@ Photos: collected by a thread driving Claude in Chrome on Choolwe's PC from Pint
 
 ## 9. Gotchas and history
 
-- **Vercel**: Vercel was signed in as GitHub account CCheelo, but the repo belongs to choolwec, so import offered only a private copy (rejected). Choolwe then switched to authorising choolwec; the deploy stopped on Vercel's "verify your identity" email code, which only Choolwe can enter. The Chrome session on desktop DESKTOP-URJAE1B was paused. GitHub Pages was then used instead and is live. Do not enter 2FA or verification codes on Choolwe's behalf.
+- **Vercel**: Vercel was signed in as GitHub account CCheelo, but the repo belongs to choolwec, so import offered only a private copy (rejected). Choolwe then switched to authorising choolwec; the deploy stopped on Vercel's "verify your identity" email code, which only Choolwe can enter. The Chrome session on desktop DESKTOP-URJAE1B was paused. GitHub Pages was then used instead and is live. Do not enter 2FA or verification codes on Choolwe's behalf. UPDATE 20/12/2026 10:17 UTC: the Vercel project "camp" (team choolwecs-projects) is now connected to choolwec/Camp and builds previews of every branch and PR; the PR 1 preview deployed as Ready. Confirm the production URL in the Vercel dashboard.
 - Claude-in-Chrome and Remote Control sessions ran on Choolwe's PC (folders C:\Users\hp\Downloads and C:\Users\hp\Downloads\Camp). The cloud container has no browser access to Pinterest or Google Maps.
 - `pin.it` links can be fetched (page, then `i.pinimg.com/originals`).
 - An artifact once failed to open for Choolwe: avoid external fonts and heavy dependencies; test with offline files.
