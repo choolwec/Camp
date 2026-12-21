@@ -66,10 +66,10 @@ body[data-route="play"] .toast { bottom: calc(var(--safe-b) + 24px); }
 .nowhero .btn { margin-top: 18px; text-shadow: none; }
 .eyebrow.live::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: #FF8A5C; box-shadow: 0 0 0 0 rgba(255,138,92,.7); animation: live 2s infinite; vertical-align: 1px; }
 @keyframes live { 70% { box-shadow: 0 0 0 9px rgba(255,138,92,0); } 100% { box-shadow: 0 0 0 0 rgba(255,138,92,0); } }
-.clock { display: flex; gap: clamp(14px, 6vw, 30px); justify-content: center; }
-.clock div { display: flex; flex-direction: column; align-items: center; min-width: 58px; }
+.clock { display: flex; gap: clamp(8px, 4vw, 28px); justify-content: center; }
+.clock div { display: flex; flex-direction: column; align-items: center; min-width: 56px; }
 .clock b { font: 300 clamp(2.5rem, 12vw, 3.6rem)/1 var(--font-display); font-variant-numeric: tabular-nums lining-nums; }
-.clock small { font: 600 .62rem var(--font-body); letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.7); margin-top: 6px; }
+.clock small { font: 600 .62rem var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.7); margin-top: 6px; }
 [data-theme="sun"] .nowhero { text-shadow: none; min-height: 0; padding: 24px 0 32px; }
 [data-theme="sun"] .nowhero .eyebrow, [data-theme="sun"] .nowhero h1 em, [data-theme="sun"] .nowhero .then span { color: var(--accent); }
 [data-theme="sun"] .nowhero .sub, [data-theme="sun"] .nowhero .then, [data-theme="sun"] .clock small { color: var(--muted); }
@@ -307,7 +307,7 @@ textarea.input.paper { font: 320 1.15rem/1.7 var(--font-display); margin: 14px 0
   body { font-size: 15px; }
   .card { padding: 16px; }
   .nav { left: 6px; right: 6px; } .nav a small { font-size: .6rem; }
-  .clock b { font-size: 2.3rem; } .clock div { min-width: 50px; }
+  .clock b { font-size: 2.3rem; } .clock div { min-width: 46px; }
   .stamps { grid-template-columns: 1fr; }
   .posters { gap: 9px; } .ptext { padding-inline: 10px; } .ptext b { font-size: 1rem; }
 }

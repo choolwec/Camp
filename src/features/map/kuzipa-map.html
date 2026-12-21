@@ -28,7 +28,7 @@
  .mk{transition:filter .2s;cursor:pointer}.mk.sel{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 5px #ff9d2e)}
 
  .home body{overflow:hidden;background:#1d211c}.home .stage{height:100vh;height:100dvh;padding:0;max-width:none;display:block;position:relative;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}.home .stage::-webkit-scrollbar{display:none}
- .home .stage svg{position:absolute;left:0;top:0;grid-area:auto;width:auto;height:calc(100% * var(--z,1));min-width:100%;border-radius:0;box-shadow:none;max-width:none}
+ .home .stage svg{position:absolute;left:0;top:0;grid-area:auto;width:auto;height:calc(140% * var(--z,1));min-width:100%;border-radius:0;box-shadow:none;max-width:none}
  .home.embed .stage svg{width:auto;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 46px,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 46px,#000 calc(100% - 46px),transparent)}
  .home .mk{display:none}
  .pin{cursor:pointer;-webkit-tap-highlight-color:transparent}.pin .bob{animation:pinbob 2.6s ease-in-out infinite}
@@ -316,9 +316,9 @@ stage.addEventListener('click',e=>{const pin=e.target.closest('.pin');const m=pi
  if(Math.hypot(q.x-bx(FIRE[0]),q.y-by(FIRE[1]))<70){burst(e.clientX,e.clientY,['#ffe27a','#ff8a2e','#ff5a1f']);bubble(e.clientX,e.clientY-30,day?'Cold ashes. Come back tonight!':'Crackle! Tap the fire pit pin to play.');navigator.vibrate?.(20);return}
  if(Math.hypot(q.x-(W-130),q.y-130)<90){burst(e.clientX,e.clientY,['#fff6b8','#ffe36a','#fff']);bubble(e.clientX,e.clientY+90,day?'Good morning, camp!':'Goodnight moon.');return}
  ripple(e.clientX,e.clientY)});
-let Z=1;document.documentElement.style.setProperty('--z',Z);function layout(){const t=Math.max(0,(innerHeight-innerHeight*Z)/2);stage.querySelectorAll('svg').forEach(v=>v.style.top=t+'px');stage.style.background=day?'#78a85c':'#070d18'}
+let Z=1;document.documentElement.style.setProperty('--z',Z);function layout(){const t=Math.max(0,(innerHeight-innerHeight*1.4*Z)/2);stage.querySelectorAll('svg').forEach(v=>v.style.top=t+'px');stage.style.background=day?'#78a85c':'#070d18'}
 function zoom(f){const cx=(stage.scrollLeft+innerWidth/2)/stage.scrollWidth,cy=(stage.scrollTop+innerHeight/2)/stage.scrollHeight;Z=Math.max(.8,Math.min(2.6,Z*f));document.documentElement.style.setProperty('--z',Z);layout();stage.scrollLeft=cx*stage.scrollWidth-innerWidth/2;stage.scrollTop=cy*stage.scrollHeight-innerHeight/2}
-function centre(){Z=1;document.documentElement.style.setProperty('--z',1);layout();const c=at('slabs');stage.scrollTo({left:Math.max(0,bx(c[0])/W*stage.scrollWidth-innerWidth*.5),top:0,behavior:'smooth'})}
+function centre(){Z=1;document.documentElement.style.setProperty('--z',1);layout();const c=at('slabs');stage.scrollTo({left:Math.max(0,bx(c[0])/W*stage.scrollWidth-innerWidth*.5),top:(stage.scrollHeight-stage.clientHeight)/2,behavior:'smooth'})}
 document.getElementById('zc').onclick=centre;
 document.getElementById('zi').onclick=()=>zoom(1.35);document.getElementById('zo').onclick=()=>zoom(1/1.35);
 function hot(ids){document.querySelectorAll('.pin').forEach(p=>p.classList.toggle('hot',ids.includes(APPID[p.dataset.id])))}
@@ -327,7 +327,7 @@ addEventListener('message',e=>{const d=e.data||{};if(d.type==='kuzipa-select')se
 const q=new URLSearchParams(location.search);if(q.has('day'))day=q.get('day')==='1';
 renderAll();
 if(q.get('flip')==='0'){FLIP=false;renderAll()}
-if(HOME){layout();const c=at('slabs');requestAnimationFrame(()=>{stage.scrollLeft=Math.max(0,bx(c[0])/W*stage.scrollWidth-innerWidth*.45);stage.scrollTop=Math.max(0,by(c[1])/H*stage.scrollHeight-innerHeight*.42)})}
+if(HOME){layout();const c=at('slabs');requestAnimationFrame(()=>{stage.scrollLeft=Math.max(0,bx(c[0])/W*stage.scrollWidth-innerWidth*.45);stage.scrollTop=(stage.scrollHeight-stage.clientHeight)/2})}
 </script>
 </body>
 </html>

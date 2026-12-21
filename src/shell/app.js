@@ -93,15 +93,20 @@ async function home(el) {
   const days = [...new Set(timed.map((i) => i.day))];
 
   const hero = h('section', { class: 'nowhero' });
+  let digits = null;
   const paintHero = () => {
     const now = Date.now();
     const { current: cur, next, before, after } = currentAndNext(timed, now);
     if (before) {
-      const ms = timed[0].startMs - now, d = Math.floor(ms / 86400000), hh = Math.floor(ms / 3600000) % 24, mm = Math.floor(ms / 60000) % 60;
-      const unit = (n, l) => h('div', {}, h('b', { text: String(n).padStart(2, '0') }), h('small', { text: l }));
+      const ms = timed[0].startMs - now, d = Math.floor(ms / 86400000), hh = Math.floor(ms / 3600000) % 24, mm = Math.floor(ms / 60000) % 60, ss = Math.floor(ms / 1000) % 60;
+      const two = (n) => String(n).padStart(2, '0');
+      // Once the clock is on screen only the figures change, so nothing flickers each second.
+      if (digits?.[0].isConnected) { [d, hh, mm, ss].forEach((n, i) => { digits[i].textContent = two(n); }); return; }
+      const unit = (n, l) => h('div', {}, h('b', { text: two(n) }), h('small', { text: l }));
       hero.replaceChildren(h('div', { class: 'eyebrow', text: 'Ambassador Camp 2026' }), h('h1', {}, 'Higher ', h('em', { text: 'Ground' })),
-        h('div', { class: 'clock', role: 'timer', 'aria-label': `Camp starts in ${countdown(ms)}` }, unit(d, d === 1 ? 'day' : 'days'), unit(hh, 'hours'), unit(mm, 'minutes')),
+        h('div', { class: 'clock', role: 'timer', 'aria-label': `Camp starts in ${countdown(ms)}` }, unit(d, d === 1 ? 'day' : 'days'), unit(hh, 'hours'), unit(mm, 'minutes'), unit(ss, 'seconds')),
         h('p', { class: 'sub', text: `We leave ${dayName(days[0])} ${dmy(days[0])} at ${formatTime(timed[0].startMs)}.` }));
+      digits = [...hero.querySelectorAll('.clock b')];
       return;
     }
     if (after) { hero.replaceChildren(h('div', { class: 'eyebrow', text: 'Higher Ground 2026' }), h('h1', {}, 'Until ', h('em', { text: 'next time' })), h('p', { class: 'sub', text: 'Thank you for coming. Your camp passport is under You.' }), button('Open my camp passport', { kind: 'sun', onClick: () => ctx.go('wrapped') })); return; }
@@ -171,7 +176,7 @@ async function home(el) {
     hero, dial, dinnerCard, isBefore ? ready : null,
     latest ? h('button', { class: 'card tap newsline', type: 'button', onClick: () => ctx.go('announcements') }, h('div', { class: 'eyebrow', text: 'From the leaders' }), h('h3', { text: latest.title }), h('p', { class: 'muted', text: latest.body })) : null,
     h('blockquote', { class: 'verse' }, h('p', { text: verse.text }), h('cite', { text: verse.ref }))));
-  const iv = setInterval(paintHero, 20000);
+  const iv = setInterval(paintHero, Date.now() < timed[0].startMs ? 1000 : 20000);
   const again = setTimeout(() => { if (isBefore && ready.isConnected) paintReady(); }, 3500);
   return { destroy() { clearInterval(iv); clearTimeout(again); clearTimeout(release); document.body.classList.remove('scrubbing'); scene.setHour(skyHour()); el.replaceChildren(); } };
 }
