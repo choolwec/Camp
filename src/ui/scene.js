@@ -17,6 +17,9 @@ const KEYS = [
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const x = hex(a), y = hex(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`; };
 
+// Bright sun: a light, vivid midday picture that dark ink still reads on outdoors.
+const BRIGHT = { s1: '#74BEF0', s2: '#A9DBF8', s3: '#FFEDBE', h1: '#9FB6E4', h2: '#62BFAD', h3: '#94C94E', h4: '#5C9F43' };
+
 export function skyAt(hour) {
   const h = ((hour % 24) + 24) % 24;
   let i = 0; while (i < KEYS.length - 2 && h >= KEYS[i + 1][0]) i++;
@@ -87,9 +90,10 @@ export function createScene() {
   let last = null;
   return {
     el,
-    setHour(hour) {
-      if (hour === last) return; last = hour;
-      const c = skyAt(hour);
+    setHour(hour, bright = false) {
+      const key = `${hour}|${bright}`;
+      if (key === last) return; last = key;
+      const c = { ...skyAt(hour), ...(bright ? BRIGHT : {}) };
       for (const k of ['s1', 's2', 's3', 'h1', 'h2', 'h3', 'h4']) el.style.setProperty(`--${k}`, c[k]);
       el.style.setProperty('--night', c.night.toFixed(3));
       orb.setAttribute('transform', `translate(${f(c.orbX)} ${f(c.orbY)})`);

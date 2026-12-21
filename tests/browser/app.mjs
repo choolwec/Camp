@@ -9,7 +9,7 @@ const errs = []; page.on('pageerror', (e) => errs.push(e.message)); page.on('con
 let failed = 0; const check = (ok, m) => { if (!ok) { failed++; console.log('FAIL', m); } else console.log('ok', m); };
 const text = () => page.locator('body').innerText();
 await page.goto(BASE + '/'); await page.waitForSelector('.today');
-check(await page.locator('.nowhero').count() === 1 && !/team/i.test(await page.locator('.ready').innerText().catch(() => '')), 'home is Today with no team step');
+check(await page.locator('.nowhero').count() === 1 && await page.locator('.dial .peek img').count() === 1 && !/team/i.test(await page.locator('.ready').innerText().catch(() => '')), 'home is Today with no team step');
 await page.locator('.nav a[data-tab="you"]').click(); await page.waitForSelector('.youhead');
 await page.goto(BASE + '/#/hunt'); await page.getByLabel('Your name').fill('Tester'); await page.getByRole('button', { name: 'Save my name' }).click();
 await page.waitForSelector('text=Collect stamp');

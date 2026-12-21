@@ -7,8 +7,10 @@ const VERSION = 'bdff7274ab';
 const at = (p) => new URL(p, self.registration.scope).href;
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
-    const { files } = await (await fetch(at('precache.json'), { cache: 'no-store' })).json();
+    const list = await fetch(at('precache.json'), { cache: 'no-store' });
+    const { files } = await list.clone().json();
     const cache = await caches.open(CACHE + VERSION);
+    await cache.put(at('precache.json'), list); // so "saved for no signal" can be checked with no signal
     await cache.addAll(files.map((f) => new Request(at(f), { cache: 'reload' }))); // skip the browser's own HTTP cache
     await self.skipWaiting();
   })());

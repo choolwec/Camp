@@ -4,7 +4,7 @@
   "source": "Programme given and times confirmed by the leaders on 21/12/2026.",
   "items": [
     {
-      "id": "s01",
+      "id": "s01", "photo": "activities/travel.webp",
       "day": "2026-12-25",
       "start": "05:00",
       "title": "Depart Lusaka",
@@ -13,7 +13,7 @@
       "end": "08:00"
     },
     {
-      "id": "s02",
+      "id": "s02", "photo": "activities/arrive.webp",
       "day": "2026-12-25",
       "start": "08:00",
       "title": "Arrive at Kuzipa and settle in",
@@ -22,7 +22,7 @@
       "end": "10:00"
     },
     {
-      "id": "s04",
+      "id": "s04", "photo": "activities/basecamp.webp",
       "day": "2026-12-25",
       "start": "10:00",
       "title": "Team building: Base Camp Challenge",
@@ -31,7 +31,7 @@
       "end": "13:00"
     },
     {
-      "id": "s05",
+      "id": "s05", "photo": "activities/meal.webp",
       "day": "2026-12-25",
       "start": "13:00",
       "title": "Lunch",
@@ -40,7 +40,7 @@
       "end": "14:30"
     },
     {
-      "id": "s06",
+      "id": "s06", "photo": "activities/summit.webp",
       "day": "2026-12-25",
       "start": "14:30",
       "title": "Team building: Summit Challenge",
@@ -49,7 +49,7 @@
       "end": "16:30"
     },
     {
-      "id": "s25",
+      "id": "s25", "photo": "activities/break.webp",
       "day": "2026-12-25",
       "start": "16:30",
       "title": "Break: rest and freshen up",
@@ -58,7 +58,7 @@
       "end": "18:00"
     },
     {
-      "id": "s08",
+      "id": "s08", "photo": "activities/table.webp",
       "day": "2026-12-25",
       "start": "18:00",
       "title": "Supper",
@@ -67,7 +67,7 @@
       "end": "19:00"
     },
     {
-      "id": "s26",
+      "id": "s26", "photo": "activities/devotion.webp",
       "day": "2026-12-25",
       "start": "19:00",
       "title": "Evening devotion with Tariro",
@@ -76,7 +76,7 @@
       "end": "20:00"
     },
     {
-      "id": "s09",
+      "id": "s09", "photo": "activities/gamenight.webp",
       "day": "2026-12-25",
       "start": "20:00",
       "title": "Game night",
@@ -85,7 +85,7 @@
       "end": "22:00"
     },
     {
-      "id": "s10",
+      "id": "s10", "photo": "activities/sunrise.webp",
       "day": "2026-12-26",
       "start": "06:00",
       "title": "Morning devotion",
@@ -94,7 +94,7 @@
       "end": "07:30"
     },
     {
-      "id": "s11",
+      "id": "s11", "photo": "activities/table.webp",
       "day": "2026-12-26",
       "start": "07:30",
       "title": "Breakfast",
@@ -103,7 +103,7 @@
       "end": "08:30"
     },
     {
-      "id": "s12",
+      "id": "s12", "photo": "activities/sabbath.webp",
       "day": "2026-12-26",
       "start": "09:00",
       "title": "Sabbath school",
@@ -112,7 +112,7 @@
       "end": "10:30"
     },
     {
-      "id": "s13",
+      "id": "s13", "photo": "activities/worship.webp",
       "day": "2026-12-26",
       "start": "11:00",
       "title": "Sabbath worship with Tariro",
@@ -121,7 +121,7 @@
       "end": "13:00"
     },
     {
-      "id": "s14",
+      "id": "s14", "photo": "activities/meal.webp",
       "day": "2026-12-26",
       "start": "13:00",
       "title": "Lunch",
@@ -130,7 +130,7 @@
       "end": "14:30"
     },
     {
-      "id": "s15",
+      "id": "s15", "photo": "activities/session.webp",
       "day": "2026-12-26",
       "start": "14:30",
       "title": "Session with Pastor Maanya",
@@ -139,7 +139,7 @@
       "end": "16:30"
     },
     {
-      "id": "s17",
+      "id": "s17", "photo": "dinner-setting.jpg",
       "day": "2026-12-26",
       "start": "18:30",
       "title": "Gala dinner: Denim & Flames",
@@ -148,7 +148,7 @@
       "end": "20:30"
     },
     {
-      "id": "s30",
+      "id": "s30", "photo": "activities/bonfire.webp",
       "day": "2026-12-26",
       "start": "20:30",
       "title": "Bonfire: games and a chat with Tariro",
@@ -157,7 +157,7 @@
       "end": "22:30"
     },
     {
-      "id": "s27",
+      "id": "s27", "photo": "activities/ascent.webp",
       "day": "2026-12-27",
       "start": "06:30",
       "title": "Team activity: Final Ascent",
@@ -166,7 +166,7 @@
       "end": "07:30"
     },
     {
-      "id": "s20",
+      "id": "s20", "photo": "activities/table.webp",
       "day": "2026-12-27",
       "start": "07:30",
       "title": "Breakfast",
@@ -175,7 +175,7 @@
       "end": "08:30"
     },
     {
-      "id": "s21",
+      "id": "s21", "photo": "activities/packdown.webp",
       "day": "2026-12-27",
       "start": "08:30",
       "title": "Pack-down and site clean-up",
@@ -184,7 +184,7 @@
       "end": "12:00"
     },
     {
-      "id": "s24",
+      "id": "s24", "photo": "activities/travel.webp",
       "day": "2026-12-27",
       "start": "12:00",
       "title": "Depart for Lusaka",
