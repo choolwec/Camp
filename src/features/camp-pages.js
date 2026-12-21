@@ -1,11 +1,10 @@
 // Camp information pages. Each page is mount(root, ctx) -> { destroy }.
-// ctx: { content(name), now(), store, back(), go(pageId) }. Items marked todo show "To be confirmed".
+// ctx: { content(name), now(), store, back(), go(pageId) }.
 import { h, screen, card, chip, tabs, emptyState, button, progress, celebrate } from '../ui/components.js';
 import { haptic, sound, swipe } from '../ui/motion.js';
 import { icon } from '../ui/icons.js';
 import { withTimes, currentAndNext, countdown, localParts, formatTime, toEpoch } from '../lib/time.js';
 
-const TBC = () => h('span', { class: 'chip', text: 'To be confirmed' });
 const DAYS = { '2026-12-25': 'Friday 25/12/2026', '2026-12-26': 'Saturday 26/12/2026 (Sabbath)', '2026-12-27': 'Sunday 27/12/2026' };
 const dayLabel = (d) => DAYS[d] || d;
 
@@ -29,8 +28,7 @@ export async function whatsNext(root, ctx) {
       before ? card([h('h2', { text: 'Camp starts soon' }), h('p', { text: `First item: ${timed[0].title} in ${countdown(timed[0].startMs - now)}.` })], { hero: true })
         : after ? card([h('h2', { text: 'Camp is over' }), h('p', { text: 'Thank you for coming. Keep the memories.' })], { hero: true })
         : card([h('div', { class: 'eyebrow', text: current ? 'Happening now' : 'Up next' }), h('h2', { text: (current || next).title }),
-            h('p', { text: current ? `Until ${formatTime(current.endMs)}` : `At ${formatTime(next.startMs)}, in ${countdown(next.startMs - now)}` }),
-            (current || next).todo ? TBC() : null], { hero: true }),
+            h('p', { text: current ? `Until ${formatTime(current.endMs)}` : `At ${formatTime(next.startMs)}, in ${countdown(next.startMs - now)}` })], { hero: true }),
       current && next ? card([h('div', { class: 'eyebrow', text: 'Then' }), h('h3', { text: next.title }), h('p', { class: 'muted', text: `${formatTime(next.startMs)}, in ${countdown(next.startMs - now)}` })]) : null].filter(Boolean));
   };
   paint();
@@ -58,7 +56,7 @@ export async function schedule(root, ctx) {
       const st = i.endMs <= now ? 'done' : i.startMs <= now ? 'now' : 'later';
       const dinner = /gala dinner/i.test(i.title);
       const inner = [ico(KIND_ICON[i.kind] || 'camp', 'kind'), h('span', { class: 'tx' }, h('h3', { text: i.title }),
-        h('span', { class: 'meta' }, h('span', { text: `Until ${formatTime(i.endMs)}` }), st === 'now' ? h('span', { class: 'chip hot', text: 'Happening now' }) : st === 'done' ? h('span', { class: 'chip', text: 'Done' }) : null, i.todo ? TBC() : null, dinner ? h('span', { class: 'chip', text: 'See the theme' }) : null)),
+        h('span', { class: 'meta' }, h('span', { text: `Until ${formatTime(i.endMs)}` }), st === 'now' ? h('span', { class: 'chip hot', text: 'Happening now' }) : st === 'done' ? h('span', { class: 'chip', text: 'Done' }) : null, dinner ? h('span', { class: 'chip', text: 'See the theme' }) : null)),
         st === 'now' ? h('span', { class: 'nowbar' }, h('i', { style: `width:${((now - i.startMs) / (i.endMs - i.startMs)) * 100}%` })) : null];
       return h('li', { class: `tli ${st}`, style: `--tint:${tint(i.startMs)};--n:${n}` }, h('time', { text: formatTime(i.startMs) }), h('span', { class: 'node' }),
         dinner ? h('button', { class: 'tb link', type: 'button', onClick: () => ctx.go('dinner') }, inner) : h('div', { class: 'tb' }, inner));
@@ -78,7 +76,7 @@ export async function schedule(root, ctx) {
     haptic(8); sound('tick'); bar.querySelector(`button:nth-child(${days.indexOf(to) + 1})`).click();
   });
   paint();
-  const p = page(root, ctx, 'Schedule', bar, label, list, h('p', { class: 'muted fine', text: 'Times are approximate. Swipe sideways to change day.' }));
+  const p = page(root, ctx, 'Schedule', bar, label, list, h('p', { class: 'muted fine', text: 'Swipe sideways to change day.' }));
   requestAnimationFrame(() => list.querySelector('.now')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
   return p;
 }
@@ -100,7 +98,7 @@ export async function meals(root, ctx) {
   const info = await ctx.content('info');
   const byDay = new Map();
   for (const m of info.meals) byDay.set(m.day, [...(byDay.get(m.day) || []), m]);
-  return page(root, ctx, 'Meals', ...[...byDay].flatMap(([d, ms]) => [h('div', { class: 'grouphead', text: dayLabel(d) }), ...ms.map((m) => card([h('div', { class: 'row' }, ico(mealIcon(m.title), 'ib big'), h('div', {}, h('div', { class: 'eyebrow', text: m.start }), h('h3', { text: m.title, style: 'margin:0' }))), h('p', { text: m.menu, style: 'margin:10px 0 0' }), m.todo ? TBC() : null]))]),
+  return page(root, ctx, 'Meals', ...[...byDay].flatMap(([d, ms]) => [h('div', { class: 'grouphead', text: dayLabel(d) }), ...ms.map((m) => card([h('div', { class: 'row' }, ico(mealIcon(m.title), 'ib big'), h('div', {}, h('div', { class: 'eyebrow', text: m.start }), h('h3', { text: m.title, style: 'margin:0' }))), m.menu ? h('p', { text: m.menu, style: 'margin:10px 0 0' }) : null]))]),
     info.provided ? card([h('p', { text: info.provided })]) : null);
 }
 
@@ -118,7 +116,7 @@ export async function packing(root, ctx) {
 
 export async function rules(root, ctx) {
   const info = await ctx.content('info');
-  return page(root, ctx, 'Camp rules', ...info.rules.map((r, i) => card([h('div', { class: 'row nowrap' }, h('span', { class: 'numdot', text: String(i + 1) }), h('div', {}, h('p', { text: r.text, style: 'margin:0 0 6px;font-weight:700' }), r.todo ? TBC() : null))])));
+  return page(root, ctx, 'Camp rules', ...info.rules.map((r, i) => card([h('div', { class: 'row nowrap' }, h('span', { class: 'numdot', text: String(i + 1) }), h('div', {}, h('p', { text: r.text, style: 'margin:0;font-weight:700' })))])));
 }
 
 export async function gettingThere(root, ctx) {
@@ -126,9 +124,9 @@ export async function gettingThere(root, ctx) {
   const camp = await ctx.content('camp');
   const c = camp.location || {};
   return page(root, ctx, 'Getting there',
-    card([h('div', { class: 'row nowrap' }, ico('pin', 'ib big'), h('div', {}, h('div', { class: 'eyebrow', text: 'Meeting point' }), h('h3', { text: t.meetingPoint.text, style: 'margin:0' }), t.meetingPoint.todo ? TBC() : null))], { hero: true }),
+    card([h('div', { class: 'row nowrap' }, ico('pin', 'ib big'), h('div', {}, h('div', { class: 'eyebrow', text: 'Meeting point' }), h('h3', { text: t.meetingPoint.text, style: 'margin:0' })))], { hero: true }),
     h('div', { class: 'tl route' }, ...t.steps.map((st, i) => h('div', { class: 'tli later' }, h('div', { class: 'tt', text: String(i + 1) }), h('span', { class: 'dot' }), h('div', { class: 'tb' }, h('p', { text: st, style: 'margin:0;font-weight:600' }))))),
-    ...(t.contacts || []).map((x) => card([h('div', { class: 'row' }, ico('alert', 'ib'), h('div', {}, h('h3', { text: x.label, style: 'margin:0' }), x.phone ? h('a', { class: 'callbtn', href: `tel:${x.phone}`, text: x.phone }) : TBC()))])),
+    ...(t.contacts || []).filter((x) => x.phone).map((x) => card([h('div', { class: 'row' }, ico('alert', 'ib'), h('div', {}, h('h3', { text: x.label, style: 'margin:0' }), h('a', { class: 'callbtn', href: `tel:${x.phone}`, text: x.phone })))])),
     c.lat ? card([h('div', { class: 'eyebrow', text: 'Kuzipa Campsite' }), h('p', { text: `${c.lat}, ${c.lng}`, style: 'margin:0;font-family:monospace;font-weight:700' }), h('p', { class: 'muted', text: 'About 45 km east of Lusaka, by the Chongwe River. Save these coordinates in your maps app before you leave signal.' })]) : null);
 }
 
@@ -136,7 +134,7 @@ export async function emergency(root, ctx) {
   const e = (await ctx.content('info')).emergency;
   return page(root, ctx, 'Emergency',
     h('div', { class: 'sosbox' }, h('p', { class: 'sostext', text: 'Stay calm. Find a leader first if one is near.' })),
-    ...e.numbers.map((n) => (n.phone ? h('a', { class: 'sosbtn', href: `tel:${n.phone}` }, ico('alert', 'ib'), h('span', {}, h('small', { text: 'Call' }), n.label), h('b', { text: n.phone })) : h('div', { class: 'sosbtn off' }, ico('alert', 'ib'), h('span', {}, h('small', { text: 'Number to be confirmed' }), n.label)))),
+    ...e.numbers.map((n) => (n.phone ? h('a', { class: 'sosbtn', href: `tel:${n.phone}` }, ico('alert', 'ib'), h('span', {}, h('small', { text: 'Call' }), n.label), h('b', { text: n.phone })) : h('div', { class: 'sosbtn off' }, ico('alert', 'ib'), h('span', {}, h('small', { text: 'No number yet' }), n.label)))),
     card([h('h3', { text: 'What to say' }), h('ol', {}, ...e.say.map((s) => h('li', { text: s })))]),
     card([h('h3', { text: 'Where we are' }), h('p', { text: e.location })]),
     e.todo ? h('p', { class: 'muted', text: e.note }) : null);

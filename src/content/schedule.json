@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updated": "2026-12-22",
-  "source": "Programme given by the leaders on 21/12/2026. Clock times are approximate (the daily rhythm in the camp brochure).",
+  "source": "Programme given and times confirmed by the leaders on 21/12/2026.",
   "items": [
     {
       "id": "s01",
@@ -145,8 +145,7 @@
       "title": "Gala dinner: Denim & Flames",
       "place": "fire-pit",
       "kind": "night",
-      "end": "20:30",
-      "todo": true
+      "end": "20:30"
     },
     {
       "id": "s30",
@@ -155,8 +154,7 @@
       "title": "Bonfire: games and a chat with Tariro",
       "place": "fire-pit",
       "kind": "night",
-      "end": "22:30",
-      "todo": true
+      "end": "22:30"
     },
     {
       "id": "s27",
@@ -191,8 +189,7 @@
       "start": "12:00",
       "title": "Depart for Lusaka",
       "place": "car-park",
-      "kind": "travel",
-      "todo": true
+      "kind": "travel"
     }
   ]
 }

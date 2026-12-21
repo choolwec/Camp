@@ -121,7 +121,7 @@ M0 this file. M1 libs and tests. M2 design system. M3 content and validator. M4 
 
 ## 11. Notes added during M3
 - `places.json` `x` and `y` are `null` until the map thread supplies the real positions. The map page (M6) must cope with null and fall back to a list.
-- Schedule, rules, meals, hunt codewords and emergency items marked `"todo": true` are placeholders or approximate times. Leaders confirm them before camp. The app shows a small "to be confirmed" mark on them.
+- A missing emergency number is marked `"todo": true` and shows as "No number yet". Other missing details are left out until a leader supplies them.
 - `prompts.json` items have a `kind`: `fire`, `letter`, `meal`, `spark` or `group`.
 - All campers are 18 or over. Registration keeps parent or next-of-kin details for emergencies only.
 - Truth or Dare cards marked `"seed": true` are placeholders until Choolwe's dares file arrives.
