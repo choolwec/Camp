@@ -156,7 +156,8 @@ function start(def, list) {
   if (list.length < def.minPlayers) { toast(`${def.title} needs at least ${def.minPlayers} players.`); return; }
   const go = () => { pending = { def, list }; location.hash = `#/play/${def.id}`; };
   const sab = camp.sabbath;
-  if (sab && sab.mode !== 'off' && inWindow(Date.now(), sab.start, sab.end)) sheet({ title: 'It is Sabbath time', body: h('p', { text: 'Keep it gentle and kind. Games are fine, but check with a leader if you are unsure what is right for the moment.' }), actions: [{ label: 'Play', kind: 'sun', onClick: go }, { label: 'Not now', kind: 'ghost' }] });
+  const off = sab?.noteOffDuring; // the leaders' game night
+  if (sab && sab.mode !== 'off' && inWindow(Date.now(), sab.start, sab.end) && !(off && inWindow(Date.now(), off[0], off[1]))) sheet({ title: 'It is Sabbath time', body: h('p', { text: 'Keep it gentle and kind. Games are fine, but check with a leader if you are unsure what is right for the moment.' }), actions: [{ label: 'Play', kind: 'sun', onClick: go }, { label: 'Not now', kind: 'ghost' }] });
   else go();
 }
 

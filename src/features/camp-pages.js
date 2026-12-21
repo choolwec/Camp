@@ -61,7 +61,7 @@ export async function schedule(root, ctx) {
   };
   const bar = tabs(days.map((d) => ({ id: d, label: dayLabel(d).split(' ')[0] })), sel, (d) => { sel = d; paint(); });
   paint();
-  return page(root, ctx, 'Schedule', bar, label, list);
+  return page(root, ctx, 'Schedule', bar, label, h('p', { class: 'muted', text: 'Times are approximate.' }), list);
 }
 
 export async function meals(root, ctx) {

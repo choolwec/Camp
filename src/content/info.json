@@ -36,8 +36,8 @@
       "id": "m5",
       "day": "2026-12-26",
       "start": "18:30",
-      "title": "Dinner Under the Stars",
-      "menu": "To be confirmed. Dress code: Old School or Caribbean Wear.",
+      "title": "Gala dinner",
+      "menu": "Menu and dress theme to be confirmed.",
       "todo": true
     },
     {
@@ -136,7 +136,7 @@
         },
         {
           "id": "dinner",
-          "text": "Old School or Caribbean Wear for Dinner Under the Stars",
+          "text": "Gala dinner outfit (dress theme to be confirmed)",
           "must": true
         }
       ]

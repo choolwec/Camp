@@ -6,6 +6,6 @@ python3 -m http.server 8765 >/dev/null 2>&1 & SRV=$!
 sleep 1
 GAMES=$(ls src/games | grep -v '^_\|index' | sed 's/\.js//' | paste -sd,)
 FAIL=0
-for t in app pages life register; do node tests/browser/$t.mjs | grep -v '^ok' | sed "s/^/[$t] /"; [ "${PIPESTATUS:-0}" ] ; done
+for t in app pages life register update; do node tests/browser/$t.mjs | grep -v "^ok" | sed "s/^/[$t] /"; done
 GAMES=$GAMES node tests/browser/play.mjs | grep -v ': ok' | sed 's/^/[games] /'
 kill $SRV
