@@ -12,7 +12,8 @@ import { createSync, offlineTransport } from '../lib/sync.js';
 import { supabaseTransport } from '../lib/supabase-transport.js';
 import { createRng, hashString } from '../lib/rng.js';
 import { deviceId, newId } from '../lib/ids.js';
-import { inWindow, clockSuspect, localParts, countdown, formatTime, currentAndNext, toEpoch } from '../lib/time.js';
+import { inWindow, clockSuspect, localParts, formatTime, currentAndNext, toEpochDT } from '../lib/time.js';
+import { makeHero, makeDial } from '../features/today.js';
 import { PAGES, scheduleModel } from '../features/camp-pages.js';
 import { LIFE_PAGES } from '../features/camp-life.js';
 import { OFFLINE_PAGES } from '../features/offline-pages.js';
@@ -40,10 +41,14 @@ let current = null;
 // ---- The sky behind every screen follows the camp clock ----
 const scene = createScene();
 document.getElementById('sky').append(scene.el);
-const hourNow = () => { const [hh, mm] = localParts(Date.now()).time.split(':').map(Number); return hh + mm / 60; };
+// Adding ?at=2026-12-26T19:00 to the link previews Today at that camp time.
+const previewAt = new URLSearchParams(location.search).get('at');
+const shift = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(previewAt || '') ? toEpochDT(previewAt) - Date.now() : 0;
+const clockNow = () => Date.now() + shift;
+const hourNow = () => { const [hh, mm] = localParts(clockNow()).time.split(':').map(Number); return hh + mm / 60; };
 // Bright sun always shows the midday picture. body[data-sky] tells the stylesheet whether it is light out.
 const skyHour = () => (settings.theme === 'dark' ? 22 : settings.theme === 'sun' ? 13 : hourNow());
-const showSky = (hr) => { const h2 = settings.theme === 'sun' ? Math.min(16.5, Math.max(8.5, hr)) : hr; scene.setHour(h2); document.body.dataset.sky = h2 >= 6.5 && h2 < 18 ? 'day' : 'night'; };
+const showSky = (hr) => { const h2 = settings.theme === 'sun' ? Math.min(16.5, Math.max(8.5, hr)) : hr; scene.setHour(h2, settings.theme === 'sun'); document.body.dataset.sky = h2 >= 6.5 && h2 < 18 ? 'day' : 'night'; };
 const applyTheme = () => { setTheme(settings.theme === 'sun' ? 'sun' : 'dark'); showSky(skyHour()); };
 applyTheme(); setInterval(() => { if (!document.body.classList.contains('scrubbing')) applyTheme(); }, 60000);
 
@@ -73,10 +78,10 @@ function renderNav(id) {
 async function offlineStatus() {
   try {
     const base = new URL('../../', import.meta.url);
-    const { files } = await (await fetch(new URL('precache.json', base), { cache: 'no-store' })).json();
+    const { files, version } = await (await fetch(new URL('precache.json', base), { cache: 'no-store' })).json();
     let have = 0;
     for (const f of files) if (await caches.match(new URL(f, base).href, { ignoreSearch: true })) have++;
-    return { ok: have === files.length, have, total: files.length };
+    return { ok: have === files.length, have, total: files.length, version };
   } catch { return { ok: false, have: 0, total: 0 }; }
 }
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -86,64 +91,13 @@ const hue = (str) => { let n = 0; for (const c of String(str)) n = (n * 31 + c.c
 const avatar = (name) => h('span', { class: 'avatar', style: `--h:${hue(name)}`, text: (String(name).trim()[0] || '?').toUpperCase() });
 const tile = (ic, label, sub, onClick, cls = '') => h('button', { class: `tile ${cls}`, type: 'button', onClick: () => { haptic(6); sound('tick'); onClick(); } }, h('span', { class: 'ic', html: icon(ic) }), h('span', { class: 'tx' }, h('b', { text: label }), sub ? h('small', { text: sub }) : null), h('span', { class: 'go', html: icon('next') }));
 const dayName = (d) => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(`${d}T12:00:00Z`).getUTCDay()];
-const dmy = (d) => d.split('-').reverse().join('/');
 
 // ---- Today ----
 async function home(el) {
   const timed = await scheduleModel(ctx);
   const [info, dinner, news] = await Promise.all([content('info'), content('dinner'), content('announcements')]);
-  const days = [...new Set(timed.map((i) => i.day))];
-
-  const hero = h('section', { class: 'nowhero' });
-  let digits = null;
-  const paintHero = () => {
-    const now = Date.now();
-    const { current: cur, next, before, after } = currentAndNext(timed, now);
-    if (before) {
-      const ms = timed[0].startMs - now, d = Math.floor(ms / 86400000), hh = Math.floor(ms / 3600000) % 24, mm = Math.floor(ms / 60000) % 60, ss = Math.floor(ms / 1000) % 60;
-      const two = (n) => String(n).padStart(2, '0');
-      // Once the clock is on screen only the figures change, so nothing flickers each second.
-      if (digits?.[0].isConnected) { [d, hh, mm, ss].forEach((n, i) => { digits[i].textContent = two(n); }); return; }
-      const unit = (n, l) => h('div', {}, h('b', { text: two(n) }), h('small', { text: l }));
-      hero.replaceChildren(h('div', { class: 'eyebrow', text: 'Ambassador Camp 2026' }), h('h1', {}, 'Higher ', h('em', { text: 'Ground' })),
-        h('div', { class: 'clock', role: 'timer', 'aria-label': `Camp starts in ${countdown(ms)}` }, unit(d, d === 1 ? 'day' : 'days'), unit(hh, 'hours'), unit(mm, 'minutes'), unit(ss, 'seconds')),
-        h('p', { class: 'sub', text: `We leave ${dayName(days[0])} ${dmy(days[0])} at ${formatTime(timed[0].startMs)}.` }));
-      digits = [...hero.querySelectorAll('.clock b')];
-      return;
-    }
-    if (after) { hero.replaceChildren(h('div', { class: 'eyebrow', text: 'Higher Ground 2026' }), h('h1', {}, 'Until ', h('em', { text: 'next time' })), h('p', { class: 'sub', text: 'Thank you for coming. Your camp passport is under You.' }), button('Open my camp passport', { kind: 'sun', onClick: () => ctx.go('wrapped') })); return; }
-    const it = cur || next;
-    const pct = cur ? ((now - cur.startMs) / (cur.endMs - cur.startMs)) * 100 : 0;
-    hero.replaceChildren(h('div', { class: 'eyebrow live', text: cur ? 'Happening now' : `Up next, in ${countdown(next.startMs - now)}` }),
-      h('h1', { class: it.title.length > 26 ? 'long' : '', text: it.title }),
-      h('p', { class: 'sub', text: cur ? `Until ${formatTime(cur.endMs)}, ${countdown(cur.endMs - now)} to go` : `${dayName(next.day)} at ${formatTime(next.startMs)}` }),
-      cur ? h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` })) : null,
-      cur && next ? h('p', { class: 'then' }, h('span', { text: `Then ${formatTime(next.startMs)}` }), ` ${next.title}`) : null);
-  };
-  paintHero();
-
-  // Drag through the day: the sky follows the thumb.
-  const today = localParts(Date.now()).date;
-  let day = days.includes(today) ? today : days[0];
-  const peek = h('div', { class: 'peek', 'aria-live': 'polite' });
-  const range = h('input', { type: 'range', min: '5', max: '23', step: '0.25', class: 'scrub', 'aria-label': 'Drag through the day' });
-  const paintPeek = (hr, drive) => {
-    const t = toEpoch(day, '00:00') + hr * 3600000;
-    const items = timed.filter((i) => i.day === day);
-    const it = items.filter((i) => i.startMs <= t && t < i.endMs).pop() || items.find((i) => i.startMs > t) || items[items.length - 1];
-    const clock = `${String(Math.floor(hr)).padStart(2, '0')}:${String(Math.round((hr % 1) * 60)).padStart(2, '0')}`;
-    peek.replaceChildren(h('b', { text: clock }), h('span', {}, h('strong', { text: it.title }), h('small', { text: `${formatTime(it.startMs)} to ${formatTime(it.endMs)}` })));
-    range.style.setProperty('--p', `${((hr - 5) / 18) * 100}%`);
-    if (drive) showSky(hr);
-  };
-  let release = 0;
-  range.addEventListener('input', () => { document.body.classList.add('scrubbing'); clearTimeout(release); paintPeek(Number(range.value), true); });
-  range.addEventListener('change', () => { haptic(6); clearTimeout(release); release = setTimeout(() => { document.body.classList.remove('scrubbing'); showSky(skyHour()); }, 4000); });
-  const startHour = () => (day === today ? Math.min(23, Math.max(5, hourNow())) : 19);
-  const pickDay = (d) => { day = d; range.value = String(startHour()); paintPeek(Number(range.value), false); seg.style.setProperty('--i', days.indexOf(d)); seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.id === d))); };
-  const seg = h('div', { class: 'tabs', role: 'tablist', style: `--n:${days.length}` }, ...days.map((d) => h('button', { type: 'button', role: 'tab', dataset: { id: d }, text: dayName(d), onClick: () => { haptic(5); sound('tick'); pickDay(d); } })));
-  pickDay(day);
-  const dial = h('section', { class: 'card dial' }, h('div', { class: 'eyebrow', text: 'Drag through the day' }), seg, peek, range, h('div', { class: 'scale', 'aria-hidden': 'true' }, h('span', { text: 'Dawn' }), h('span', { text: 'Noon' }), h('span', { text: 'Night' })), button('See the whole programme', { kind: 'ghost', block: true, onClick: () => ctx.go('schedule') }));
+  const hero = makeHero({ timed, now: clockNow, onPassport: () => ctx.go('wrapped') });
+  const dial = makeDial({ timed, now: clockNow, showSky, restSky: () => showSky(skyHour()), onProgramme: () => ctx.go('schedule') });
 
   const dinnerCard = h('button', { class: 'feature', type: 'button', onClick: () => { haptic(6); ctx.go('dinner'); } },
     h('img', { src: new URL('../img/dinner-setting.jpg', import.meta.url).href, alt: '', loading: 'eager' }),
@@ -167,20 +121,21 @@ async function home(el) {
 
   const extra = (await store.get('newsExtra', [])) || [];
   const latest = [...extra, ...news.items].sort((x, y) => String(y.t).localeCompare(String(x.t)))[0];
-  const verse = camp.verses[Math.abs(hashString(localParts(Date.now()).date)) % camp.verses.length];
-  const isBefore = Date.now() < timed[0].startMs;
+  const verse = camp.verses[Math.abs(hashString(localParts(clockNow()).date)) % camp.verses.length];
+  const isBefore = clockNow() < timed[0].startMs;
   if (isBefore) await paintReady();
 
   el.replaceChildren(h('main', { class: 'screen today' },
     h('div', { class: 'topbar' }, h('span', { class: 'wordmark', text: camp.church }), h('div', { class: 'row nowrap' },
       h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'News from the leaders', onClick: () => ctx.go('announcements'), html: icon('mail') }),
       h('button', { class: 'iconbtn sos', type: 'button', 'aria-label': 'Emergency', onClick: () => ctx.go('emergency'), html: icon('alert') }))),
-    hero, dial, dinnerCard, isBefore ? ready : null,
+    previewAt ? h('button', { class: 'chip previewing', type: 'button', onClick: () => { location.href = location.pathname; } }, `Preview of ${dayName(localParts(clockNow()).date)} ${localParts(clockNow()).time}. Tap for the real time`) : null,
+    hero.el, dial.el, dinnerCard, isBefore ? ready : null,
     latest ? h('button', { class: 'card tap newsline', type: 'button', onClick: () => ctx.go('announcements') }, h('div', { class: 'eyebrow', text: 'From the leaders' }), h('h3', { text: latest.title }), h('p', { class: 'muted', text: latest.body })) : null,
     h('blockquote', { class: 'verse' }, h('p', { text: verse.text }), h('cite', { text: verse.ref }))));
-  const iv = setInterval(paintHero, Date.now() < timed[0].startMs ? 1000 : 20000);
+  const iv = setInterval(() => { hero.paint(); dial.tick(); }, 1000);
   const again = setTimeout(() => { if (isBefore && ready.isConnected) paintReady(); }, 3500);
-  return { destroy() { clearInterval(iv); clearTimeout(again); clearTimeout(release); document.body.classList.remove('scrubbing'); showSky(skyHour()); el.replaceChildren(); } };
+  return { destroy() { clearInterval(iv); clearTimeout(again); dial.destroy(); el.replaceChildren(); } };
 }
 
 // ---- Map ----
@@ -302,7 +257,7 @@ async function more(el) {
   const soundRow = h('div', { class: 'row' }, ...[[true, 'On'], [false, 'Off']].map(([v, l]) => chip(l, { pressed: settings.sound === v, onClick: () => { settings.sound = v; setSound(v); saveSettings(); repaint(); } })));
   const lvRow = h('div', { class: 'row' }, ...['chill', 'spicy', 'bold', 'wild'].map((l) => chip(l[0].toUpperCase() + l.slice(1), { pressed: settings.maxLevel === l, onClick: () => { settings.maxLevel = l; saveSettings(); repaint(); } })));
   const ready = h('p', { class: 'muted', text: 'Checking saved files...' });
-  offlineStatus().then((r) => { ready.textContent = r.ok ? `Ready for camp. All ${r.total} files are saved on this phone.` : `Not ready: ${r.have} of ${r.total} files saved. Open the app once with signal or Wi-Fi and keep it open for a minute.`; ready.className = r.ok ? 'okline' : 'warnline'; });
+  offlineStatus().then((r) => { ready.textContent = r.ok ? `Ready for camp. All ${r.total} files are saved on this phone. App version ${r.version}.` : `Not ready: ${r.have} of ${r.total} files saved. Open the app once with signal or Wi-Fi and keep it open for a minute.`; ready.className = r.ok ? 'okline' : 'warnline'; });
   const suspect = clockSuspect(Date.now(), camp.start, camp.end);
   const scroll = scrollY;
   el.replaceChildren(screen('Camp', { eyebrow: camp.location.name },
@@ -355,5 +310,18 @@ const route = () => { queue = queue.then(render, render); };
 addEventListener('hashchange', route);
 route();
 if (ONLINE_ENABLED) { sync.run(); addEventListener('online', () => sync.run()); }
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+// Installed phones, iPhones especially, keep an open app for days. Look for a new version each time it is
+// brought back, and switch to it as soon as that would not interrupt anything.
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  let had = !!navigator.serviceWorker.controller, stale = false;
+  const swap = () => {
+    const busy = /^#\/(play|wrapped|letter|fire-words|scan|share)/.test(location.hash) || document.querySelector('.sheet') || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
+    if (stale && !busy) location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { stale = had; had = true; swap(); });
+  addEventListener('hashchange', swap);
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); swap(); });
+  }).catch(() => {});
+}
 if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
