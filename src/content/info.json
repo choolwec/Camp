@@ -205,7 +205,7 @@
   "rules": [
     {
       "id": "r1",
-      "text": "Stay with your team for activities, and tell a leader if you leave the group.",
+      "text": "Stay with the group for activities, and tell a leader if you leave the group.",
       "todo": true
     },
     {

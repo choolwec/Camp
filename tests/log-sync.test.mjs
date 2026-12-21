@@ -1,12 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore, memoryAdapter } from '../src/lib/storage.js';
-import { createLog, activeEvents, teamTotals, standings, stampsFor } from '../src/lib/eventlog.js';
+import { createLog, activeEvents, stampsFor } from '../src/lib/eventlog.js';
 import { createOutbox } from '../src/lib/outbox.js';
 import { createSync, memoryTransport, offlineTransport } from '../src/lib/sync.js';
-import { generateCodes, buildIndex, lookup, formatCode, ALPHABET } from '../src/lib/teamcode.js';
 
-const rules = { caps: { perReasonPerTeam: { kindness: 40, game: 60 }, perGame: 30 } };
 const phone = async (dev, transport) => {
   const store = createStore(memoryAdapter(), dev);
   let t = 1000; const nowFn = () => (t += 10);
@@ -17,28 +15,13 @@ const phone = async (dev, transport) => {
   return { log, outbox, sync, store };
 };
 
-test('totals: caps, voids, ranking and ties', async () => {
+test('voided records drop out and stamps are counted once', async () => {
   const ph = await phone('p1', offlineTransport);
-  const pts = (team, n, reason, cat, ref) => ph.sync.record({ type: 'points', team, pts: n, reason, ref, meta: { cat } });
-  await pts('t1', 25, 'chess', 'game', 'chess');
-  await pts('t1', 25, 'chess again', 'game', 'chess');   // game cap 30: only 5 more
-  const bad = await pts('t2', 50, 'oops', 'kindness');     // kindness cap 40
-  await pts('t2', 20, 'carried water', 'kindness');         // already capped: 0
+  const bad = await ph.sync.record({ type: 'vote', cid: 'c1', ref: 'aw1', meta: { nominee: 'Oops' } });
   await ph.sync.record({ type: 'void', ref: bad.id, reason: 'entered by mistake' });
-  await pts('t3', 10, 'quiz', 'game', 'quiz');
-  await pts('t3', -5, 'late', 'other');
-  const ev = ph.log.all();
-  const tot = teamTotals(ev, rules, ['t1', 't2', 't3', 't4']);
-  assert.equal(tot.t1.total, 30); assert.equal(tot.t1.capped, 20);
-  assert.equal(tot.t2.total, 20);
-  assert.equal(tot.t3.total, 5);
-  assert.equal(tot.t4.total, 0);
-  const rank = standings(ev, rules, ['t1', 't2', 't3', 't4']);
-  assert.deepEqual(rank.map((r) => r.team), ['t1', 't2', 't3', 't4']);
-  assert.deepEqual(rank.map((r) => r.rank), [1, 2, 3, 4]);
-  assert.equal(activeEvents(ev).some((e) => e.type === 'void'), false);
   await ph.log.append({ type: 'stamp', cid: 'c1', ref: 'riverside' });
   await ph.log.append({ type: 'stamp', cid: 'c1', ref: 'riverside' });
+  assert.equal(activeEvents(ph.log.all()).some((e) => e.type === 'void' || e.id === bad.id), false);
   assert.deepEqual(stampsFor(ph.log.all(), 'c1'), ['riverside']);
 });
 
@@ -54,7 +37,6 @@ test('two phones converge through a server, in any order', async () => {
   assert.equal((await a.sync.status()).pending, 0);
   assert.deepEqual(a.log.all().map((e) => e.id), b.log.all().map((e) => e.id));
   assert.equal(a.log.size(), 3);
-  assert.deepEqual(standings(a.log.all(), {}, ['t1', 't2']), standings(b.log.all(), {}, ['t1', 't2']));
   assert.equal(server.server.records.length, 3);   // no duplicates on the server
 });
 
@@ -73,25 +55,6 @@ test('offline: record is kept and sync reports the error, outbox retries', async
   assert.equal(again.length, 0);
 });
 
-test('team codes: deterministic, unique, typo-safe', () => {
-  const teams = ['t1', 't2', 't3', 't4', 't5'];
-  const a = generateCodes('seed', teams, 8), b = generateCodes('seed', teams, 8);
-  assert.deepEqual(a, b);
-  assert.equal(new Set(a.map((c) => c.code)).size, 40);
-  assert.ok(a.every((c) => c.code.length === 6 && [...c.code].every((ch) => ALPHABET.includes(ch))));
-  const idx = buildIndex(a);
-  const c = a[10];
-  assert.deepEqual(lookup(idx, formatCode(c.code).toLowerCase()), { ok: true, ...c });
-  let bad = 0, caught = 0;
-  for (let i = 0; i < 5; i++) {
-    const ch = ALPHABET[(ALPHABET.indexOf(c.code[i]) + 1) % ALPHABET.length];
-    const typo = c.code.slice(0, i) + ch + c.code.slice(i + 1);
-    bad++; if (lookup(idx, typo).ok === false) caught++;
-  }
-  assert.equal(caught, bad);
-  assert.equal(lookup(idx, 'AB').reason, 'format');
-  assert.equal(lookup(idx, 'ABCDE0').reason, 'format');
-});
 
 test('supabase transport: strips fields, skips letters, tracks the cursor', async () => {
   const { supabaseTransport } = await import('../src/lib/supabase-transport.js');

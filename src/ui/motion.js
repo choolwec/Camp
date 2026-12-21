@@ -51,11 +51,3 @@ export function swipe(el, { onLeft, onRight, threshold = 80 } = {}) {
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', () => { x0 = null; reset(); });
 }
-
-// Counts a number up, for scores and totals.
-export function countUp(el, to, ms = 900) {
-  if (calm() || !to) { el.textContent = String(to); return; }
-  const t0 = performance.now();
-  const step = (t) => { const p = Math.min(1, (t - t0) / ms); el.textContent = String(Math.round(to * (1 - (1 - p) ** 3))); if (p < 1 && el.isConnected) requestAnimationFrame(step); else el.textContent = String(to); };
-  requestAnimationFrame(step);
-}

@@ -1,4 +1,4 @@
-// Plays the camp life layer in a real browser: join, stamp hunt, points board, people met, awards, wrapped.
+// Plays the camp life layer in a real browser: name, stamp hunt, people met, awards, wrapped.
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const BASE = process.env.BASE || 'http://localhost:8765/tests/browser/life.html';
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
@@ -8,13 +8,9 @@ let failed = 0; const check = (ok, m) => { if (!ok) { failed++; console.log('FAI
 await page.goto(BASE); await page.waitForFunction(() => window.__ok);
 const mount = (id) => page.evaluate((i) => window.__mount(i), id);
 const text = () => page.locator('#app').innerText();
-await mount('hunt'); check(/join your team first/i.test(await text()), 'hunt asks to join first');
-await mount('join');
-await page.getByLabel('Your name').fill('Test');
-await page.getByLabel('Team code').fill('ABC123'); await page.getByRole('button', { name: 'Find my team' }).click();
-check(/code|mistake|ours/i.test(await text()), 'bad code explained');
-await page.getByLabel('Team code').fill(await page.evaluate(() => window.__code.toLowerCase())); await page.getByRole('button', { name: 'Find my team' }).click(); await page.waitForTimeout(200);
-check(/Your code: [A-Z0-9]{3}-/.test(await text()), 'joined a team');
+await mount('hunt'); check(/what is your name/i.test(await text()), 'hunt asks for a name first');
+await page.getByLabel('Your name').fill('Test'); await page.getByRole('button', { name: 'Save my name' }).click(); await page.waitForTimeout(200);
+check(/Stamp hunt/i.test(await text()), 'goes on to the hunt');
 await mount('hunt');
 await page.getByLabel('Codeword').fill('wrong'); await page.getByRole('button', { name: 'Collect stamp' }).click();
 check(/does not match/.test(await text()), 'wrong codeword rejected');
@@ -22,8 +18,7 @@ await page.getByLabel('Codeword').fill(await page.evaluate(() => window.__word))
 check(/Found it/.test(await text()), 'right codeword accepted');
 await page.getByLabel('Codeword').fill(await page.evaluate(() => window.__word)); await page.getByRole('button', { name: 'Collect stamp' }).click();
 check(/already found/.test(await text()), 'repeat codeword refused');
-await mount('points'); check(/secret until Awards Night/.test(await text()) && /\? pts/.test(await text()), 'top three hidden before Awards Night');
-await page.evaluate(() => window.__setNow('2026-12-26T21:00')); await mount('points'); check(/\d+ pts/.test(await text()) && !/\? pts/.test(await text()), 'board revealed after Awards Night');
+await page.evaluate(() => window.__setNow('2026-12-26T21:00'));
 await mount('people'); check(/Friends met: 0/.test(await text()), 'people page shows');
 const other = await page.evaluate(async () => { const { pack } = await import('../../src/lib/qrcodec.js'); return pack('card', { c: 'zzz', n: 'Ruth' })[0]; });
 await mount('scan'); await page.getByLabel('Pasted code').fill(other); await page.getByRole('button', { name: 'Use pasted code' }).click();
@@ -33,10 +28,7 @@ check(/Your vote is in/.test(await text()) || /Winner/.test(await text()), 'vote
 await mount('wrapped'); check(/stations found/.test(await text()) && /people met/.test(await text()), 'wrapped summary');
 await mount('letter'); await page.locator('textarea').fill('Hello future me'); await page.getByRole('button', { name: 'Save' }).click();
 await mount('letter'); check(/Hello future me/.test(await text()), 'letter kept on phone');
-await mount('share'); await page.waitForSelector('.qrbox svg'); check(/new record/.test(await text()), 'send my scores shows a QR');
-await mount('scan'); await page.getByLabel('Pasted code').fill(await page.evaluate(() => window.__lbPacket())); await page.getByRole('button', { name: 'Use pasted code' }).click();
-check(/Leaderboard saved/.test(await text()), 'scan page accepts a leaderboard code');
-await mount('points'); check(/Latest from the leaders/.test(await text()), 'points page shows the leaders\' leaderboard');
+await mount('share'); await page.waitForSelector('.qrbox svg'); check(/new vote/.test(await text()), 'send my votes shows a QR');
 await mount('leader'); check(/not set up|Leader PIN/i.test(await text()), 'leader tools need a PIN');
 check(!errs.length, 'no errors ' + errs.join(';'));
 await page.screenshot({ path: '/home/user/shots/life-letter.png' });

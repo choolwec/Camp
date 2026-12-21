@@ -1,10 +1,10 @@
 // The shell: starts the app, wires storage, log and sync together, routes between screens.
 // Everything else is a page or a game that only talks to ctx.
-import { h, screen, card, button, chip, setTheme, sheet, toast, emptyState, celebrate } from '../ui/components.js';
+import { h, screen, card, button, chip, setTheme, sheet, toast, emptyState } from '../ui/components.js';
 import { icon } from '../ui/icons.js';
 import { createScene } from '../ui/scene.js';
 import { transition, haptic, sound, setSound } from '../ui/motion.js';
-import { gameArt, crest } from '../ui/art.js';
+import { gameArt } from '../ui/art.js';
 import { createStore, pickAdapter } from '../lib/storage.js';
 import { createLog } from '../lib/eventlog.js';
 import { createOutbox } from '../lib/outbox.js';
@@ -15,7 +15,6 @@ import { deviceId, newId } from '../lib/ids.js';
 import { inWindow, clockSuspect, localParts, countdown, formatTime, currentAndNext, toEpoch } from '../lib/time.js';
 import { PAGES, scheduleModel } from '../features/camp-pages.js';
 import { LIFE_PAGES } from '../features/camp-life.js';
-import { board } from '../features/camp-life-logic.js';
 import { OFFLINE_PAGES } from '../features/offline-pages.js';
 import { GAME_IDS, loadGame } from '../games/index.js';
 import { SUPABASE_URL, SUPABASE_ANON_KEY, ONLINE_ENABLED } from '../config.js';
@@ -59,8 +58,8 @@ const ctx = {
 const saveSettings = () => store.set('settings', settings);
 
 // ---- Tab bar ----
-const TABS = [['home', 'Today', 'today'], ['games', 'Games', 'games'], ['map', 'Map', 'map'], ['team', 'Team', 'team'], ['more', 'Camp', 'camp']];
-const TAB_OF = { home: 'home', schedule: 'home', announcements: 'home', dinner: 'home', games: 'games', map: 'map', places: 'map', team: 'team', join: 'team', points: 'team', hunt: 'team', people: 'team', awards: 'team', wrapped: 'team', 'fire-words': 'team', letter: 'team', scan: 'team', share: 'team' };
+const TABS = [['home', 'Today', 'today'], ['games', 'Games', 'games'], ['map', 'Map', 'map'], ['you', 'You', 'stamp'], ['more', 'Camp', 'camp']];
+const TAB_OF = { home: 'home', schedule: 'home', announcements: 'home', dinner: 'home', games: 'games', map: 'map', places: 'map', you: 'you', team: 'you', join: 'you', points: 'you', hunt: 'you', people: 'you', awards: 'you', wrapped: 'you', 'fire-words': 'you', letter: 'you', scan: 'you', share: 'you' };
 let backTo = '#/home';
 function renderNav(id) {
   const tab = TAB_OF[id] || 'more';
@@ -81,7 +80,6 @@ async function offlineStatus() {
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 
 // ---- Shared bits ----
-const teamOf = (id) => camp.teams.find((t) => t.id === id);
 const hue = (str) => { let n = 0; for (const c of String(str)) n = (n * 31 + c.charCodeAt(0)) % 360; return n; };
 const avatar = (name) => h('span', { class: 'avatar', style: `--h:${hue(name)}`, text: (String(name).trim()[0] || '?').toUpperCase() });
 const tile = (ic, label, sub, onClick, cls = '') => h('button', { class: `tile ${cls}`, type: 'button', onClick: () => { haptic(6); sound('tick'); onClick(); } }, h('span', { class: 'ic', html: icon(ic) }), h('span', { class: 'tx' }, h('b', { text: label }), sub ? h('small', { text: sub }) : null), h('span', { class: 'go', html: icon('next') }));
@@ -106,7 +104,7 @@ async function home(el) {
         h('p', { class: 'sub', text: `We leave ${dayName(days[0])} ${dmy(days[0])} at ${formatTime(timed[0].startMs)}.` }));
       return;
     }
-    if (after) { hero.replaceChildren(h('div', { class: 'eyebrow', text: 'Higher Ground 2026' }), h('h1', {}, 'Until ', h('em', { text: 'next time' })), h('p', { class: 'sub', text: 'Thank you for coming. Your camp passport is under Team.' }), button('Open my camp passport', { kind: 'sun', onClick: () => ctx.go('wrapped') })); return; }
+    if (after) { hero.replaceChildren(h('div', { class: 'eyebrow', text: 'Higher Ground 2026' }), h('h1', {}, 'Until ', h('em', { text: 'next time' })), h('p', { class: 'sub', text: 'Thank you for coming. Your camp passport is under You.' }), button('Open my camp passport', { kind: 'sun', onClick: () => ctx.go('wrapped') })); return; }
     const it = cur || next;
     const pct = cur ? ((now - cur.startMs) / (cur.endMs - cur.startMs)) * 100 : 0;
     hero.replaceChildren(h('div', { class: 'eyebrow live', text: cur ? 'Happening now' : `Up next, in ${countdown(next.startMs - now)}` }),
@@ -152,7 +150,6 @@ async function home(el) {
     const steps = [
       ['Add to your home screen', standalone() ? 'Done' : 'So it opens like an app', !!standalone(), 'more'],
       ['Saved for no signal', off.ok ? 'Ready for camp' : 'Keep this open with signal for a minute', off.ok, 'more'],
-      ['Join your team', me ? `Team ${teamOf(me.teamId).name}` : 'Use your code card', !!me, 'team'],
       ['Pack your bag', `${packed.length} of ${total} packed`, packed.length >= total, 'packing'],
     ];
     const done = steps.filter((s) => s[2]).length;
@@ -185,10 +182,10 @@ const PLACE_ACTIONS = {
   'fire-pit': [['Play games', 'games', 'games', 'Truth or Dare and 19 more'], ['Gala dinner and bonfire', 'dinner', 'flame', 'Denim & Flames']],
   'main-shelter': [['Schedule', 'schedule', 'calendar', 'Day by day'], ['News from the leaders', 'announcements', 'mail', 'Announcements']],
   kitchen: [['Meals', 'meals', 'meals', 'What and when']],
-  'play-area': [['Team points', 'points', 'trophy', 'Who is ahead'], ['People met', 'people', 'users', 'Swap camper cards']],
+  'play-area': [['People met', 'people', 'users', 'Swap camper cards']],
   riverside: [['Fire Words', 'fire-words', 'pen', 'Write what you will carry'], ['Letter to 2030 me', 'letter', 'mail', 'Kept on your phone']],
   'car-park': [['Getting there', 'getting-there', 'car', 'Meeting point and travel']],
-  tents: [['Join your team', 'join', 'users', 'Use your code card'], ['Packing list', 'packing', 'bag', 'Tick things off']],
+  tents: [['Packing list', 'packing', 'bag', 'Tick things off']],
   'obstacle-course': [['Stamp hunt', 'hunt', 'stamp', 'Find the stations']],
   'secondary-shelter': [['Awards Night', 'awards', 'trophy', 'Vote for your heroes'], ['Camp passport', 'wrapped', 'gift', 'Your camp in cards']],
   toilets: [['Camp rules', 'rules', 'rules', 'Look after each other'], ['Emergency card', 'emergency', 'alert', 'Who to call']],
@@ -208,7 +205,7 @@ async function mapPage(el) {
     const now = Date.now(), here = timed.filter((i) => i.place === id);
     const cur = here.find((i) => i.startMs <= now && now < i.endMs), nxt = here.find((i) => i.startMs > now);
     const line = cur ? `Happening here now: ${cur.title}` : nxt ? `Next here: ${nxt.title}, ${dayName(nxt.day)} ${formatTime(nxt.startMs)}` : null;
-    const acts = (PLACE_ACTIONS[id] || []).filter(([, route]) => !(route === 'join' && me));
+    const acts = PLACE_ACTIONS[id] || [];
     let sh = null;
     haptic(8); sound('soft');
     sh = sheet({ title: p.name, body: h('div', { class: 'stack' }, h('p', { class: 'muted', text: p.blurb }), line ? h('div', { class: 'eyebrow', text: line }) : null,
@@ -223,26 +220,17 @@ async function mapPage(el) {
   return { destroy() { removeEventListener('message', onMsg); document.querySelector('.backdrop')?.remove(); el.replaceChildren(); } };
 }
 
-// ---- Team ----
-async function team(el) {
-  const rules = await content('rules');
-  const t = me ? teamOf(me.teamId) : null;
+// ---- You: what this camper collects and keeps ----
+async function you(el) {
   const go = (r) => () => ctx.go(r);
-  let head;
-  if (t) {
-    const mine = board(ctx.events(), rules, camp, Date.now(), toEpoch('2026-12-26', '20:00')).rows.find((r) => r.team.id === t.id);
-    head = h('section', { class: 'teamhead', style: `--team:${t.colour}` }, h('div', { class: 'crestwrap', html: crest(t, 'float') }),
-      h('div', { class: 'eyebrow', text: me.name }), h('h1', { text: `Team ${t.name}` }), h('p', { class: 'motto', text: t.motto }),
-      mine && !mine.hidden ? h('button', { class: 'chip', type: 'button', onClick: go('points'), text: `${mine.total} points on this phone` }) : h('button', { class: 'chip', type: 'button', onClick: go('points'), text: 'Points board' }));
-  } else {
-    head = h('section', { class: 'teamhead' }, h('div', { class: 'crestrow', 'aria-hidden': 'true', html: camp.teams.map((x) => crest(x, 'float')).join('') }),
-      h('h1', {}, 'Find your ', h('em', { text: 'team' })), h('p', { class: 'motto', text: 'Five teams, one summit. Your code card is waiting at camp.' }),
-      button('Join your team', { kind: 'sun', big: true, block: true, onClick: go('join') }));
-  }
-  el.replaceChildren(h('main', { class: 'screen team' }, head,
-    h('div', { class: 'grouphead', text: 'Compete' }), h('div', { class: 'list' }, tile('trophy', 'Points board', 'Who is ahead', go('points')), tile('stamp', 'Stamp hunt', 'Find the secret words', go('hunt')), tile('gift', 'Awards Night', 'Vote for your heroes', go('awards'))),
-    h('div', { class: 'grouphead', text: 'Remember' }), h('div', { class: 'list' }, tile('users', 'People met', 'Swap camper cards', go('people')), tile('pen', 'Fire Words', 'What you will carry home', go('fire-words')), tile('mail', 'Letter to 2030 me', 'Kept on this phone', go('letter')), tile('camp', 'Camp passport', 'Your camp in five cards', go('wrapped'))),
-    h('div', { class: 'grouphead', text: 'Share with no signal' }), h('div', { class: 'list' }, tile('qr', 'Scan a code', 'Scores, news and friends', go('scan')), tile('next', 'Send my scores', 'A leader scans your screen', go('share')))));
+  const head = h('section', { class: 'youhead' },
+    me ? avatar(me.name) : null,
+    me ? h('h1', { text: me.name }) : h('h1', {}, 'Your ', h('em', { text: 'camp' })),
+    h('p', { class: 'muted', text: 'Stamps, friends and memories, kept on this phone.' }));
+  el.replaceChildren(h('main', { class: 'screen you' }, head,
+    h('div', { class: 'grouphead', text: 'At camp' }), h('div', { class: 'list' }, tile('stamp', 'Stamp hunt', 'Find the secret words', go('hunt')), tile('users', 'People met', 'Swap camper cards', go('people')), tile('trophy', 'Awards Night', 'Vote for your heroes', go('awards'))),
+    h('div', { class: 'grouphead', text: 'Remember' }), h('div', { class: 'list' }, tile('pen', 'Fire Words', 'What you will carry home', go('fire-words')), tile('mail', 'Letter to 2030 me', 'Kept on this phone', go('letter')), tile('camp', 'Camp passport', 'Your camp in four cards', go('wrapped'))),
+    h('div', { class: 'grouphead', text: 'Share with no signal' }), h('div', { class: 'list' }, tile('qr', 'Scan a code', 'Friends and news', go('scan')), tile('next', 'Send my votes', 'A leader scans your screen', go('share')))));
   return { destroy() { el.replaceChildren(); } };
 }
 
@@ -251,7 +239,7 @@ async function players() { return store.get('players', []); }
 async function lobby(el) {
   const defs = await Promise.all(GAME_IDS.map(loadGame));
   let list = await players();
-  if (me && !list.some((p) => p.id === me.cid)) list = [{ id: me.cid, name: me.name, teamId: me.teamId }, ...list];
+  if (me && !list.some((p) => p.id === me.cid)) list = [{ id: me.cid, name: me.name }, ...list];
   const save = () => store.set('players', list);
   const bar = h('button', { class: 'playbar', type: 'button' });
   const paintBar = () => bar.replaceChildren(h('span', { class: 'faces' }, ...(list.length ? list.slice(0, 5).map((p) => avatar(p.name)) : [h('span', { class: 'avatar empty', html: icon('plus') })])),
@@ -259,21 +247,18 @@ async function lobby(el) {
   const openRoster = () => {
     const roster = h('div', { class: 'roster' });
     const nameIn = h('input', { class: 'input', placeholder: 'Add a player', 'aria-label': 'Player name', autocomplete: 'off', enterkeyhint: 'done' });
-    let pick = me?.teamId || camp.teams[list.length % camp.teams.length].id;
-    const teamRow = h('div', { class: 'row teamrow' });
-    const paintTeams = () => teamRow.replaceChildren(...camp.teams.map((t) => chip(`${t.symbol} ${t.name}`, { pressed: pick === t.id, onClick: () => { pick = t.id; paintTeams(); } })));
-    const paintRoster = () => roster.replaceChildren(h('p', { class: 'muted', text: list.length ? `${list.length} playing. Everyone who will take a turn goes here.` : 'Add the people playing, each with a team.' }),
-      ...list.map((p) => h('div', { class: 'person' }, avatar(p.name), h('span', { class: 'tx' }, h('b', { text: p.name }), h('small', { text: `${teamOf(p.teamId).symbol} ${teamOf(p.teamId).name}` })), h('button', { class: 'iconbtn', type: 'button', 'aria-label': `Remove ${p.name}`, html: icon('close'), onClick: () => { list = list.filter((x) => x.id !== p.id); save(); paintRoster(); paintBar(); } }))));
-    const add = () => { const n = nameIn.value.trim(); if (!n) return; list.push({ id: newId(), name: n, teamId: pick }); nameIn.value = ''; save(); paintRoster(); paintBar(); };
+    const paintRoster = () => roster.replaceChildren(h('p', { class: 'muted', text: list.length ? `${list.length} playing. Everyone who will take a turn goes here.` : 'Add the people playing.' }),
+      ...list.map((p) => h('div', { class: 'person' }, avatar(p.name), h('span', { class: 'tx' }, h('b', { text: p.name })), h('button', { class: 'iconbtn', type: 'button', 'aria-label': `Remove ${p.name}`, html: icon('close'), onClick: () => { list = list.filter((x) => x.id !== p.id); save(); paintRoster(); paintBar(); } }))));
+    const add = () => { const n = nameIn.value.trim(); if (!n) return; list.push({ id: newId(), name: n }); nameIn.value = ''; save(); paintRoster(); paintBar(); };
     nameIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
-    paintTeams(); paintRoster();
-    sheet({ title: 'Who is playing?', body: h('div', { class: 'stack' }, roster, nameIn, teamRow, button('Add player', { kind: 'sun', block: true, onClick: add })), actions: [{ label: 'Done', kind: 'ghost block' }] });
+    paintRoster();
+    sheet({ title: 'Who is playing?', body: h('div', { class: 'stack' }, roster, nameIn, button('Add player', { kind: 'sun', block: true, onClick: add })), actions: [{ label: 'Done', kind: 'ghost block' }] });
   };
   bar.addEventListener('click', openRoster);
   paintBar();
   const poster = (d, big) => h('button', { class: `poster${big ? ' big' : ''}`, type: 'button', style: `view-transition-name:g-${d.id}`, onClick: () => { haptic(10); sound('flip'); start(d, list, openRoster); } },
     h('span', { class: 'artbox', html: gameArt(d.id) }), h('span', { class: 'ptext' }, h('b', { text: d.title }), big ? h('span', { text: d.blurb }) : null, h('small', { text: d.minPlayers > 1 ? `${d.minPlayers}+ players` : 'Any number' })));
-  const GNAME = { cards: 'Card games', guess: 'Guessing games', deduction: 'Secret roles', fast: 'Fast and silly', brain: 'Brain games', team: 'Team games' };
+  const GNAME = { cards: 'Card games', guess: 'Guessing games', deduction: 'Secret roles', fast: 'Fast and silly', brain: 'Brain games', group: 'Group games' };
   const feature = defs.find((d) => d.id === 'truth-or-dare');
   const groups = [...new Set(defs.map((d) => d.group))].flatMap((g) => { const ds = defs.filter((d) => d.group === g && d !== feature); return ds.length ? [h('div', { class: 'grouphead', text: GNAME[g] || g }), h('div', { class: 'posters' }, ...ds.map((d) => poster(d)))] : []; });
   el.replaceChildren(screen('Games', { eyebrow: 'Fire pit' }, bar, poster(feature, true), ...groups));
@@ -294,12 +279,10 @@ async function play(el, id) {
   const def = await loadGame(id);
   const list = (pending && pending.def.id === id ? pending.list : await players());
   if (!list.length) { location.hash = '#/games'; return null; }
-  const roster = list.map((p) => { const t = teamOf(p.teamId); return { id: p.id, name: p.name, teamId: p.teamId, teamName: t.name, teamSymbol: t.symbol }; });
-  const byName = new Map(list.map((p) => [p.name, p]));
+  const roster = list.map((p) => ({ id: p.id, name: p.name }));
   const seed = `${dev}|${id}|${Date.now()}`;
-  const gctx = { ...ctx, players: roster, teams: camp.teams, rng: createRng(hashString(seed)), settings, ui: {}, back: () => { location.hash = '#/games'; },
-    store: { get: (k, d) => store.get(`g:${id}:${k}`, d), set: (k, v) => store.set(`g:${id}:${k}`, v) },
-    award: (a) => { celebrate(); const p = byName.get(a.who); return sync.record({ type: 'points', team: a.team, cid: p?.id === me?.cid ? me.cid : null, who: a.who, pts: a.pts, reason: a.reason, ref: a.ref, meta: { cat: a.cat || 'game' } }); } };
+  const gctx = { ...ctx, players: roster, rng: createRng(hashString(seed)), settings, ui: {}, back: () => { location.hash = '#/games'; },
+    store: { get: (k, d) => store.get(`g:${id}:${k}`, d), set: (k, v) => store.set(`g:${id}:${k}`, v) } };
   return def.mount(el, gctx);
 }
 
@@ -329,11 +312,11 @@ async function more(el) {
   return { destroy() { el.replaceChildren(); } };
 }
 
-const ROUTES = { ...PAGES, ...LIFE_PAGES, ...OFFLINE_PAGES, home, games: lobby, map: mapPage, team, more, camp: more };
+const ROUTES = { ...PAGES, ...LIFE_PAGES, ...OFFLINE_PAGES, home, games: lobby, map: mapPage, you, team: you, join: you, points: you, more, camp: more };
 delete ROUTES['whats-next'];
 
 // Which place on the map a page belongs to, shown above its title.
-const PLACE_OF = { schedule: 'Main shelter', announcements: 'Main shelter', meals: 'Kitchen', dinner: 'Fire pit', points: 'Play area', people: 'Play area', hunt: 'Adventure trail', 'fire-words': 'Riverside', letter: 'Riverside', 'getting-there': 'Car park', packing: 'Tents', join: 'Tents', awards: 'Quiet corner', rules: 'Washrooms', emergency: 'Help', places: 'Map', scan: 'No signal needed', share: 'No signal needed', leader: 'Leaders' };
+const PLACE_OF = { schedule: 'Main shelter', announcements: 'Main shelter', meals: 'Kitchen', dinner: 'Fire pit', people: 'Play area', hunt: 'Adventure trail', 'fire-words': 'Riverside', letter: 'Riverside', 'getting-there': 'Car park', packing: 'Tents', awards: 'Quiet corner', rules: 'Washrooms', emergency: 'Help', places: 'Map', scan: 'No signal needed', share: 'No signal needed', leader: 'Leaders' };
 function tagPlace(id) {
   const head = root.querySelector('.screenhead');
   if (PLACE_OF[id] && head && !head.querySelector('.eyebrow')) head.prepend(h('div', { class: 'eyebrow pagetag', text: PLACE_OF[id] }));

@@ -30,13 +30,13 @@ function wheelSvg(labels) {
 }
 
 export default {
-  id: 'spin-the-wheel', title: 'Spin the Wheel', blurb: 'Pick a player, a team, a level or a game at random.', group: 'fast', icon: '\uD83C\uDFA1',
+  id: 'spin-the-wheel', title: 'Spin the Wheel', blurb: 'Pick a player, a level or a game at random.', group: 'fast', icon: '\uD83C\uDFA1',
   minPlayers: 1, maxPlayers: 40, pass: false, content: [],
   mount(root, ctx) {
     const f = gameFrame(root, ctx, 'Spin the Wheel', 'spin-the-wheel');
     let mode = 'players', spinning = false, rot = 0, recent = [];
     const sets = () => ({
-      players: ctx.players.map((p) => p.name), teams: (ctx.teams || []).map((t) => `${t.symbol} ${t.name}`),
+      players: ctx.players.map((p) => p.name),
       levels: ['Chill', 'Spicy', 'Bold', 'Wild'], games: (ctx.games || ['Truth or Dare', 'Who Am I?', 'Charades', 'Wolves', 'Pass the Bomb']).slice(0, 12),
     });
     const render = () => {
@@ -51,7 +51,7 @@ export default {
         svg.style.transform = `rotate(${rot}deg)`;
         setTimeout(() => { out.textContent = labels[idx]; spinning = false; spin.disabled = false; }, 3300);
       } });
-      f.show(tabs([{ id: 'players', label: 'Players' }, { id: 'teams', label: 'Teams' }, { id: 'levels', label: 'Levels' }, { id: 'games', label: 'Games' }], mode, (id) => { mode = id; render(); }),
+      f.show(tabs([{ id: 'players', label: 'Players' }, { id: 'levels', label: 'Levels' }, { id: 'games', label: 'Games' }], mode, (id) => { mode = id; render(); }),
         h('div', { style: 'position:relative' }, h('div', { style: 'text-align:center;font-size:1.6rem;line-height:1', 'aria-hidden': 'true', text: '\u25BC' }), svg), out, spin);
     };
     render();

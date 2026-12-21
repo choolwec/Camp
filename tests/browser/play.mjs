@@ -3,7 +3,7 @@
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const BASE = process.env.BASE || 'http://localhost:8765/tests/browser/harness.html';
 const ALL = (process.env.GAMES || 'truth-or-dare,would-you-rather,most-likely-to,never-have-i-ever,two-truths-and-a-lie,hot-seat,finish-the-sentence').split(',');
-const SMOKE = ['who-am-i','charades','hum-the-tune','wolves','odd-one-out','pass-the-bomb','quiz','story-chain','draw-and-pass','spin-the-wheel','categories','team-challenge','quick-tools'];
+const SMOKE = ['who-am-i','charades','hum-the-tune','wolves','odd-one-out','pass-the-bomb','quiz','story-chain','draw-and-pass','spin-the-wheel','categories','group-challenge','quick-tools'];
 const games = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 let failed = 0;
@@ -23,9 +23,6 @@ for (const id of games) {
   if (id === 'truth-or-dare') {
     await click('Start'); await click('Ready');
     for (let i = 0; i < 3; i++) { await click(i % 2 ? 'Dare' : 'Truth'); await grab(); await page.getByRole('button', { name: /^Done/ }).click(); await click('Ready'); }
-    const awards = await page.evaluate(() => window.__awards);
-    check(awards.length === 3, `3 awards recorded, got ${awards.length}`);
-    check(awards.every((a) => a.team && a.pts > 0 && a.cat === 'game'), 'awards carry team, points and category');
     await click('Truth'); await grab();
     check(await page.getByRole('button', { name: /^Pass|Swap/ }).count() === 0, 'no pass or swap buttons');
     check(new Set(texts).size === texts.length, 'no repeated cards');
