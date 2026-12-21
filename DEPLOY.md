@@ -21,7 +21,7 @@ Skip this and the app still works fully offline. Without it, `register.html` sho
 What the public key can do: add a registration, and add or read camp records (first names only). It cannot read registrations. Because anyone with the app address could add fake records, treat them as friendly, not tamper-proof. Leaders can delete a bad row in the dashboard.
 
 ## 3. Before camp checklist
-- Leaders fill in everything marked "To be confirmed": phone numbers (`info.json` emergency and travel), menus, rules, times. A qualified leader or the first aider must check the emergency card and the rules.
+- Leaders fill in the missing details: phone numbers (`info.json` emergency and travel) and menus. A qualified leader or the first aider must check the emergency card and the rules.
 - Replace the placeholder codewords in `src/content/hunt.json` with real ones and hide them at each station.
 - Add Choolwe's Truth or Dare file to `src/content/truth-or-dare.json`. A leader should read every card.
 - Run `npm test` and the checks in `tests/browser`. Then open the live address on about 10 real phones, install it, switch to airplane mode and confirm it still opens and a game works.

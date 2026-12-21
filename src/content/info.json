@@ -4,49 +4,38 @@
       "id": "m1",
       "day": "2026-12-25",
       "start": "13:00",
-      "title": "Lunch",
-      "menu": "To be confirmed with the Kuzipa kitchen",
-      "todo": true
+      "title": "Lunch"
     },
     {
       "id": "m2",
       "day": "2026-12-25",
       "start": "18:00",
-      "title": "Supper",
-      "menu": "To be confirmed with the Kuzipa kitchen",
-      "todo": true
+      "title": "Supper"
     },
     {
       "id": "m3",
       "day": "2026-12-26",
       "start": "07:30",
-      "title": "Breakfast",
-      "menu": "To be confirmed with the Kuzipa kitchen",
-      "todo": true
+      "title": "Breakfast"
     },
     {
       "id": "m4",
       "day": "2026-12-26",
       "start": "13:00",
-      "title": "Lunch",
-      "menu": "To be confirmed with the Kuzipa kitchen",
-      "todo": true
+      "title": "Lunch"
     },
     {
       "id": "m5",
       "day": "2026-12-26",
       "start": "18:30",
       "title": "Gala dinner",
-      "menu": "Theme: Denim & Flames. Menu to be confirmed.",
-      "todo": true
+      "menu": "Theme: Denim & Flames."
     },
     {
       "id": "m6",
       "day": "2026-12-27",
       "start": "07:30",
-      "title": "Breakfast",
-      "menu": "To be confirmed with the Kuzipa kitchen",
-      "todo": true
+      "title": "Breakfast"
     }
   ],
   "provided": "Tent and mattress, lunches and suppers, all activities and the teaching programme.",
@@ -205,33 +194,27 @@
   "rules": [
     {
       "id": "r1",
-      "text": "Stay with the group for activities, and tell a leader if you leave the group.",
-      "todo": true
+      "text": "Stay with the group for activities, and tell a leader if you leave the group."
     },
     {
       "id": "r2",
-      "text": "The river and the obstacle course are for supervised visits only. A leader must be present.",
-      "todo": true
+      "text": "The river and the obstacle course are for supervised visits only. A leader must be present."
     },
     {
       "id": "r3",
-      "text": "Be kind. No bullying, teasing that hurts, or leaving people out.",
-      "todo": true
+      "text": "Be kind. No bullying, teasing that hurts, or leaving people out."
     },
     {
       "id": "r4",
-      "text": "Respect quiet hours and the Sabbath. Keep noise down at night and phones out of worship.",
-      "todo": true
+      "text": "Respect quiet hours and the Sabbath. Keep noise down at night and phones out of worship."
     },
     {
       "id": "r5",
-      "text": "Look after the site: bin your rubbish and respect the Kuzipa property.",
-      "todo": true
+      "text": "Look after the site: bin your rubbish and respect the Kuzipa property."
     },
     {
       "id": "r6",
-      "text": "Drink water often and tell a leader early if you feel unwell.",
-      "todo": true
+      "text": "Drink water often and tell a leader early if you feel unwell."
     }
   ],
   "travel": {
@@ -241,14 +224,12 @@
       "On Sunday 27 December the group leaves Kuzipa at 12:00 and is home by afternoon."
     ],
     "meetingPoint": {
-      "text": "University SDA Church, Lusaka",
-      "todo": false
+      "text": "University SDA Church, Lusaka"
     },
     "contacts": [
       {
         "label": "Camp leader",
-        "phone": "",
-        "todo": true
+        "phone": ""
       }
     ],
     "coordinates": "Kuzipa Campsite: -15.343172, 28.7286865"
