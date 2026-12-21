@@ -6,64 +6,56 @@
       "placeId": null,
       "clue": "Find the sign that tells you what to do with your soul: recharge, rediscover, reconnect.",
       "codeword": "RECHARGE",
-      "tier": "easy",
-      "points": 5
+      "tier": "easy"
     },
     {
       "id": "main-shelter",
       "placeId": "main-shelter",
       "clue": "Where we eat, sing and learn. Find the card taped under the highest bench.",
       "codeword": "ANCHOR",
-      "tier": "easy",
-      "points": 5
+      "tier": "easy"
     },
     {
       "id": "kitchen",
       "placeId": "kitchen",
-      "clue": "Follow your nose. Ask the kitchen team nicely for the code word.",
+      "clue": "Follow your nose. Ask the cooks nicely for the code word.",
       "codeword": "NSHIMA",
-      "tier": "easy",
-      "points": 5
+      "tier": "easy"
     },
     {
       "id": "play-area",
       "placeId": "play-area",
       "clue": "Kings and queens battle here in black and white. Look near the giant pieces.",
       "codeword": "CHECKMATE",
-      "tier": "medium",
-      "points": 10
+      "tier": "medium"
     },
     {
       "id": "tents",
       "placeId": "tents",
       "clue": "Where you rest your head. Find the card near the tent with the most muddy shoes outside.",
       "codeword": "MATTRESS",
-      "tier": "medium",
-      "points": 10
+      "tier": "medium"
     },
     {
       "id": "secondary-shelter",
       "placeId": "secondary-shelter",
       "clue": "The quieter roof. Whisper the answer to the leader who is waiting there.",
       "codeword": "WHISPER",
-      "tier": "medium",
-      "points": 10
+      "tier": "medium"
     },
     {
       "id": "fire-pit",
       "placeId": "fire-pit",
       "clue": "The glow that never quite goes out. Look for the ring of stones.",
       "codeword": "EMBER",
-      "tier": "hard",
-      "points": 15
+      "tier": "hard"
     },
     {
       "id": "obstacle-course",
       "placeId": "obstacle-course",
       "clue": "Mud, ropes and tyres. A leader will give you this code at the start of the course.",
       "codeword": "SUMMIT",
-      "tier": "hard",
-      "points": 15
+      "tier": "hard"
     }
   ]
 }

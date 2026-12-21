@@ -42,13 +42,7 @@ export function passScreen({ to, text, onReady }) {
     to ? h('span', { class: 'avatar huge', style: `--h:${hue(to.name)}`, text: (String(to.name).trim()[0] || '?').toUpperCase() }) : null,
     h('div', { class: 'eyebrow', text: 'Pass the phone' }),
     h('div', { class: 'text' }, to ? h('span', {}, 'To ', h('em', { text: to.name })) : text),
-    to?.teamName ? h('div', { class: 'muted', text: `${to.teamSymbol || ''} ${to.teamName}`.trim() }) : null,
     button('Ready', { kind: 'sun', big: true, block: true, onClick: onReady }));
-}
-
-export function awardPoints(ctx, player, pts, reason, ref, cat = 'game') {
-  if (!player?.teamId || !pts) return null;
-  return ctx.award({ team: player.teamId, who: player.name, pts, reason, ref, cat });
 }
 
 // The frame every game lives in. Returns {body, show(node), timers, destroy}.
@@ -75,7 +69,7 @@ export function timerBlock(t, { startLabel = 'Start timer' } = {}) {
 export const rulesCard = (how = []) => card([h('div', { class: 'eyebrow', text: 'How it works' }), h('ul', { style: 'margin:0;padding-left:1.1em' }, how.map((x) => h('li', { text: x })))]);
 
 // A game made of cards drawn from a deck, optionally taking turns around the group.
-// def: {id,title,blurb,group,content,minPlayers,items(data),how[],turnBased,timerSeconds(card),points,render(card,api),buttons?(api),nextLabel}
+// def: {id,title,blurb,group,content,minPlayers,items(data),how[],turnBased,timerSeconds(card),render(card,api),buttons?(api),nextLabel}
 export function cardGame(def) {
   return {
     id: def.id, title: def.title, blurb: def.blurb, group: def.group || 'cards', icon: def.icon || '\u2756',
@@ -106,16 +100,15 @@ export function cardGame(def) {
           const t = secs ? f.timer({ seconds: secs, nowFn: ctx.now }) : null;
           const extras = (def.buttons?.(api) || []).map((b) => button(b.label, { kind: 'ghost', onClick: () => b.onClick(api, c) }));
           const face = card([body]);
-          swipe(face, { onLeft: () => draw(), onRight: () => { if (def.points) awardPoints(ctx, player, def.points, def.title, def.id); done(); } });
+          swipe(face, { onLeft: () => draw(), onRight: () => done() });
           f.show(
             player ? h('div', { class: 'eyebrow', text: `${player.name}'s turn` }) : null,
             face,
-            h('p', { class: 'swipehint', text: def.points ? `Swipe right for done, left to skip` : 'Swipe the card for the next one' }),
+            h('p', { class: 'swipehint', text: 'Swipe the card for the next one' }),
             t ? timerBlock(t) : null,
             def.hint ? h('p', { class: 'muted', text: def.hint }) : null,
             h('div', { class: 'row' },
-              def.points ? button(`Done +${def.points}`, { kind: 'sun', onClick: () => { awardPoints(ctx, player, def.points, def.title, def.id); done(); } }) : null,
-              button(def.nextLabel || 'Next', { kind: def.points ? 'ghost' : 'sun', onClick: done }),
+              button(def.nextLabel || 'Next', { kind: 'sun', onClick: done }),
               button('Skip', { kind: 'ghost', onClick: () => draw() }), ...extras));
         };
         const done = () => {
@@ -161,12 +154,6 @@ export function dealRoles(f, players, secretFor, onDone, { label = 'Your secret'
   one();
 }
 
-// Pick one of the camp's teams, for games that score a whole team.
-export function pickTeam(ctx, title, onPick) {
-  const s = sheet({ title, body: h('div', { class: 'stack' }, (ctx.teams || []).map((t) => button(`${t.symbol} ${t.name}`, { kind: 'ghost', block: true, onClick: () => { onPick(t); s.close(); } }))) });
-  return s;
-}
-
 // Heads Up and charades style rounds over a word deck. One phone, a friend taps Got it or Pass.
 export function wordRound(def) {
   return {
@@ -209,9 +196,7 @@ export function wordRound(def) {
         };
         const finish = (p, got, passed) => {
           if (dead) return;
-          const pts = Math.min(got, 10);
-          if (pts) awardPoints(ctx, p, pts, def.title, def.id);
-          f.show(card([h('h2', { text: `${p.name} got ${got}` }), h('p', { class: 'muted', text: `${passed} passed.${pts && p.teamName ? ` ${p.teamName} earns ${pts}.` : ''}` })]),
+          f.show(card([h('h2', { text: `${p.name} got ${got}` }), h('p', { class: 'muted', text: `${passed} passed.` })]),
             button('Next player', { kind: 'sun', big: true, block: true, onClick: () => { order.advance(); next(); } }), button('Finish game', { kind: 'ghost', block: true, onClick: () => ctx.back() }));
         };
         setup();

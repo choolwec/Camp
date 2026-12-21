@@ -20,12 +20,6 @@ test('truth or dare: levels, caps, no repeats', () => {
   assert.equal(g.draw('dare'), null);
 });
 
-test('truth or dare: points scale with level', () => {
-  const g = todLogic({ cards: td.cards, rng: createRng('x') });
-  assert.equal(g.points({ level: 'wild' }), 8);
-  assert.equal(g.points({ level: 'chill' }), 2);
-});
-
 test('turn order and persistent seen deck', async () => {
   const ps = ['a', 'b', 'c'].map((id) => ({ id }));
   const o = turnOrder(ps, createRng(1));

@@ -1,18 +1,6 @@
-// Pure rules for the camp life layer: joining a team, the stamp hunt, badges, Awards Night and Camp Wrapped.
+// Pure rules for the camp life layer: the stamp hunt, badges, Awards Night and Camp Wrapped.
 // Everything is computed from the event log. Nothing here touches the screen.
-import { generateCodes, buildIndex, lookup } from '../lib/teamcode.js';
-import { activeEvents, standings, stampsFor, metFor } from '../lib/eventlog.js';
-
-export function teamCodeIndex(camp) {
-  return buildIndex(generateCodes(camp.teamCodeSeed, camp.teams.map((t) => t.id), camp.codesPerTeam || 9));
-}
-
-// Checks a typed team code. Returns {ok, team} or {ok:false, reason}.
-export function joinWithCode(camp, input, index = teamCodeIndex(camp)) {
-  const r = lookup(index, input);
-  if (!r.ok) return { ok: false, reason: { format: 'Codes have 6 letters and numbers.', check: 'That code has a typing mistake. Check it and try again.', unknown: 'That code is not one of ours.' }[r.reason] };
-  return { ok: true, team: camp.teams.find((t) => t.id === r.teamId), code: r.code };
-}
+import { activeEvents, stampsFor, metFor } from '../lib/eventlog.js';
 
 // Normalises what a camper types as a codeword.
 export const normaliseCodeword = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -32,7 +20,6 @@ export const BADGES = [
   { id: 'master', name: 'Higher Ground Master', test: (s, c) => s.stamps >= c.stations, text: 'Found every station' },
   { id: 'friend', name: 'Friend Maker', test: (s) => s.met >= 5, text: 'Met 5 people' },
   { id: 'connector', name: 'Connector', test: (s) => s.met >= 15, text: 'Met 15 people' },
-  { id: 'player', name: 'Team Player', test: (s) => s.games >= 5, text: 'Finished 5 game turns' },
   { id: 'voice', name: 'Firelight Voice', test: (s) => s.words >= 1, text: 'Shared at the fire' },
 ];
 
@@ -40,21 +27,12 @@ export function camperStats(events, cid, camp, hunt) {
   const ev = activeEvents(events).filter((e) => e.cid === cid);
   return {
     stamps: stampsFor(events, cid).length, met: metFor(events, cid).length,
-    games: ev.filter((e) => e.type === 'points' && e.meta?.cat === 'game').length,
-    points: ev.filter((e) => e.type === 'points').reduce((a, e) => a + (e.pts || 0), 0),
     words: ev.filter((e) => e.type === 'letter' && e.meta?.kind === 'fire').length,
     letters: ev.filter((e) => e.type === 'letter' && e.meta?.kind === 'letter').length,
     stations: hunt.stations.length,
   };
 }
 export const badgesEarned = (stats) => BADGES.filter((b) => b.test(stats, { stations: stats.stations })).map(({ id, name, text }) => ({ id, name, text }));
-
-// The leaderboard. Before the reveal time the top three are hidden so Awards Night keeps its surprise.
-export function board(events, rules, camp, nowMs, revealMs) {
-  const rows = standings(events, rules, camp.teams.map((t) => t.id)).map((r) => ({ ...r, team: camp.teams.find((t) => t.id === r.team) || { id: r.team, name: r.team } }));
-  const hidden = nowMs < revealMs;
-  return { hidden, rows: hidden ? rows.map((r) => (r.rank <= 3 ? { ...r, total: null, hidden: true } : r)) : rows };
-}
 
 // Awards Night: votes are events of type "vote" with ref = award id and meta.nominee = a name.
 export function tallyAwards(events, awards) {

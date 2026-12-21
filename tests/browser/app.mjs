@@ -1,4 +1,4 @@
-// End to end: the whole app in a real browser. Joins a team, plays Truth or Dare, checks points, opens every page, then reloads offline.
+// End to end: the whole app in a real browser. Plays Truth or Dare, saves a name, opens every page, then reloads offline.
 // Run `node tools/build-precache.mjs` first, and serve the repo root on port 8765.
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const BASE = process.env.BASE || 'http://localhost:8765';
@@ -8,17 +8,13 @@ const page = await context.newPage();
 const errs = []; page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (m) => m.type() === 'error' && !/favicon/.test(m.text()) && errs.push(m.text()));
 let failed = 0; const check = (ok, m) => { if (!ok) { failed++; console.log('FAIL', m); } else console.log('ok', m); };
 const text = () => page.locator('body').innerText();
-const { generateCodes } = await import(`${process.cwd()}/src/lib/teamcode.js`);
-const camp = JSON.parse((await import('node:fs')).readFileSync('src/content/camp.json', 'utf8'));
-const code = generateCodes(camp.teamCodeSeed, camp.teams.map((t) => t.id), camp.codesPerTeam)[0].code;
-
 await page.goto(BASE + '/'); await page.waitForSelector('.today');
-check(await page.locator('.nowhero').count() === 1 && /Join your team/.test(await text()), 'home is Today and asks to join');
-await page.locator('.nav a[data-tab="team"]').click(); await page.getByRole('button', { name: 'Join your team' }).click();
-await page.getByLabel('Your name').fill('Tester'); await page.getByLabel('Team code').fill(code); await page.getByRole('button', { name: 'Find my team' }).click();
-await page.waitForSelector('text=Your code');
+check(await page.locator('.nowhero').count() === 1 && !/team/i.test(await page.locator('.ready').innerText().catch(() => '')), 'home is Today with no team step');
+await page.locator('.nav a[data-tab="you"]').click(); await page.waitForSelector('.youhead');
+await page.goto(BASE + '/#/hunt'); await page.getByLabel('Your name').fill('Tester'); await page.getByRole('button', { name: 'Save my name' }).click();
+await page.waitForSelector('text=Collect stamp');
 await page.goto(BASE + '/#/games'); await page.waitForSelector('text=Truth or Dare');
-check(/1 playing/.test(await text()), 'joined camper is on the roster');
+check(/1 playing/.test(await text()), 'the named camper is on the roster');
 await page.getByRole('button', { name: /playing/ }).click();
 await page.getByLabel('Player name').fill('Friend'); await page.getByRole('button', { name: 'Add player' }).click(); await page.getByRole('button', { name: 'Done' }).click();
 await page.locator('.poster.big').click();
@@ -26,11 +22,7 @@ await page.getByRole('button', { name: 'Start' }).click();
 await page.getByRole('button', { name: 'Ready' }).click();
 await page.getByRole('button', { name: 'Truth', exact: true }).click();
 await page.getByRole('button', { name: /^Done/ }).click();
-await page.goto(BASE + '/#/points'); await page.waitForSelector('text=Team points');
-check(/pts/.test(await text()), 'points board shows');
-const ev = await page.evaluate(async () => { const s = await import('./src/lib/storage.js'); const st = s.createStore(s.pickAdapter()); return st.get('log', []); });
-check(ev.some((e) => e.type === 'points' && e.meta.cat === 'game' && e.pts > 0), 'game points were logged');
-for (const r of ['home', 'games', 'team', 'more', 'dinner', 'schedule', 'meals', 'packing', 'rules', 'getting-there', 'places', 'emergency', 'announcements', 'hunt', 'people', 'awards', 'wrapped', 'fire-words', 'letter']) {
+for (const r of ['team', 'points', 'join', 'home', 'games', 'you', 'more', 'dinner', 'schedule', 'meals', 'packing', 'rules', 'getting-there', 'places', 'emergency', 'announcements', 'hunt', 'people', 'awards', 'wrapped', 'fire-words', 'letter']) {
   await page.goto(`${BASE}/#/${r}`); await page.waitForTimeout(250);
   check(!/could not open|Something went wrong/.test(await text()) && (await text()).length > 40, `route ${r} opens`);
 }

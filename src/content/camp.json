@@ -12,45 +12,6 @@
     "lat": -15.343172,
     "lng": 28.7286865
   },
-  "teams": [
-    {
-      "id": "t1",
-      "name": "Eagles",
-      "colour": "#D99A00",
-      "symbol": "▲",
-      "motto": "Mount up with wings"
-    },
-    {
-      "id": "t2",
-      "name": "Summit",
-      "colour": "#C8372D",
-      "symbol": "◆",
-      "motto": "Always one step higher"
-    },
-    {
-      "id": "t3",
-      "name": "Rock",
-      "colour": "#6B3F2A",
-      "symbol": "●",
-      "motto": "Higher than I"
-    },
-    {
-      "id": "t4",
-      "name": "Ridge",
-      "colour": "#2F7D6B",
-      "symbol": "■",
-      "motto": "Keep climbing"
-    },
-    {
-      "id": "t5",
-      "name": "Horizon",
-      "colour": "#3B5BA8",
-      "symbol": "★",
-      "motto": "Eyes on the hills"
-    }
-  ],
-  "teamCodeSeed": "higher-ground-2026",
-  "codesPerTeam": 9,
   "sabbath": {
     "start": "2026-12-25T18:00",
     "end": "2026-12-26T18:30",

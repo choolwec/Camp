@@ -1,8 +1,6 @@
-import { h, button, card, levelPill, chip, toast } from '../ui/components.js';
+import { h, button, card, levelPill, chip, toast, celebrate } from '../ui/components.js';
 import { haptic, sound } from '../ui/motion.js';
-import { LEVELS, gameFrame, seenDeck, turnOrder, passScreen, awardPoints, rulesCard } from './_engine.js';
-
-const POINTS = { chill: 2, spicy: 4, bold: 6, wild: 8 };
+import { LEVELS, gameFrame, seenDeck, turnOrder, passScreen, rulesCard } from './_engine.js';
 
 // Pure game rules, so they can be tested without a screen.
 export function todLogic({ cards, rng, seen = new Set(), maxLevel = 'wild' }) {
@@ -17,7 +15,6 @@ export function todLogic({ cards, rng, seen = new Set(), maxLevel = 'wild' }) {
       const t = type === 'surprise' ? (rng.chance(0.55) ? 'truth' : 'dare') : type;
       return deck.draw((c) => c.level === st.level && c.type === t) || deck.draw((c) => c.level === st.level);
     },
-    points: (c) => POINTS[c.level] || 0,
     remaining: () => deck.remaining((c) => c.level === st.level),
   };
   return logic;
@@ -48,7 +45,7 @@ export default {
       const setup = () => f.show(
         h('p', { class: 'muted', text: 'Choose where to start. You can raise the level at any time.' }),
         card([h('div', { class: 'eyebrow', text: 'Starting level' }), levelPicker(() => { blurb.textContent = lv(logic.level).blurb; }), blurb]),
-        rulesCard(['Take turns. The person on the spot chooses Truth, Dare or Surprise me.', 'Raise the level whenever the group is ready. Higher levels are bolder.', 'Cards never repeat. Be kind: laugh with people, never at them.', 'Points go to your team when you finish a card.']),
+        rulesCard(['Take turns. The person on the spot chooses Truth, Dare or Surprise me.', 'Raise the level whenever the group is ready. Higher levels are bolder.', 'Cards never repeat. Be kind: laugh with people, never at them.']),
         button('Start', { kind: 'sun', big: true, block: true, onClick: () => f.show(passScreen({ to: order.current(), onReady: turn })) }));
 
       const turn = () => {
@@ -72,7 +69,7 @@ export default {
           h('div', { class: 'eyebrow', text: `${p.name}, ${c.type}` }),
           card([h('div', { class: 'prompt' }, levelPill(c.level, lv(c.level).name), h('div', { class: 'text', text: c.text }), c.group ? h('div', { class: 'muted', text: 'Everyone answers this one.' }) : null)]),
           h('div', { class: 'row' },
-            button(`Done +${logic.points(c)}`, { kind: 'sun', onClick: () => { awardPoints(ctx, p, logic.points(c), 'Truth or Dare', 'truth-or-dare'); toast('Nice one!'); finishTurn(); } })));
+            button('Done', { kind: 'sun', block: true, onClick: () => { celebrate(); toast('Nice one!'); finishTurn(); } })));
       };
       const finishTurn = () => { const to = order.advance(); f.show(passScreen({ to, onReady: turn })); };
       setup();

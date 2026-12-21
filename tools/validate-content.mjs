@@ -23,12 +23,8 @@ export function validateAll(dir = DIR) {
 
   const camp = load('camp.json');
   if (camp) {
-    for (const k of ['name', 'theme', 'church', 'start', 'end', 'teamCodeSeed']) if (!camp[k]) err('camp.json', `missing ${k}`);
+    for (const k of ['name', 'theme', 'church', 'start', 'end']) if (!camp[k]) err('camp.json', `missing ${k}`);
     if (camp.tzOffsetMin !== 120) err('camp.json', 'tzOffsetMin must be 120');
-    if (!Array.isArray(camp.teams) || camp.teams.length < 2) err('camp.json', 'need at least 2 teams'); else {
-      uniq('camp.json', camp.teams);
-      for (const t of camp.teams) { if (!/^#[0-9A-Fa-f]{6}$/.test(t.colour)) err('camp.json', `${t.id}: bad colour`); if (!t.symbol) err('camp.json', `${t.id}: needs a symbol`); }
-    }
     if (!['off', 'gentle', 'locked'].includes(camp.sabbath?.mode)) err('camp.json', 'sabbath.mode must be off, gentle or locked');
     for (const v of camp.verses || []) if (!v.ref || !v.text) err('camp.json', 'verse needs ref and text');
   }
@@ -110,8 +106,7 @@ export function validateAll(dir = DIR) {
     if (d) { uniq(f, d.items); for (const x of d.items) { text(f, x.id, x.text, 240); hygiene(f, x.id, x.text); } }
   }
   const pr = load('prompts.json');
-  if (pr) for (const x of pr.items) if (!['fire', 'letter', 'meal', 'spark', 'team'].includes(x.kind)) err('prompts.json', `${x.id}: bad kind`);
-  if (!load('rules.json')?.caps) err('rules.json', 'missing caps');
+  if (pr) for (const x of pr.items) if (!['fire', 'letter', 'meal', 'spark', 'group'].includes(x.kind)) err('prompts.json', `${x.id}: bad kind`);
 
   for (const f of readdirSync(dir)) if (!f.endsWith('.json')) err(f, 'unexpected file in content folder');
   return errs;

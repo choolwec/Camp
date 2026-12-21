@@ -20,8 +20,8 @@ const app = screen('Higher Ground', { eyebrow: 'Ambassador Camp 2026' },
     emptyState('Nothing here yet', 'Check back after the first game.')));
 document.getElementById('app').append(app, h('nav', { class: 'nav' },
   h('a', { href: '#', 'aria-current': 'page' }, h('span', { class: 'ico', text: '\u2302' }), 'Home'), h('a', { href: '#' }, h('span', { class: 'ico', text: '\u265F' }), 'Games'),
-  h('a', { href: '#' }, h('span', { class: 'ico', text: '\u2605' }), 'Teams'), h('a', { href: '#' }, h('span', { class: 'ico', text: '\u2316' }), 'Map')));
+  h('a', { href: '#' }, h('span', { class: 'ico', text: '\u2605' }), 'You'), h('a', { href: '#' }, h('span', { class: 'ico', text: '\u2316' }), 'Map')));
 if (q.get('sheet')) sheet({ title: 'Pass the phone', body: h('p', { text: 'Hand the phone to Esther, then tap Ready.' }), actions: [{ label: 'Ready', kind: 'sun' }] });
-if (q.get('toast')) toast('Point added for Team Kudu');
+if (q.get('toast')) toast('Saved on this phone');
 window.__ok = true;
 </script></body></html>

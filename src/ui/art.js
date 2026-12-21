@@ -1,4 +1,4 @@
-// Drawn artwork: a poster for every game and a crest for every team. Line art on deep gradients, no image files.
+// Drawn artwork: a poster for every game. Line art on deep gradients, no image files.
 // Each poster: two gradient colours and a glyph drawn in a 100 x 100 box.
 const card = (x, y, r, extra = '') => `<rect x="${x}" y="${y}" width="34" height="48" rx="6" transform="rotate(${r} ${x + 17} ${y + 24})" ${extra}/>`;
 const ART = {
@@ -20,7 +20,7 @@ const ART = {
   'draw-and-pass': ['#B4563C', '#2B0D08', '<path d="M18 82l6-22 40-40 16 16-40 40zM56 28l16 16M24 60l16 16"/><path d="M50 84c10-8 16 6 34-4"/>'],
   'spin-the-wheel': ['#2B5FA8', '#08142E', '<circle cx="50" cy="55" r="34"/><circle cx="50" cy="55" r="6"/><path d="M50 21v68M16 55h68M26 31l48 48M74 31L26 79M42 8h16l-8 14z"/>'],
   categories: ['#587A28', '#111E06', '<rect x="14" y="14" width="30" height="30" rx="8"/><circle cx="71" cy="29" r="15"/><path d="M29 56l17 30H12z"/><path d="M71 54v34M54 71h34"/>'],
-  'team-challenge': ['#A8611C', '#241203', '<path d="M8 82L38 30l14 24 10-16 30 44z"/><path d="M38 30V10l18 7-18 7"/>'],
+  'group-challenge': ['#A8611C', '#241203', '<path d="M8 82L38 30l14 24 10-16 30 44z"/><path d="M38 30V10l18 7-18 7"/>'],
   'quick-tools': ['#4D5A78', '#10131F', '<rect x="14" y="30" width="44" height="44" rx="10" transform="rotate(-10 36 52)"/><circle cx="26" cy="44" r="3"/><circle cx="36" cy="52" r="3"/><circle cx="46" cy="60" r="3"/><circle cx="72" cy="40" r="19"/><path d="M72 30v20"/>'],
 };
 export function gameArt(id) {
@@ -29,12 +29,3 @@ export function gameArt(id) {
 }
 export const artColour = (id) => (ART[id] || ART['quick-tools'])[0];
 
-const SHAPE = {
-  t1: '<path d="M50 30l21 36H29z"/>', t2: '<path d="M50 27l20 23-20 23-20-23z"/>', t3: '<circle cx="50" cy="50" r="19"/>',
-  t4: '<rect x="33" y="33" width="34" height="34" rx="3"/>', t5: '<path d="M50 27l6.5 15.5 17 1.5-13 11 4 16.5L50 62.5 35.5 71.5l4-16.5-13-11 17-1.5z"/>',
-};
-// A faceted crest in the team colour. The shape repeats the team symbol, so colour is never the only signal.
-export function crest(team, cls = '') {
-  const c = team?.colour || '#F4B860', id = team?.id || 't0';
-  return `<svg class="crest ${cls}" viewBox="0 0 100 112" aria-hidden="true"><defs><linearGradient id="c-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient></defs><path d="M50 3l43 22v40c0 22-22 36-43 44C29 101 7 87 7 65V25z" fill="${c}"/><path d="M50 3l43 22v40c0 22-22 36-43 44C29 101 7 87 7 65V25z" fill="url(#c-${id})"/><path d="M50 11l35 18v36c0 17-17 29-35 36-18-7-35-19-35-36V29z" fill="none" stroke="#fff" stroke-opacity=".5"/><g transform="translate(0 4)" fill="#FFF8EA">${SHAPE[id] || SHAPE.t3}</g></svg>`;
-}

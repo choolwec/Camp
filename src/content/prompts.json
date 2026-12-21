@@ -82,32 +82,32 @@
     },
     {
       "id": "pr017",
-      "kind": "team",
-      "text": "Make up a 20-second team chant and perform it for a leader."
+      "kind": "group",
+      "text": "Make up a 20-second group chant and perform it for a leader."
     },
     {
       "id": "pr018",
-      "kind": "team",
+      "kind": "group",
       "text": "Build the tallest tower you can from things you find on site, in five minutes."
     },
     {
       "id": "pr019",
-      "kind": "team",
+      "kind": "group",
       "text": "Form a human line in order of birthday month without speaking."
     },
     {
       "id": "pr020",
-      "kind": "team",
-      "text": "Create a team handshake that has at least five moves."
+      "kind": "group",
+      "text": "Create a group handshake that has at least five moves."
     },
     {
       "id": "pr021",
-      "kind": "team",
+      "kind": "group",
       "text": "Sing a verse of any song, all together, with actions."
     },
     {
       "id": "pr022",
-      "kind": "team",
+      "kind": "group",
       "text": "Invent a one-minute skit about the camp rules."
     }
   ]

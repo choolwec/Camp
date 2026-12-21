@@ -10,7 +10,6 @@ create table if not exists public.campers (
   consent_participation boolean not null check (consent_participation),
   consent_photos boolean not null default false,
   notes text check (char_length(notes) <= 500),
-  team text,
   created_at timestamptz not null default now()
 );
 alter table public.campers enable row level security;
@@ -26,7 +25,7 @@ create policy "leaders update campers" on public.campers for update to authentic
   using (exists (select 1 from public.leaders l where l.email = (auth.jwt() ->> 'email')));
 -- No delete policy: only the dashboard (project owner) can delete, e.g. after the retention date.
 
--- Points, stamps and votes. No personal details: first names and team ids only.
+-- Stamps, friends and votes. No personal details: first names only.
 create table if not exists public.events (
   id text primary key check (char_length(id) <= 40),
   t bigint not null,
