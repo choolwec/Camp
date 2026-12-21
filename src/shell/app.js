@@ -41,8 +41,10 @@ let current = null;
 const scene = createScene();
 document.getElementById('sky').append(scene.el);
 const hourNow = () => { const [hh, mm] = localParts(Date.now()).time.split(':').map(Number); return hh + mm / 60; };
-const skyHour = () => (settings.theme === 'dark' ? 22 : hourNow());
-const applyTheme = () => { setTheme(settings.theme === 'sun' ? 'sun' : 'dark'); scene.setHour(skyHour()); };
+// Bright sun always shows the midday picture. body[data-sky] tells the stylesheet whether it is light out.
+const skyHour = () => (settings.theme === 'dark' ? 22 : settings.theme === 'sun' ? 13 : hourNow());
+const showSky = (hr) => { const h2 = settings.theme === 'sun' ? Math.min(16.5, Math.max(8.5, hr)) : hr; scene.setHour(h2); document.body.dataset.sky = h2 >= 6.5 && h2 < 18 ? 'day' : 'night'; };
+const applyTheme = () => { setTheme(settings.theme === 'sun' ? 'sun' : 'dark'); showSky(skyHour()); };
 applyTheme(); setInterval(() => { if (!document.body.classList.contains('scrubbing')) applyTheme(); }, 60000);
 
 const ctx = {
@@ -132,11 +134,11 @@ async function home(el) {
     const clock = `${String(Math.floor(hr)).padStart(2, '0')}:${String(Math.round((hr % 1) * 60)).padStart(2, '0')}`;
     peek.replaceChildren(h('b', { text: clock }), h('span', {}, h('strong', { text: it.title }), h('small', { text: `${formatTime(it.startMs)} to ${formatTime(it.endMs)}` })));
     range.style.setProperty('--p', `${((hr - 5) / 18) * 100}%`);
-    if (drive) scene.setHour(hr);
+    if (drive) showSky(hr);
   };
   let release = 0;
   range.addEventListener('input', () => { document.body.classList.add('scrubbing'); clearTimeout(release); paintPeek(Number(range.value), true); });
-  range.addEventListener('change', () => { haptic(6); clearTimeout(release); release = setTimeout(() => { document.body.classList.remove('scrubbing'); scene.setHour(skyHour()); }, 4000); });
+  range.addEventListener('change', () => { haptic(6); clearTimeout(release); release = setTimeout(() => { document.body.classList.remove('scrubbing'); showSky(skyHour()); }, 4000); });
   const startHour = () => (day === today ? Math.min(23, Math.max(5, hourNow())) : 19);
   const pickDay = (d) => { day = d; range.value = String(startHour()); paintPeek(Number(range.value), false); seg.style.setProperty('--i', days.indexOf(d)); seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.id === d))); };
   const seg = h('div', { class: 'tabs', role: 'tablist', style: `--n:${days.length}` }, ...days.map((d) => h('button', { type: 'button', role: 'tab', dataset: { id: d }, text: dayName(d), onClick: () => { haptic(5); sound('tick'); pickDay(d); } })));
@@ -178,7 +180,7 @@ async function home(el) {
     h('blockquote', { class: 'verse' }, h('p', { text: verse.text }), h('cite', { text: verse.ref }))));
   const iv = setInterval(paintHero, Date.now() < timed[0].startMs ? 1000 : 20000);
   const again = setTimeout(() => { if (isBefore && ready.isConnected) paintReady(); }, 3500);
-  return { destroy() { clearInterval(iv); clearTimeout(again); clearTimeout(release); document.body.classList.remove('scrubbing'); scene.setHour(skyHour()); el.replaceChildren(); } };
+  return { destroy() { clearInterval(iv); clearTimeout(again); clearTimeout(release); document.body.classList.remove('scrubbing'); showSky(skyHour()); el.replaceChildren(); } };
 }
 
 // ---- Map ----
