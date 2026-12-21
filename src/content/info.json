@@ -237,9 +237,8 @@
   "emergency": {
     "numbers": [
       {
-        "label": "Camp leader",
-        "phone": "",
-        "todo": true
+        "label": "Camp leader: Cascious",
+        "phone": "0975741915"
       },
       {
         "label": "Camp first aider",
@@ -260,6 +259,6 @@
     ],
     "location": "Kuzipa Campsite, Chongwe, east of Lusaka. Coordinates -15.343172, 28.7286865.",
     "todo": true,
-    "note": "All numbers are blank until a leader supplies and verifies them."
+    "note": "Numbers not yet supplied show as No number yet."
   }
 }

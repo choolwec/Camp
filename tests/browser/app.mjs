@@ -34,6 +34,14 @@ check(/Kitchen/.test(await page.locator('.sheet').innerText()), 'tapping the kit
 await page.locator('.sheet .tile', { hasText: 'Meals' }).click();
 await page.waitForSelector('.pagetag >> text=Kitchen');
 check(/Lunch/.test(await text()), 'the card opens the meals page');
+// the full-screen map moves both ways on a small and a large phone
+for (const [w, h] of [[320, 568], [430, 932]]) {
+  await page.setViewportSize({ width: w, height: h });
+  await page.goto(BASE + '/#/games'); await page.goto(BASE + '/#/map'); await page.waitForSelector('.mapscreen'); await page.waitForTimeout(1500);
+  const room = await page.frameLocator('iframe.mapfull').locator('.stage').evaluate((s) => ({ x: s.scrollWidth - s.clientWidth, y: s.scrollHeight - s.clientHeight }));
+  check(room.x > 80 && room.y > 80, `map scrolls both ways at ${w}x${h} (${room.x}, ${room.y})`);
+}
+await page.setViewportSize({ width: 390, height: 844 });
 // offline: the service worker should have cached the app
 await page.goto(BASE + '/'); await page.waitForTimeout(1500);
 await page.evaluate(() => navigator.serviceWorker.ready);
