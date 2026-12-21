@@ -1,4 +1,5 @@
 import { h, button, card, levelPill, chip, toast } from '../ui/components.js';
+import { haptic, sound } from '../ui/motion.js';
 import { LEVELS, gameFrame, seenDeck, turnOrder, passScreen, awardPoints, rulesCard } from './_engine.js';
 
 const POINTS = { chill: 2, spicy: 4, bold: 6, wild: 8 };
@@ -26,7 +27,7 @@ export default {
   id: 'truth-or-dare', title: 'Truth or Dare', blurb: 'Four levels, from Chill to Wild. Cards never repeat.', group: 'cards', icon: '\u2753',
   minPlayers: 2, maxPlayers: 40, pass: true, content: ['truth-or-dare'],
   mount(root, ctx) {
-    const f = gameFrame(root, ctx, 'Truth or Dare');
+    const f = gameFrame(root, ctx, 'Truth or Dare', 'truth-or-dare');
     let dead = false;
     (async () => {
       const data = await ctx.content('truth-or-dare');
@@ -53,6 +54,7 @@ export default {
       const turn = () => {
         if (dead) return;
         const p = order.current();
+        root.firstElementChild.dataset.level = logic.level;
         f.show(
           h('div', { class: 'eyebrow', text: `${p.name}'s turn` }),
           card([h('div', { class: 'row' }, levelPill(logic.level, lv(logic.level).name), null), h('div', { class: 'eyebrow', style: 'margin-top:10px', text: 'Level' }), levelPicker(turn)]),
@@ -65,6 +67,7 @@ export default {
         const c = card0 || logic.draw(type);
         save();
         if (!c) return f.show(card([h('h3', { text: 'No more cards at this level' }), h('p', { class: 'muted', text: 'Try a different level.' })]), button('Choose another level', { block: true, onClick: turn }));
+        root.firstElementChild.dataset.level = c.level; haptic(16); sound('flip');
         f.show(
           h('div', { class: 'eyebrow', text: `${p.name}, ${c.type}` }),
           card([h('div', { class: 'prompt' }, levelPill(c.level, lv(c.level).name), h('div', { class: 'text', text: c.text }), c.group ? h('div', { class: 'muted', text: 'Everyone answers this one.' }) : null)]),

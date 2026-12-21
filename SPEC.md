@@ -64,6 +64,7 @@ index.html, manifest.webmanifest, sw.js                     (M8, M9)
 | File | Shape |
 | --- | --- |
 | `info.json` | `{"meals":[{"day","start","title","menu"}], "packing":[{"group","items":[{"id","text","must":bool,"note"}]}], "rules":["sentence"], "travel":{"steps":[...],"contacts":[{"label","phone"}]}, "emergency":{"numbers":[{"label","phone"}],"say":["line"],"location":"text"}}` |
+| `dinner.json` | `{"title","line","day","start","wear","mood","table","flow":[{"id","title","text"}],"palette":["#hex"]}` |
 | `announcements.json` | `{"items":[{"id","t":"ISO","level":"urgent|info|fun","title","body","team":null}]}` |
 | `truth-or-dare.json` | `{"levels":[{"id":"chill|spicy|bold|wild","name","blurb"}],"cards":[{"id","level","type":"truth|dare","text","group":bool}]}` |
 | `party.json` | `{"wyr":[{"id","a","b"}],"mostLikely":[{"id","text"}],"never":[{"id","theme","text"}],"twoTruths":[{"id","scaffold"}],"hotSeat":[{"id","text"}],"finish":[{"id","text"}]}` |
@@ -108,17 +109,14 @@ export default {
 ## 6. Feature interface (`src/features/*.js`)
 `export default { id, title, icon, nav: "home|more", mount(root, ctx), badge?(ctx) }` with the same `ctx` plus `ctx.log` (read-only event view) and `ctx.sync`.
 
-## 7. Design tokens (`src/ui/tokens.css`)
-Taken from the camp brochure.
-```
---cream:#FBF3E6; --ink:#2A1A14; --brick:#A32A2A; --maroon:#6B1F1F;
---gold:#F7D56B; --amber:#F2A65A; --coral:#E8684E; --red:#C8372D;
---night:#0F1530; --night-gold:#F5D27A; --card:#FFF8EC; --line:#E5D6BC;
---sunset: linear-gradient(135deg,#F7D56B,#F2A65A 50%,#E8684E);
---radius:18px; --radius-sm:10px; --tap:48px;
-Fonts: display "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif (italic for emphasis); body system-ui sans.
-```
-Themes: `light` (default), `dark` (night: navy and night-gold), `sun` (bright-sun: maximum contrast). Team colours never carry meaning alone; always add a shape or label.
+## 7. Design: "Night at Kuzipa"
+- Tokens are in `src/ui/tokens.css`. Dark, warm and quiet: one accent (ember gold), glass surfaces, no hard outlines. Fonts are Fraunces (headings) and Instrument Sans (text), both SIL OFL, bundled in `src/ui/fonts/` so nothing loads from outside.
+- `src/ui/scene.js` draws the sky and landscape behind every screen. It follows the camp clock; on Today the day can be dragged through.
+- `src/ui/art.js` draws the game posters and team crests. `src/ui/motion.js` holds transitions, haptics, sounds and swipes.
+- Themes: follow the sky (default), always night (`dark`), bright sun (`sun`, paper and ink for reading outdoors).
+- Five tabs: Today, Games, Map, Team, Camp. The tab bar is hidden inside a game and in the camp passport.
+- Team colours never carry meaning alone; always add a shape or label. Motion stops when the phone asks for reduced motion.
+- Check new screens at 320x568, 360x640, 390x844, 430x932 and a tablet width.
 
 ## 8. Content style guide
 British English, short sentences, warm and plain. Clean and kind: no alcohol, nudity, romance or pressure; nothing near the river, heights, fire, roads or food waste; no singling people out. Everything skippable. Zambian references welcome. Scripture is quoted from the brochure; other verses need a leader's check and a stated translation. Safety, medical and contact content is placeholder until a leader supplies it, and is marked `"todo": true`.

@@ -80,6 +80,12 @@
  .wob{transform-box:fill-box;transform-origin:50% 50%;animation:wob 6s ease-in-out infinite}
  .lay{transition:transform .25s ease-out}
  @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+ /* Night at Kuzipa: controls and speech bubbles to match the app */
+ @font-face{font-family:'Instrument';src:url('../../ui/fonts/instrument.woff2') format('woff2');font-weight:400 700}
+ .bubble{background:#111528;color:#F7F1E6;border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 30px #0008;font:600 14px/1.3 Instrument,system-ui,sans-serif}
+ .zoom button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(17,20,40,.86);color:#F7F1E6;font:400 24px/1 system-ui;box-shadow:0 10px 24px #0007}
+ .zoom button:active{transform:scale(.92)}
+ .home.embed .zoom{top:calc(env(safe-area-inset-top) + 72px);bottom:auto;right:16px}
 </style>
 </head>
 <body>
@@ -268,9 +274,9 @@ function pinsAndFolk(day){
  let o='';const lab=day?'#2A1530':'#fff';
  PINS.forEach(([id,name,ic,col],i)=>{const p=PLACES.find(q=>q.id===id);const x=bx(p.at[0]),y=by(p.at[1])+(id==='fire'?-122:id==='long'||id==='D'?-70:id==='slabs'||id==='chess'?-86:-62);
   const w=name.length*13.5+30;
-  o+=`<g class="pin" data-id="${id}" transform="translate(${f1(x)} ${f1(y)})"><g class="bob" style="animation-delay:${(-i*.37).toFixed(2)}s"><circle class="ring" r="40" fill="none" stroke="${col}" stroke-width="6"/><ellipse cy="52" rx="22" ry="7" fill="#000" opacity=".28"/><path d="M0 50C-8 38 -40 22 -40 -6A40 40 0 0 1 40 -6C40 22 8 38 0 50z" fill="${col}" stroke="#2A1530" stroke-width="5" stroke-linejoin="round"/><circle cy="-6" r="27" fill="#fff" stroke="#2A1530" stroke-width="4"/><g transform="translate(-18 -24) scale(1.5)" fill="none" stroke="#2A1530" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[ic]}</g><g class="tag" transform="translate(0 82)"><rect x="${-w/2}" y="-20" width="${w}" height="38" rx="19" fill="#fff" stroke="#2A1530" stroke-width="4"/><text text-anchor="middle" y="7" font-family="${SANS}" font-weight="800" font-size="21" fill="#2A1530">${name}</text></g><rect x="-60" y="-52" width="120" height="150" fill="transparent"/></g></g>`});
+  o+=`<g class="pin" data-id="${id}" transform="translate(${f1(x)} ${f1(y)})"><g class="bob" style="animation-delay:${(-i*.37).toFixed(2)}s"><circle class="ring" r="40" fill="none" stroke="${col}" stroke-width="3"/><ellipse cy="50" rx="12" ry="4" fill="#000" opacity=".4"/><path d="M0 30V46" stroke="${col}" stroke-width="3" stroke-linecap="round"/><circle cy="-4" r="40" fill="${col}" opacity=".18"/><circle cy="-4" r="31" fill="#111528" stroke="${col}" stroke-width="3"/><g transform="translate(-18 -22) scale(1.5)" fill="none" stroke="#FFF4E2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICON[ic]}</g><g class="tag" transform="translate(0 76)"><rect x="${-w/2}" y="-19" width="${w}" height="34" rx="17" fill="#111528" fill-opacity=".86" stroke="#fff" stroke-opacity=".18"/><text y="5" text-anchor="middle" font-family="Instrument,system-ui,sans-serif" font-size="20" font-weight="600" fill="#F7F1E6">${name}</text></g></g></g>`});
  const teams=['#D99A00','#2F7DD1','#8E5A3C','#2E9E6B','#C8372D'],skin=['#8D5A3B','#6B4226','#A9714B','#5C3A21'];
- const mkFig=(c,k,seat)=>`<g class="${seat?'sit':'body'}"><ellipse cy="${seat?14:19}" rx="9" ry="3" fill="#000" opacity=".25"/>${seat?'':'<rect class="legL" x="-6" y="8" width="5" height="12" rx="2.5" fill="#2A1530"/><rect class="legR" x="1" y="8" width="5" height="12" rx="2.5" fill="#2A1530"/>'}<rect x="-8" y="-4" width="16" height="${seat?16:16}" rx="6" fill="${c}" stroke="#2A1530" stroke-width="2.4"/><circle cy="-11" r="8" fill="${skin[k%4]}" stroke="#2A1530" stroke-width="2.4"/><path d="M-8 -13a8 8 0 0116 0z" fill="#2A1530"/></g>`;
+ const mkFig=(c,k,seat)=>`<g class="${seat?'sit':'body'}"><ellipse cy="${seat?14:19}" rx="9" ry="3" fill="#000" opacity=".25"/>${seat?'':'<rect class="legL" x="-6" y="8" width="5" height="12" rx="2.5" fill="#2A1530"/><rect class="legR" x="1" y="8" width="5" height="12" rx="2.5" fill="#2A1530"/>'}<rect x="-8" y="-4" width="16" height="${seat?16:16}" rx="6" fill="${c}" /><circle cy="-11" r="8" fill="${skin[k%4]}" /><path d="M-8 -13a8 8 0 0116 0z" fill="#2A1530"/></g>`;
  if(day){
   const route=[['car','long'],['long','slabs'],['slabs','wc'],['wc','chess'],['chess','fire'],['fire','D'],['D','sec'],['sec','long']];
   const P=id=>{const a=at(id);return [bx(a[0])+(((a[0]*7)%5)-2)*8,by(a[1])+34]};

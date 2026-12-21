@@ -3,7 +3,7 @@
 // All paths are relative to the worker's own folder, so the app works at a site root or under /Camp/ on GitHub Pages.
 const CACHE = 'camp-';
 // Stamped by tools/build-precache.mjs. A changed file changes this line, which is what makes installed phones update.
-const VERSION = '53ddb8d0db';
+const VERSION = 'bdff7274ab';
 const at = (p) => new URL(p, self.registration.scope).href;
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {

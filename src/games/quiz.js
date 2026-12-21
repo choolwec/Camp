@@ -7,7 +7,7 @@ export default {
   id: 'quiz', title: 'Bible and Zambia Quiz', blurb: 'Pass the phone and answer in turn. Questions never repeat.', group: 'brain', icon: '\uD83D\uDCD6',
   minPlayers: 1, maxPlayers: 40, pass: true, content: ['quiz'],
   mount(root, ctx) {
-    const f = gameFrame(root, ctx, 'Bible and Zambia Quiz');
+    const f = gameFrame(root, ctx, 'Bible and Zambia Quiz', 'quiz');
     (async () => {
       const data = await ctx.content('quiz');
       let deckSel = 'bible', tierSel = 0;

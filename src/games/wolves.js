@@ -29,7 +29,7 @@ export default {
   id: 'wolves', title: 'Wolves', blurb: 'Find the wolves hiding among the villagers.', group: 'deduction', icon: '\uD83D\uDC3A',
   minPlayers: 5, maxPlayers: 40, pass: true, content: [],
   mount(root, ctx) {
-    const f = gameFrame(root, ctx, 'Wolves');
+    const f = gameFrame(root, ctx, 'Wolves', 'wolves');
     const players = ctx.players;
     const roles = wolvesRoles(players.length, ctx.rng);
     const assigned = new Map(players.map((p, i) => [p.id, roles[i]]));

@@ -1,6 +1,7 @@
 // Camp information pages. Each page is mount(root, ctx) -> { destroy }.
 // ctx: { content(name), now(), store, back(), go(pageId) }. Items marked todo show "To be confirmed".
 import { h, screen, card, chip, tabs, emptyState, button, progress, celebrate } from '../ui/components.js';
+import { haptic, sound, swipe } from '../ui/motion.js';
 import { icon } from '../ui/icons.js';
 import { withTimes, currentAndNext, countdown, localParts, formatTime, toEpoch } from '../lib/time.js';
 
@@ -38,30 +39,61 @@ export async function whatsNext(root, ctx) {
   return { destroy() { clearInterval(t); p.destroy(); } };
 }
 
-const KIND_ICON = { travel: 'car', worship: 'flame', meal: 'meals', night: 'moon', free: 'sun', activity: 'games' };
+const KIND_ICON = { travel: 'car', worship: 'flame', meal: 'meals', night: 'moon', free: 'sun', activity: 'camp' };
 const ico = (name, cls = 'ib') => h('span', { class: cls, html: icon(name) });
 const mealIcon = (t) => (/breakfast/i.test(t) ? 'sun' : /lunch/i.test(t) ? 'meals' : 'moon');
+// The colour of the sky at that hour, used to tint each moment of the day.
+const tint = (ms) => { const hr = Number(localParts(ms).time.slice(0, 2)); return hr < 8 ? '#F5A27A' : hr < 12 ? '#8DC3E8' : hr < 16 ? '#F6D98B' : hr < 19 ? '#FF9A5C' : '#B7A2FF'; };
 
 export async function schedule(root, ctx) {
   const timed = await scheduleModel(ctx);
   const days = [...new Set(timed.map((i) => i.day))];
   const today = localParts(ctx.now()).date;
   let sel = days.includes(today) ? today : days[0];
-  const list = h('div', { class: 'tl' }), label = h('p', { class: 'daylabel' });
-  const paint = () => {
+  const list = h('ol', { class: 'tl' }), label = h('p', { class: 'daylabel' });
+  const paint = (dir = 0) => {
     const now = ctx.now();
     label.textContent = dayLabel(sel);
-    list.replaceChildren(...timed.filter((i) => i.day === sel).map((i) => {
+    list.replaceChildren(...timed.filter((i) => i.day === sel).map((i, n) => {
       const st = i.endMs <= now ? 'done' : i.startMs <= now ? 'now' : 'later';
-      return h('div', { class: `tli ${st}` },
-        h('div', { class: 'tt' }, formatTime(i.startMs), h('small', { text: formatTime(i.endMs) })), h('span', { class: 'dot' }),
-        h('div', { class: 'tb' }, h('div', { class: 'row' }, ico(KIND_ICON[i.kind] || 'games'), h('h3', { text: i.title })), h('div', { class: 'row tags' }, st === 'now' ? h('span', { class: 'chip hot', text: 'Happening now' }) : st === 'done' ? h('span', { class: 'muted', text: 'Done' }) : null, i.todo ? TBC() : null)));
+      const dinner = /gala dinner/i.test(i.title);
+      const inner = [ico(KIND_ICON[i.kind] || 'camp', 'kind'), h('span', { class: 'tx' }, h('h3', { text: i.title }),
+        h('span', { class: 'meta' }, h('span', { text: `Until ${formatTime(i.endMs)}` }), st === 'now' ? h('span', { class: 'chip hot', text: 'Happening now' }) : st === 'done' ? h('span', { class: 'chip', text: 'Done' }) : null, i.todo ? TBC() : null, dinner ? h('span', { class: 'chip', text: 'See the theme' }) : null)),
+        st === 'now' ? h('span', { class: 'nowbar' }, h('i', { style: `width:${((now - i.startMs) / (i.endMs - i.startMs)) * 100}%` })) : null];
+      return h('li', { class: `tli ${st}`, style: `--tint:${tint(i.startMs)};--n:${n}` }, h('time', { text: formatTime(i.startMs) }), h('span', { class: 'node' }),
+        dinner ? h('button', { class: 'tb link', type: 'button', onClick: () => ctx.go('dinner') }, inner) : h('div', { class: 'tb' }, inner));
     }));
-    list.querySelector('.now')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    list.style.setProperty('--from', `${dir * 40}px`);
+    list.classList.remove('slide'); void list.offsetWidth; list.classList.add('slide');
   };
-  const bar = tabs(days.map((d) => ({ id: d, label: dayLabel(d).split(' ')[0] })), sel, (d) => { sel = d; paint(); });
+  const pick = (d) => { const dir = Math.sign(days.indexOf(d) - days.indexOf(sel)); sel = d; paint(dir); };
+  const bar = tabs(days.map((d) => ({ id: d, label: dayLabel(d).split(' ')[0] })), sel, pick);
+  // Swipe sideways to change day.
+  let x0 = null, y0 = 0;
+  list.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
+  list.addEventListener('pointerup', (e) => {
+    if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const to = days[days.indexOf(sel) + (dx < 0 ? 1 : -1)]; if (!to) return;
+    haptic(8); sound('tick'); bar.querySelector(`button:nth-child(${days.indexOf(to) + 1})`).click();
+  });
   paint();
-  return page(root, ctx, 'Schedule', bar, label, h('p', { class: 'muted', text: 'Times are approximate.' }), list);
+  const p = page(root, ctx, 'Schedule', bar, label, list, h('p', { class: 'muted fine', text: 'Times are approximate. Swipe sideways to change day.' }));
+  requestAnimationFrame(() => list.querySelector('.now')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+  return p;
+}
+
+export async function dinner(root, ctx) {
+  const d = await ctx.content('dinner');
+  const img = (n, alt) => h('img', { src: new URL(`../img/${n}.jpg`, import.meta.url).href, alt, loading: 'eager' });
+  return page(root, ctx, d.title,
+    h('p', { class: 'lead', text: `${d.line} ${dayLabel(d.day).replace(' (Sabbath)', '')}, from ${d.start}.` }),
+    h('figure', { class: 'shot wide' }, img('dinner-setting', 'Long tables with white cloths, blue napkins and jars of fairy lights under the trees')),
+    card([h('div', { class: 'eyebrow', text: 'What to wear' }), h('h3', { text: d.wear }), h('div', { class: 'swatches', 'aria-label': 'Theme colours' }, ...d.palette.map((c) => h('i', { style: `background:${c}` })))], { hero: true }),
+    h('div', { class: 'grid2 shots' }, h('figure', { class: 'shot' }, img('dinner-wear', 'Friends in blue denim and white tops'), h('figcaption', { text: 'The look' })), h('figure', { class: 'shot' }, img('dinner-table', 'A table setting with a glass jar of lights and greenery'), h('figcaption', { text: 'The table' }))),
+    h('div', { class: 'grouphead', text: 'How the night runs' }),
+    h('ol', { class: 'flow' }, ...d.flow.map((f) => h('li', {}, h('h3', { text: f.title }), h('p', { class: 'muted', text: f.text })))),
+    card([h('div', { class: 'eyebrow', text: 'Mood and music' }), h('p', { text: d.mood }), h('div', { class: 'eyebrow', text: 'The table' }), h('p', { text: d.table, style: 'margin:0' })]));
 }
 
 export async function meals(root, ctx) {
@@ -79,7 +111,7 @@ export async function packing(root, ctx) {
   const meter = h('div', { class: 'packmeter' }), body = h('div');
   const paintMeter = () => meter.replaceChildren(...[h('b', { text: `${done.size} of ${total} packed` }), progress((done.size / total) * 100), done.size === total ? h('p', { class: 'okline', text: 'All packed. Well done!' }) : null].filter(Boolean));
   const paint = () => body.replaceChildren(...info.packing.map((g) => card([h('h3', { text: g.group }),
-    ...g.items.map((it) => h('label', { class: 'pk' }, h('input', { type: 'checkbox', checked: done.has(it.id) ? '' : null, onChange: async (e) => { e.target.checked ? done.add(it.id) : done.delete(it.id); await ctx.store.set('packed', [...done]); paintMeter(); if (done.size === total) celebrate(); } }), h('span', { class: 'box', html: icon('check') }), h('span', { text: it.text + (it.must ? ' (must)' : '') })))])));
+    ...g.items.map((it) => h('label', { class: 'pk' }, h('input', { type: 'checkbox', checked: done.has(it.id) ? '' : null, onChange: async (e) => { e.target.checked ? done.add(it.id) : done.delete(it.id); await ctx.store.set('packed', [...done]); paintMeter(); if (done.size === total) celebrate(); } }), h('span', { class: 'box', html: icon('check') }), h('span', { class: 'what' }, it.text, it.must ? null : h('small', { text: 'Optional' }))))])));
   paintMeter(); paint();
   return page(root, ctx, 'Packing list', card([meter], { hero: true }), body);
 }
@@ -146,4 +178,4 @@ export async function places(root, ctx) {
   return { destroy() { removeEventListener('message', onMsg); p.destroy(); } };
 }
 
-export const PAGES = { 'whats-next': whatsNext, schedule, meals, packing, rules, 'getting-there': gettingThere, emergency, announcements, places };
+export const PAGES = { 'whats-next': whatsNext, schedule, dinner, meals, packing, rules, 'getting-there': gettingThere, emergency, announcements, places };

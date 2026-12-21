@@ -7,7 +7,7 @@ export default {
   id: 'categories', title: 'Categories', blurb: 'One letter, eight categories, ninety seconds.', group: 'guess', icon: '\uD83D\uDCDD',
   minPlayers: 2, maxPlayers: 40, pass: false, content: ['party'],
   mount(root, ctx) {
-    const f = gameFrame(root, ctx, 'Categories');
+    const f = gameFrame(root, ctx, 'Categories', 'categories');
     (async () => {
       const party = await ctx.content('party');
       const deck = await seenDeck(ctx, 'categories', party.categories);

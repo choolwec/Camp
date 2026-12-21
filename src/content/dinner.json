@@ -1,0 +1,33 @@
+{
+  "title": "Denim & Flames",
+  "line": "A youthful, effortless dinner with a natural fireside finish.",
+  "day": "2026-12-26",
+  "start": "18:30",
+  "wear": "Blue denim with a plain white top, sneakers and an optional denim jacket.",
+  "mood": "Warm fairy lights, laid-back gospel, acoustic music and a relaxed communal dinner.",
+  "table": "White tablecloths, blue napkins, simple greenery and recycled glass jars.",
+  "flow": [
+    {
+      "id": "d1",
+      "title": "Dinner",
+      "text": "Conversations and music at the table."
+    },
+    {
+      "id": "d2",
+      "title": "To the fire",
+      "text": "Keep the same clothes on. Benches, blankets and fireside fellowship."
+    },
+    {
+      "id": "d3",
+      "title": "Bonfire",
+      "text": "Our own activities: games and a chat with Tariro."
+    }
+  ],
+  "palette": [
+    "#2C4A66",
+    "#7F9CB5",
+    "#F4F1EA",
+    "#B89270",
+    "#E3AE5E"
+  ]
+}

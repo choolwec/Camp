@@ -37,7 +37,7 @@
       "day": "2026-12-26",
       "start": "18:30",
       "title": "Gala dinner",
-      "menu": "Menu and dress theme to be confirmed.",
+      "menu": "Theme: Denim & Flames. Menu to be confirmed.",
       "todo": true
     },
     {
@@ -136,7 +136,7 @@
         },
         {
           "id": "dinner",
-          "text": "Gala dinner outfit (dress theme to be confirmed)",
+          "text": "Dinner: blue denim, a plain white top and sneakers. A denim jacket if you like",
           "must": true
         }
       ]
@@ -196,8 +196,8 @@
         },
         {
           "id": "games",
-          "text": "Board or card games to share",
-          "must": false
+          "text": "Board games and cards to share (bring any you have)",
+          "must": true
         }
       ]
     }

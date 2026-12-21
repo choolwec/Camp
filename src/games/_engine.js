@@ -1,5 +1,7 @@
 // Shared game helpers. Games import this and the ui, and nothing else except ctx.
 import { h, button, card, screen, timer as makeTimer } from '../ui/components.js';
+import { gameArt, artColour } from '../ui/art.js';
+import { swipe, haptic } from '../ui/motion.js';
 
 export const LEVELS = ['chill', 'spicy', 'bold', 'wild'];
 
@@ -50,9 +52,11 @@ export function awardPoints(ctx, player, pts, reason, ref, cat = 'game') {
 }
 
 // The frame every game lives in. Returns {body, show(node), timers, destroy}.
-export function gameFrame(root, ctx, title) {
-  const body = h('div', { class: 'stack' });
+export function gameFrame(root, ctx, title, id) {
+  const body = h('div', { class: 'stack gamebody' });
   const main = screen(title, { back: () => ctx.back() }, body);
+  main.classList.add('game');
+  if (id) { main.style.setProperty('--game', artColour(id)); main.querySelector('.screenhead').prepend(h('span', { class: 'emblem', style: `view-transition-name:g-${id}`, html: gameArt(id) })); }
   root.replaceChildren(main);
   const timers = [];
   return {
@@ -77,7 +81,7 @@ export function cardGame(def) {
     id: def.id, title: def.title, blurb: def.blurb, group: def.group || 'cards', icon: def.icon || '\u2756',
     minPlayers: def.minPlayers ?? 2, maxPlayers: 40, pass: true, content: def.content,
     mount(root, ctx) {
-      const f = gameFrame(root, ctx, def.title);
+      const f = gameFrame(root, ctx, def.title, def.id);
       let dead = false;
       (async () => {
         const data = Object.fromEntries(await Promise.all(def.content.map(async (n) => [n, await ctx.content(n)])));
@@ -101,9 +105,12 @@ export function cardGame(def) {
           const secs = def.timerSeconds?.(c);
           const t = secs ? f.timer({ seconds: secs, nowFn: ctx.now }) : null;
           const extras = (def.buttons?.(api) || []).map((b) => button(b.label, { kind: 'ghost', onClick: () => b.onClick(api, c) }));
+          const face = card([body]);
+          swipe(face, { onLeft: () => draw(), onRight: () => { if (def.points) awardPoints(ctx, player, def.points, def.title, def.id); done(); } });
           f.show(
             player ? h('div', { class: 'eyebrow', text: `${player.name}'s turn` }) : null,
-            card([body]),
+            face,
+            h('p', { class: 'swipehint', text: def.points ? `Swipe right for done, left to skip` : 'Swipe the card for the next one' }),
             t ? timerBlock(t) : null,
             def.hint ? h('p', { class: 'muted', text: def.hint }) : null,
             h('div', { class: 'row' },
@@ -165,7 +172,7 @@ export function wordRound(def) {
   return {
     id: def.id, title: def.title, blurb: def.blurb, group: 'guess', icon: def.icon || '\u2753', minPlayers: 2, maxPlayers: 40, pass: true, content: ['words'],
     mount(root, ctx) {
-      const f = gameFrame(root, ctx, def.title);
+      const f = gameFrame(root, ctx, def.title, def.id);
       let dead = false;
       (async () => {
         const { decks } = await ctx.content('words');

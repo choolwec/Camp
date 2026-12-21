@@ -5,7 +5,7 @@ export default {
   id: 'quick-tools', title: 'Dice, Coin and Numbers', blurb: 'Quick random helpers for any game.', group: 'fast', icon: '\uD83C\uDFB2',
   minPlayers: 1, maxPlayers: 40, pass: false, content: [],
   mount(root, ctx) {
-    const f = gameFrame(root, ctx, 'Dice, Coin and Numbers');
+    const f = gameFrame(root, ctx, 'Dice, Coin and Numbers', 'quick-tools');
     let mode = 'dice', max = 100;
     const big = (t) => h('div', { class: 'timer', style: 'font-size:4rem', text: t });
     const render = (result = '\u00A0') => {
