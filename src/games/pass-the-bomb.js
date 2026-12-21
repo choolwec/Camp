@@ -7,7 +7,7 @@ export default {
   id: 'pass-the-bomb', title: 'Pass the Bomb', blurb: 'Answer fast and pass before it blows.', group: 'fast', icon: '\uD83D\uDCA3',
   minPlayers: 3, maxPlayers: 40, pass: true, content: ['party', 'truth-or-dare'],
   mount(root, ctx) {
-    const f = gameFrame(root, ctx, 'Pass the Bomb');
+    const f = gameFrame(root, ctx, 'Pass the Bomb', 'pass-the-bomb');
     let dead = false, iv = 0;
     (async () => {
       const party = await ctx.content('party');

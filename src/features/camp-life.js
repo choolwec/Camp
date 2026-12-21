@@ -2,6 +2,8 @@
 // mount(root, ctx) -> { destroy }. ctx: content(), now(), store, back(), go(id), getMe(), setMe(m), record(partial), events().
 import { h, screen, card, button, chip, emptyState, toast, celebrate, progress } from '../ui/components.js';
 import { icon } from '../ui/icons.js';
+import { crest } from '../ui/art.js';
+import { haptic, countUp, sound } from '../ui/motion.js';
 import { newId } from '../lib/ids.js';
 import { formatCode } from '../lib/teamcode.js';
 import { pack, createAssembler, qrSvg, scan } from '../lib/qrcodec.js';
@@ -19,7 +21,7 @@ export async function join(root, ctx) {
   const me = await ctx.getMe();
   if (me) {
     const t = camp.teams.find((x) => x.id === me.teamId);
-    return out(root, ctx, 'Your team', h('div', { class: 'teamreveal', style: `--team:${t.colour}` }, h('div', { class: 'bigsym', text: t.symbol }), h('div', { class: 'eyebrow', text: `Welcome, ${me.name}` }), h('h2', { text: `Team ${t.name}` }), h('p', { class: 'mottoline', text: t.motto }), h('p', { class: 'muted', text: `Your code: ${formatCode(me.code)}` })), button('Back to the map', { kind: 'sun', block: true, onClick: ctx.back }));
+    return out(root, ctx, 'Your team', h('div', { class: 'teamreveal', style: `--team:${t.colour}` }, h('div', { class: 'crestwrap', html: crest(t, 'reveal-in') }), h('div', { class: 'eyebrow', text: `Welcome, ${me.name}` }), h('h2', { text: `Team ${t.name}` }), h('p', { class: 'mottoline', text: t.motto }), h('p', { class: 'muted', text: `Your code: ${formatCode(me.code)}` })), button('Go to my team', { kind: 'sun', block: true, onClick: () => ctx.go('team') }));
   }
   const name = h('input', { class: 'input', placeholder: 'Your first name', 'aria-label': 'Your name', autocomplete: 'off' });
   const code = h('input', { class: 'input codein', placeholder: 'ABC-DEF', 'aria-label': 'Team code', autocapitalize: 'characters', autocomplete: 'off', maxlength: '8' });
@@ -27,7 +29,7 @@ export async function join(root, ctx) {
   const submit = async () => {
     const n = name.value.trim(); if (!n) { msg.textContent = 'Type your name first.'; return; }
     const r = joinWithCode(camp, code.value);
-    if (!r.ok) { msg.textContent = r.reason; navigator.vibrate?.(30); return; }
+    if (!r.ok) { msg.textContent = r.reason; haptic(30); return; }
     await ctx.setMe({ cid: newId(ctx.now()), name: n, teamId: r.team.id, code: r.code });
     await join(root, ctx); celebrate();
   };
@@ -41,12 +43,15 @@ export async function pointsBoard(root, ctx) {
   const paint = () => {
     const b = board(ctx.events(), rules, camp, ctx.now(), reveal);
     const max = Math.max(1, ...b.rows.map((r) => r.total || 0));
-    body.replaceChildren(...b.rows.map((r) => {
-      const hid = r.hidden, w = hid ? 62 : Math.max(10, ((r.total || 0) / max) * 100);
-      const lane = h('div', { class: `lane${hid ? ' secret' : ''}`, style: `--team:${r.team.colour || '#FFD65A'}` },
+    body.replaceChildren(...b.rows.map((r, i) => {
+      const hid = r.hidden, w = hid ? 58 : Math.max(6, ((r.total || 0) / max) * 100);
+      const score = h('b', { class: 'score', text: hid ? '? pts' : '' });
+      if (!hid) { const n = h('span'); score.append(n, ' pts'); countUp(n, r.total || 0); }
+      const lane = h('div', { class: `lane${hid ? ' secret' : ''}`, style: `--team:${r.team.colour || '#F4B860'};--n:${i}` },
         h('span', { class: 'rank', text: hid ? '?' : String(r.rank) }),
-        h('div', { class: 'lmain' }, h('span', { class: 'lname', text: hid ? 'Secret team' : r.team.name }), h('div', { class: 'track' }, h('div', { class: 'run', style: 'width:0%' }, h('span', { class: 'runner', text: r.team.symbol || '' })))),
-        h('b', { class: 'score', text: hid ? '? pts' : `${r.total} pts` }));
+        h('span', { class: 'lcrest', html: hid ? icon('moon') : crest(r.team) }),
+        h('div', { class: 'lmain' }, h('span', { class: 'lname', text: hid ? 'Secret team' : r.team.name }), h('div', { class: 'track' }, h('div', { class: 'run', style: 'width:0%' }))),
+        score);
       requestAnimationFrame(() => requestAnimationFrame(() => { lane.querySelector('.run').style.width = `${w}%`; }));
       return lane;
     }));
@@ -66,15 +71,15 @@ export async function hunt(root, ctx) {
   const paint = () => {
     const have = new Set(ctx.events().filter((e) => e.type === 'stamp' && e.cid === me.cid).map((e) => e.ref));
     meter.replaceChildren(h('b', { class: 'big', text: `${have.size} of ${data.stations.length} stamps` }), progress((have.size / data.stations.length) * 100));
-    grid.replaceChildren(...data.stations.map((s, i) => { const f = have.has(s.id); return h('div', { class: `stamp${f ? ' got' : ''}`, style: `--tilt:${(i % 2 ? 1 : -1) * (2 + (i % 3))}deg` }, h('div', { class: 'seal', html: f ? icon('check') : '?' }), h('small', { class: 'tier', text: f ? `+${s.points} points` : `${s.tier} \u00B7 ${s.points} pts` }), h('p', { text: s.clue })); }));
+    grid.replaceChildren(...data.stations.map((s, i) => { const f = have.has(s.id); return h('div', { class: `stamp${f ? ' got' : ''}`, style: `--n:${i}` }, h('div', { class: 'seal', html: icon(f ? 'check' : 'stamp') }), h('small', { class: 'tier', text: f ? `+${s.points} points` : `${s.tier} \u00B7 ${s.points} pts` }), h('p', { text: s.clue })); }));
   };
   const submit = async () => {
     const r = redeem(data, ctx.events(), me.cid, input.value);
-    if (!r.ok) { msg.textContent = r.reason; navigator.vibrate?.(30); return; }
+    if (!r.ok) { msg.textContent = r.reason; haptic(30); return; }
     if (r.already) { msg.textContent = 'You already found that one.'; return; }
     await ctx.record({ type: 'stamp', cid: me.cid, who: me.name, team: me.teamId, ref: r.station.id, reason: 'Stamp hunt' });
     await ctx.record({ type: 'points', cid: me.cid, who: me.name, team: me.teamId, pts: r.station.points, reason: `Station ${r.station.id}`, ref: r.station.id, meta: { cat: 'hunt' } });
-    input.value = ''; msg.textContent = `Found it! +${r.station.points} points for your team.`; celebrate(); navigator.vibrate?.([20, 40, 20]); paint();
+    input.value = ''; msg.textContent = `Found it! +${r.station.points} points for your team.`; celebrate(); paint();
   };
   paint();
   return out(root, ctx, 'Stamp hunt', card([meter], { hero: true }), card([h('h3', { text: 'Found a station?' }), h('p', { class: 'muted', text: 'Each station has a secret word. Type it in to collect the stamp.' }), input, msg, button('Collect stamp', { kind: 'sun', big: true, block: true, onClick: submit })]), grid);
@@ -132,15 +137,20 @@ export async function wrappedPage(root, ctx) {
   const [camp, huntData] = await Promise.all([ctx.content('camp'), ctx.content('hunt')]);
   const w = wrapped(ctx.events(), me.cid, camp, huntData, me.name);
   const team = camp.teams.find((t) => t.id === me.teamId);
-  const slide = (big, lab, hint = true) => h('section', {}, h('div', { class: 'num', text: String(big) }), h('div', { class: 'lab', text: lab }), hint ? h('div', { class: 'hint', text: 'Swipe up' }) : null);
+  const card5 = (n, ...kids) => h('section', { class: `pcard p${n}` }, h('div', { class: 'pinner' }, ...kids, h('small', { class: 'pfoot', text: `Higher Ground 2026  ${n} of 5` })));
+  const num = (v) => h('div', { class: 'num', text: String(v) });
+  const lab = (t) => h('div', { class: 'lab', text: t });
   const badges = w.badges.length ? w.badges.map((b) => b.name).join(', ') : 'Keep going';
   const story = h('div', { class: 'story' },
-    h('section', {}, h('div', { class: 'lab', text: `${w.name}'s camp` }), h('div', { class: 'num', text: `${team.symbol}` }), h('div', { class: 'lab', text: `Team ${team.name}. Higher Ground 2026.` }), h('div', { class: 'hint', text: 'Swipe up' })),
-    slide(w.points, 'points earned for your team'),
-    slide(w.stamps, `of ${w.stations} stations found`),
-    slide(w.met, 'people met'),
-    h('section', {}, h('div', { class: 'num', text: String(w.badges.length) }), h('div', { class: 'lab', text: w.badges.length === 1 ? 'badge earned' : 'badges earned' }), h('p', { class: 'lab', style: 'font-size:1.1rem', text: badges })));
-  root.replaceChildren(story, button('Close', { kind: 'ghost storyclose', onClick: ctx.back }));
+    card5(1, h('div', { class: 'eyebrow', text: 'Camp passport' }), h('div', { class: 'crestwrap', html: crest(team, 'float') }), h('h2', { text: `${w.name}'s camp` }), lab(`Team ${team.name}`), h('p', { class: 'hint', text: 'Swipe to turn the page' })),
+    card5(2, num(w.points), lab('points earned for your team')),
+    card5(3, num(w.stamps), lab(`of ${w.stations} stations found`)),
+    card5(4, num(w.met), lab('people met')),
+    card5(5, num(w.badges.length), lab(w.badges.length === 1 ? 'badge earned' : 'badges earned'), h('p', { class: 'muted', text: badges })));
+  const dots = h('div', { class: 'dots', 'aria-hidden': 'true' }, ...[0, 1, 2, 3, 4].map((i) => h('i', { class: i ? '' : 'on' })));
+  let at = 0;
+  story.addEventListener('scroll', () => { const i = Math.round(story.scrollLeft / Math.max(1, story.clientWidth)); if (i !== at) { at = i; haptic(8); sound('tick'); dots.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === i)); } }, { passive: true });
+  root.replaceChildren(story, dots, h('button', { class: 'iconbtn storyclose', type: 'button', 'aria-label': 'Close', onClick: ctx.back, html: icon('close') }));
   celebrate();
   return { destroy() { root.replaceChildren(); } };
 }

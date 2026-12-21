@@ -5,7 +5,7 @@ export default {
   id: 'odd-one-out', title: 'Odd One Out', blurb: 'Everyone knows the word except one person.', group: 'deduction', icon: '\uD83D\uDD75',
   minPlayers: 5, maxPlayers: 40, pass: true, content: ['words'],
   mount(root, ctx) {
-    const f = gameFrame(root, ctx, 'Odd One Out');
+    const f = gameFrame(root, ctx, 'Odd One Out', 'odd-one-out');
     (async () => {
       const { decks } = await ctx.content('words');
       const pool = decks.filter((d) => ['zambia', 'camp', 'animals', 'bible'].includes(d.id));

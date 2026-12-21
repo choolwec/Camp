@@ -32,7 +32,7 @@ for (const id of games) {
     // level change
     await page.getByRole('button', { name: /^Done/ }).click(); await click('Ready');
     await page.getByRole('button', { name: 'Bold' }).click();
-    check((await page.locator('.level').first().innerText()).includes('Bold'), 'level switched to Bold');
+    check((await page.locator('.level').first().innerText()).toLowerCase().includes('bold'), 'level switched to Bold');
     await click('Surprise me'); await grab();
     check(texts.length >= 5, 'cards were shown');
   } else if (SMOKE.includes(id)) {

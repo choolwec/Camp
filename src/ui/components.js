@@ -1,4 +1,6 @@
 // Small DOM helpers. Pure functions that return elements. No global state except the theme attribute.
+import { icon } from './icons.js';
+import { haptic, sound } from './motion.js';
 export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -22,24 +24,24 @@ export function setTheme(name, root = document.documentElement) {
 }
 
 export const button = (label, { kind = '', onClick, big, block, type = 'button', disabled } = {}) =>
-  h('button', { class: ['btn', kind, big && 'big', block && 'block'].filter(Boolean).join(' '), type, disabled, onClick }, label);
+  h('button', { class: ['btn', kind, big && 'big', block && 'block'].filter(Boolean).join(' '), type, disabled, onClick: onClick && ((e) => { haptic(); sound('tick'); onClick(e); }) }, label);
 
 export const card = (kids, { hero, onClick, label } = {}) =>
   onClick ? h('button', { class: `card tap${hero ? ' hero' : ''}`, type: 'button', onClick, 'aria-label': label }, kids)
           : h('div', { class: `card${hero ? ' hero' : ''}` }, kids);
 
 export const chip = (label, { pressed, onClick } = {}) =>
-  h('button', { class: 'chip', type: 'button', 'aria-pressed': pressed ? 'true' : 'false', onClick }, label);
+  h('button', { class: 'chip', type: 'button', 'aria-pressed': pressed ? 'true' : 'false', onClick: onClick && ((e) => { haptic(5); sound('tick'); onClick(e); }) }, label);
 
 const LEVEL_SYMBOL = { chill: '\u25CB', spicy: '\u25B2', bold: '\u25C6', wild: '\u2605' };
 export const levelPill = (id, name = id) => h('span', { class: `level ${id}` }, `${LEVEL_SYMBOL[id] || '\u2022'} ${name}`);
 
 export const progress = (pct) => h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(pct) }, h('i', { style: `width:${Math.max(0, Math.min(100, pct))}%` }));
 
-export function screen(title, { back, eyebrow } = {}, ...kids) {
+export function screen(title, { back, eyebrow, action } = {}, ...kids) {
   return h('main', { class: 'screen' },
-    h('div', { class: 'topbar' }, back ? button('\u2190', { kind: 'ghost iconbtn', onClick: back }) : null, h('h1', { text: title })),
-    eyebrow ? h('div', { class: 'eyebrow', text: eyebrow }) : null, ...kids);
+    back || action ? h('div', { class: 'topbar' }, back ? h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'Back', onClick: () => { haptic(5); back(); }, html: icon('back') }) : h('span'), action || h('span')) : null,
+    h('header', { class: 'screenhead' }, eyebrow ? h('div', { class: 'eyebrow', text: eyebrow }) : null, h('h1', { text: title })), ...kids);
 }
 
 // A bottom sheet. Returns {el, close}. Closes on backdrop tap and Escape.
@@ -68,9 +70,9 @@ export function toast(msg, ms = 2400, root = document.body) {
 }
 
 export function tabs(items, selected, onChange) {
-  const el = h('div', { class: 'tabs', role: 'tablist' });
-  const paint = (id) => el.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.id === id)));
-  for (const it of items) el.append(h('button', { role: 'tab', type: 'button', dataset: { id: it.id }, onClick: () => { paint(it.id); onChange(it.id); } }, it.label));
+  const el = h('div', { class: 'tabs', role: 'tablist', style: `--n:${items.length}` });
+  const paint = (id) => { el.style.setProperty('--i', Math.max(0, items.findIndex((i) => i.id === id))); el.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.id === id))); };
+  for (const it of items) el.append(h('button', { role: 'tab', type: 'button', dataset: { id: it.id }, onClick: () => { haptic(5); sound('tick'); paint(it.id); onChange(it.id); } }, it.label));
   paint(selected);
   return el;
 }
@@ -109,12 +111,13 @@ export function holdToReveal({ secret, hint = 'Hold to reveal', autoHideMs = 300
   return el;
 }
 
-export const emptyState = (title, body) => h('div', { class: 'card', style: 'text-align:center' }, h('h3', { text: title }), h('p', { class: 'muted', text: body }));
+export const emptyState = (title, body, ic = 'moon') => h('div', { class: 'card', style: 'text-align:center' }, h('div', { class: 'emptyicon', html: icon(ic) }), h('h3', { text: title }), h('p', { class: 'muted', text: body }));
 
 // Confetti burst. Skipped when the phone asks for reduced motion.
-export function celebrate(root = document.body, n = 46) {
+export function celebrate(root = document.body, n = 60) {
+  haptic([18, 50, 28]); sound('win');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const colours = ['#FFD65A', '#FF9F4A', '#E8574B', '#E0446A', '#7A4BD6', '#35C48B'];
+  const colours = ['#FFD58A', '#F6A452', '#EE6B4D', '#FFF3DC', '#FFB96B'];
   const box = h('div', { class: 'confetti', 'aria-hidden': 'true' });
   for (let i = 0; i < n; i++) box.append(h('i', { style: `left:${Math.random() * 100}%;background:${colours[i % colours.length]};--dx:${(Math.random() - .5) * 160}px;--rot:${Math.random() * 720}deg;animation-delay:${Math.random() * .25}s` }));
   root.append(box);

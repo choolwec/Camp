@@ -1,7 +1,7 @@
 import { h, button, card, tabs } from '../ui/components.js';
 import { gameFrame } from './_engine.js';
 
-const COLS = ['#F7D56B', '#F2A65A', '#E8684E', '#C8372D', '#6B3F2A', '#2F7D6B', '#3B5BA8'];
+const COLS = ['#F4B860', '#E5774B', '#B8405E', '#6E3A80', '#3D4A8C', '#1F6F7A', '#3E7A52'];
 
 // Pure: the angle that lands slice `index` under the pointer (pointer at the top).
 export function targetAngle(index, n, turns = 5) {
@@ -19,11 +19,11 @@ function wheelSvg(labels) {
     const [x0, y0] = pt(a0), [x1, y1] = pt(a1);
     const path = document.createElementNS(ns, 'path');
     path.setAttribute('d', n === 1 ? `M${cx} ${cy - r}A${r} ${r} 0 1 1 ${cx - 0.01} ${cy - r}Z` : `M${cx} ${cy}L${x0} ${y0}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}Z`);
-    path.setAttribute('fill', COLS[i % COLS.length]); path.setAttribute('stroke', '#fff'); path.setAttribute('stroke-width', '2');
+    path.setAttribute('fill', COLS[i % COLS.length]); path.setAttribute('stroke', 'rgba(255,255,255,.35)'); path.setAttribute('stroke-width', '1');
     svg.append(path);
     const t = document.createElementNS(ns, 'text'); const mid = (a0 + a1) / 2;
     t.setAttribute('transform', `rotate(${mid} ${cx} ${cy}) translate(${cx} ${cy - r * 0.62})`);
-    t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', n > 10 ? '10' : '13'); t.setAttribute('font-weight', '700'); t.setAttribute('fill', i % COLS.length >= 3 && i % COLS.length !== 4 ? '#fff' : '#2A1A14');
+    t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', n > 10 ? '10' : '13'); t.setAttribute('font-weight', '700'); t.setAttribute('fill', i % COLS.length > 1 ? '#FFF8EA' : '#1A0F06');
     t.textContent = label.length > 14 ? label.slice(0, 13) + '\u2026' : label; svg.append(t);
   });
   return svg;
@@ -33,7 +33,7 @@ export default {
   id: 'spin-the-wheel', title: 'Spin the Wheel', blurb: 'Pick a player, a team, a level or a game at random.', group: 'fast', icon: '\uD83C\uDFA1',
   minPlayers: 1, maxPlayers: 40, pass: false, content: [],
   mount(root, ctx) {
-    const f = gameFrame(root, ctx, 'Spin the Wheel');
+    const f = gameFrame(root, ctx, 'Spin the Wheel', 'spin-the-wheel');
     let mode = 'players', spinning = false, rot = 0, recent = [];
     const sets = () => ({
       players: ctx.players.map((p) => p.name), teams: (ctx.teams || []).map((t) => `${t.symbol} ${t.name}`),

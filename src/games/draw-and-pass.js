@@ -23,7 +23,7 @@ export default {
   id: 'draw-and-pass', title: 'Draw and Pass', blurb: 'Draw, guess, draw again. The chain gets funnier as it goes.', group: 'guess', icon: '\uD83C\uDFA8',
   minPlayers: 3, maxPlayers: 40, pass: true, content: ['words'],
   mount(root, ctx) {
-    const f = gameFrame(root, ctx, 'Draw and Pass');
+    const f = gameFrame(root, ctx, 'Draw and Pass', 'draw-and-pass');
     (async () => {
       const { decks } = await ctx.content('words');
       const words = decks.filter((d) => ['zambia', 'camp', 'animals', 'bible'].includes(d.id)).flatMap((d) => d.words);

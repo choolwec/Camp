@@ -8,7 +8,7 @@ export default {
   id: 'story-chain', title: 'Story Chain', blurb: 'One sentence each. Nobody sees the whole story until the end.', group: 'brain', icon: '\uD83D\uDCDC',
   minPlayers: 3, maxPlayers: 40, pass: true, content: ['party'],
   mount(root, ctx) {
-    const f = gameFrame(root, ctx, 'Story Chain');
+    const f = gameFrame(root, ctx, 'Story Chain', 'story-chain');
     (async () => {
       const party = await ctx.content('party');
       const twists = await seenDeck(ctx, 'story-chain', party.twists);
