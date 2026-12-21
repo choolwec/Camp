@@ -3,7 +3,7 @@ import { readdirSync, statSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, relative } from 'node:path';
 const root = new URL('..', import.meta.url).pathname;
-const SKIP = /^(\.git|node_modules|tests|tools|supabase|SPEC\.md|README\.md|package\.json|sw\.js|register|precache\.json|vercel\.json)/;
+const SKIP = /^(\.git|node_modules|tests|tools|supabase|SPEC\.md|README\.md|DEPLOY\.md|package\.json|sw\.js|register|precache\.json|vercel\.json)/;
 const files = [];
 (function walk(dir) {
   for (const f of readdirSync(dir)) {
