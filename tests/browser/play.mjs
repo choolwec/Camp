@@ -28,8 +28,8 @@ for (const id of games) {
     check(new Set(texts).size === texts.length, 'no repeated cards');
     // level change
     await page.getByRole('button', { name: /^Done/ }).click(); await click('Ready');
-    await page.getByRole('button', { name: 'Summit' }).click();
-    check((await page.locator('.level').first().innerText()).toLowerCase().includes('summit'), 'level switched to Summit');
+    await page.getByRole('button', { name: 'Ginger' }).click();
+    check((await page.locator('.level').first().innerText()).toLowerCase().includes('ginger'), 'level switched to Ginger');
     await click('Surprise me'); await grab();
     check(texts.length >= 5, 'cards were shown');
   } else if (SMOKE.includes(id)) {

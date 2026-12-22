@@ -3,7 +3,7 @@ import { h, button, card, screen, timer as makeTimer } from '../ui/components.js
 import { gameArt, artColour } from '../ui/art.js';
 import { swipe, haptic } from '../ui/motion.js';
 
-export const LEVELS = ['chill', 'spicy', 'bold']; // shown to players as Foothills, Ridge, Summit
+export const LEVELS = ['chill', 'spicy', 'bold']; // shown to players as Vanilla, Caramel, Ginger
 
 // Round-robin over players, shuffled once. Players can leave mid-game.
 export function turnOrder(players, rng) {
