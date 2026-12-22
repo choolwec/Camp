@@ -33,7 +33,7 @@ export const card = (kids, { hero, onClick, label } = {}) =>
 export const chip = (label, { pressed, onClick } = {}) =>
   h('button', { class: 'chip', type: 'button', 'aria-pressed': pressed ? 'true' : 'false', onClick: onClick && ((e) => { haptic(5); sound('tick'); onClick(e); }) }, label);
 
-const LEVEL_SYMBOL = { chill: '\u25CB', spicy: '\u25B2', bold: '\u25C6', wild: '\u2605' };
+const LEVEL_SYMBOL = { chill: '\u25CB', spicy: '\u25B2', bold: '\u25C6' };
 export const levelPill = (id, name = id) => h('span', { class: `level ${id}` }, `${LEVEL_SYMBOL[id] || '\u2022'} ${name}`);
 
 export const progress = (pct) => h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(pct) }, h('i', { style: `width:${Math.max(0, Math.min(100, pct))}%` }));

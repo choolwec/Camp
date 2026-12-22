@@ -15,7 +15,7 @@ const store = createStore(memoryAdapter(), 'harness');
 const ctx = {
   players, rng: createRng(q.get('seed') || 'harness'), store, now: Date.now,
   content: async (n) => (await fetch(`../../src/content/${n}.json`)).json(),
-  back: () => { window.__backed = true; }, settings: { maxLevel: q.get('max') || 'wild' }, ui: {},
+  back: () => { window.__backed = true; }, settings: {}, ui: {},
 };
 window.__game = mod.mount(document.getElementById('app'), ctx);
 window.__ok = true;
