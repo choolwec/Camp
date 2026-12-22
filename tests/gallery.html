@@ -10,7 +10,7 @@ const t = timer({ seconds: 4 });
 const app = screen('Higher Ground', { eyebrow: 'Ambassador Camp 2026' },
   h('div', { class: 'stack' },
     card([h('div', { class: 'eyebrow', text: 'Next up' }), h('h2', {}, 'Lunch at the ', h('em', {}, 'main shelter')), h('p', { class: 'muted', text: 'Starts in 12 min' })], { hero: true }),
-    card([h('h3', { text: 'Truth or Dare' }), h('div', { class: 'row' }, levelPill('chill', 'Foothills'), levelPill('spicy', 'Ridge'), levelPill('bold', 'Summit'))]),
+    card([h('h3', { text: 'Truth or Dare' }), h('div', { class: 'row' }, levelPill('chill', 'Vanilla'), levelPill('spicy', 'Caramel'), levelPill('bold', 'Ginger'))]),
     h('div', { class: 'row' }, button('Start game', { kind: 'sun', big: true }), button('Skip', { kind: 'ghost' }), button('Delete', { kind: 'danger' })),
     h('div', { class: 'row' }, chip('Toilets', { pressed: true }), chip('Water'), chip('First aid')),
     tabs([{ id: 'a', label: 'Day 1' }, { id: 'b', label: 'Day 2' }, { id: 'c', label: 'Day 3' }], 'a', () => {}),

@@ -3,18 +3,18 @@
   "levels": [
     {
       "id": "chill",
-      "name": "Foothills",
-      "blurb": "A gentle start."
+      "name": "Vanilla",
+      "blurb": "Easy and light."
     },
     {
       "id": "spicy",
-      "name": "Ridge",
-      "blurb": "A bit further up."
+      "name": "Caramel",
+      "blurb": "A bit richer."
     },
     {
       "id": "bold",
-      "name": "Summit",
-      "blurb": "The top of the climb."
+      "name": "Ginger",
+      "blurb": "Has a kick."
     }
   ],
   "cards": [

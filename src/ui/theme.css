@@ -221,10 +221,8 @@ button.tb { cursor: pointer; border-color: rgba(244,184,96,.4); background: radi
 .shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .shot.wide { aspect-ratio: 6 / 5; }
 .shots { margin: 0 0 12px; } .shots .shot { aspect-ratio: 1; margin: 0; } .shots.tall .shot { aspect-ratio: 4 / 5; }
-.shot.dhero { aspect-ratio: 4 / 5; max-height: 68vh; width: 100%; }
-.shot.dhero figcaption { left: 0; right: 0; bottom: 0; border-radius: 0; padding: 48px 18px 16px; background: linear-gradient(transparent, rgba(8,9,20,.88)); }
-.dhero figcaption small { display: block; font-size: .8rem; letter-spacing: .04em; opacity: .92; }
-.dhero figcaption b { display: block; margin-top: 4px; font: 400 1.35rem/1.25 var(--font-display); }
+.shot.dhero { aspect-ratio: 3 / 2; }
+.shot.tall { aspect-ratio: 4 / 5; }
 .dhead { margin: 26px 0 12px; } .dhead h2 { margin: 0 0 4px; } .dhead p { margin: 0; }
 .ticks { list-style: none; margin: 10px 0 0; padding: 0; } .ticks li { padding: 5px 0 5px 28px; position: relative; font-weight: 600; }
 .ticks li::before { content: "\2713"; position: absolute; left: 2px; color: var(--accent); }

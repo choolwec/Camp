@@ -37,7 +37,7 @@ export default {
     let mode = 'players', spinning = false, rot = 0, recent = [];
     const sets = () => ({
       players: ctx.players.map((p) => p.name),
-      levels: ['Foothills', 'Ridge', 'Summit'], games: (ctx.games || ['Truth or Dare', 'Who Am I?', 'Charades', 'Mafia', 'Pass the Bomb']).slice(0, 12),
+      levels: ['Vanilla', 'Caramel', 'Ginger'], games: (ctx.games || ['Truth or Dare', 'Who Am I?', 'Charades', 'Mafia', 'Pass the Bomb']).slice(0, 12),
     });
     const render = () => {
       const labels = sets()[mode];

@@ -62,7 +62,7 @@ index.html, manifest.webmanifest, sw.js                     (M8, M9)
 | File | Shape |
 | --- | --- |
 | `info.json` | `{"meals":[{"day","start","title","menu"}], "packing":[{"group","items":[{"id","text","must":bool,"note"}]}], "rules":["sentence"], "travel":{"steps":[...],"contacts":[{"label","phone"}]}, "emergency":{"numbers":[{"label","phone"}],"say":["line"],"location":"text"}}` |
-| `dinner.json` | `{"title","line","day","start","wear","mood","table","flow":[{"id","title","text"}],"palette":["#hex"]}` |
+| `dinner.json` | `{"title","line","day","start","wear","mood","checklist":[""],"flow":[{"id","title","text"}],"palette":["#hex"]}` |
 | `announcements.json` | `{"items":[{"id","t":"ISO","level":"urgent|info|fun","title","body","team":null}]}` |
 | `truth-or-dare.json` | `{"levels":[{"id":"chill|spicy|bold|wild","name","blurb"}],"cards":[{"id","level","type":"truth|dare","text","group":bool}]}` |
 | `party.json` | `{"wyr":[{"id","a","b"}],"mostLikely":[{"id","text"}],"never":[{"id","theme","text"}],"twoTruths":[{"id","scaffold"}],"hotSeat":[{"id","text"}],"finish":[{"id","text"}]}` |

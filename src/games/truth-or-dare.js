@@ -20,7 +20,7 @@ export function todLogic({ cards, rng, seen = new Set() }) {
 }
 
 export default {
-  id: 'truth-or-dare', title: 'Truth or Dare', blurb: 'Three levels: Foothills, Ridge and Summit. Cards never repeat.', group: 'cards', icon: '\u2753',
+  id: 'truth-or-dare', title: 'Truth or Dare', blurb: 'Three levels: Vanilla, Caramel and Ginger. Cards never repeat.', group: 'cards', icon: '\u2753',
   minPlayers: 2, maxPlayers: 40, pass: true, content: ['truth-or-dare'],
   mount(root, ctx) {
     const f = gameFrame(root, ctx, 'Truth or Dare', 'truth-or-dare');
@@ -44,7 +44,7 @@ export default {
       const setup = () => f.show(
         h('p', { class: 'muted', text: 'Choose where to start. You can raise the level at any time.' }),
         card([h('div', { class: 'eyebrow', text: 'Starting level' }), levelPicker(() => { blurb.textContent = lv(logic.level).blurb; }), blurb]),
-        rulesCard(['Take turns. The person on the spot chooses Truth, Dare or Surprise me.', 'Start in the Foothills and climb when the group is ready.', 'Cards never repeat. Be kind: laugh with people, never at them.']),
+        rulesCard(['Take turns. The person on the spot chooses Truth, Dare or Surprise me.', 'Start with Vanilla and move up when the group is ready.', 'Cards never repeat. Be kind: laugh with people, never at them.']),
         button('Start', { kind: 'sun', big: true, block: true, onClick: () => f.show(passScreen({ to: order.current(), onReady: turn })) }));
 
       const turn = () => {
