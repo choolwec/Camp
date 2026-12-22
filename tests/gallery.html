@@ -16,7 +16,7 @@ const app = screen('Higher Ground', { eyebrow: 'Ambassador Camp 2026' },
     tabs([{ id: 'a', label: 'Day 1' }, { id: 'b', label: 'Day 2' }, { id: 'c', label: 'Day 3' }], 'a', () => {}),
     progress(62),
     card([h('div', { class: 'prompt' }, h('div', { class: 'text', text: 'What is the best thing you have eaten on a minibus?' }), levelPill('chill', 'Chill'))]),
-    t.el, holdToReveal({ secret: 'You are a WOLF' }),
+    t.el, holdToReveal({ secret: 'You are MAFIA' }),
     emptyState('Nothing here yet', 'Check back after the first game.')));
 document.getElementById('app').append(app, h('nav', { class: 'nav' },
   h('a', { href: '#', 'aria-current': 'page' }, h('span', { class: 'ico', text: '\u2302' }), 'Home'), h('a', { href: '#' }, h('span', { class: 'ico', text: '\u265F' }), 'Games'),

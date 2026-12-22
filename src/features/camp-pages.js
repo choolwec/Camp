@@ -140,12 +140,15 @@ export async function emergency(root, ctx) {
     e.todo ? h('p', { class: 'muted', text: e.note }) : null);
 }
 
+// News times as 25/12/2026 08:05, in camp time.
+const stamp = (t) => { const ms = Date.parse(t); if (Number.isNaN(ms)) return ''; const { date, time } = localParts(ms); return `${date.split('-').reverse().join('/')} ${time}`; };
+
 export async function announcements(root, ctx) {
   const base = (await ctx.content('announcements')).items;
   const extra = (await ctx.store.get('newsExtra', [])) || [];
   const a = [...extra, ...base].sort((x, y) => String(y.t).localeCompare(String(x.t)));
   const paper = ['#FFF3A8', '#FFD0DC', '#C9ECFF', '#D4F5D0'];
-  return page(root, ctx, 'News', a.length ? h('div', { class: 'board' }, ...a.map((x, i) => h('article', { class: 'note', style: `--paper:${paper[i % 4]};--tilt:${(i % 2 ? 1 : -1) * (1 + (i % 3) * .6)}deg` }, h('span', { class: 'tack' }), h('h3', { text: x.title }), h('p', { text: x.body }), x.t ? h('small', { text: String(x.t).slice(0, 16).replace('T', ' ') }) : null))) : emptyState('Nothing yet', 'Leaders post updates here. You can also scan a news code.'),
+  return page(root, ctx, 'News', a.length ? h('div', { class: 'board' }, ...a.map((x, i) => h('article', { class: 'note', style: `--paper:${paper[i % 4]};--tilt:${(i % 2 ? 1 : -1) * (1 + (i % 3) * .6)}deg` }, h('span', { class: 'tack' }), h('h3', { text: x.title }), h('p', { text: x.body }), x.t ? h('small', { text: stamp(x.t) }) : null))) : emptyState('Nothing yet', 'Leaders post updates here. You can also scan a news code.'),
     button('Scan a news code', { kind: 'ghost', block: true, onClick: () => ctx.go('scan') }));
 }
 
