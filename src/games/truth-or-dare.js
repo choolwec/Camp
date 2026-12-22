@@ -12,7 +12,9 @@ export function todLogic({ cards, rng, seen = new Set() }) {
     setLevel(l) { if (!LEVELS.includes(l)) return false; st.level = l; return true; },
     draw(type) {
       const t = type === 'surprise' ? (rng.chance(0.55) ? 'truth' : 'dare') : type;
-      return deck.draw((c) => c.level === st.level && c.type === t) || deck.draw((c) => c.level === st.level);
+      const match = (c) => c.level === st.level && c.type === t;
+      // When every truth (or dare) at this level has been asked, start that set again: Truth never turns into a dare.
+      return deck.draw(match) || (deck.reset(match), deck.draw(match));
     },
     remaining: () => deck.remaining((c) => c.level === st.level),
   };

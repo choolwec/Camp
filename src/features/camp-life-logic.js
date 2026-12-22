@@ -39,10 +39,15 @@ export function tallyAwards(events, awards) {
   return awards.items.map((a) => {
     const counts = new Map();
     const seenVoter = new Set();
+    const shown = new Map();
     for (const e of activeEvents(events)) {
       if (e.type !== 'vote' || e.ref !== a.id) continue;
       const k = `${e.cid}|${e.ref}`; if (seenVoter.has(k)) continue; seenVoter.add(k); // one vote per camper per award
-      const n = String(e.meta?.nominee || '').trim(); if (n) counts.set(n, (counts.get(n) || 0) + 1);
+      // "john", "John " and "JOHN" are one person; the first spelling seen is the one shown.
+      const n = String(e.meta?.nominee || '').trim().replace(/\s+/g, ' '); if (!n) continue;
+      const key = n.toLowerCase();
+      if (!shown.has(key)) shown.set(key, n);
+      counts.set(shown.get(key), (counts.get(shown.get(key)) || 0) + 1);
     }
     const ranked = [...counts].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
     return { ...a, ranked, winner: ranked[0] ? ranked[0][0] : null };

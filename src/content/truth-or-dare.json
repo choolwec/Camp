@@ -430,7 +430,7 @@
       "id": "td-rt12",
       "level": "spicy",
       "type": "truth",
-      "text": "Who in this circle would you choose to plan a surprise for you, and who would you never choose?",
+      "text": "Who in this circle would you choose to plan a surprise for you, and why?",
       "group": false,
       "seed": true
     },
@@ -446,7 +446,7 @@
       "id": "td-rt14",
       "level": "spicy",
       "type": "truth",
-      "text": "What is the longest you have gone without bathing, and why?",
+      "text": "What is the longest you have ever slept, and why?",
       "group": false,
       "seed": true
     },
@@ -566,7 +566,7 @@
       "id": "td-rd07",
       "level": "spicy",
       "type": "dare",
-      "text": "Let the group give you a new nickname for the rest of camp. You must answer to it.",
+      "text": "Let the group give you a kind nickname until the game ends.",
       "group": false,
       "seed": true
     },
@@ -598,7 +598,7 @@
       "id": "td-rd11",
       "level": "spicy",
       "type": "dare",
-      "text": "Dance for twenty seconds to a song the group sings for you.",
+      "text": "March on the spot like a band leader while the group sings for you.",
       "group": false,
       "seed": true
     },
@@ -646,7 +646,7 @@
       "id": "td-rd17",
       "level": "spicy",
       "type": "dare",
-      "text": "Let the person on your left restyle your hair.",
+      "text": "Describe the hairstyle you would give the person on your left, kindly.",
       "group": false,
       "seed": true
     },
@@ -886,7 +886,7 @@
       "id": "td-sd03",
       "level": "bold",
       "type": "dare",
-      "text": "Lead the whole group in a dance you invent on the spot, for a full minute.",
+      "text": "Lead the whole group in an action song you invent on the spot, for one minute.",
       "group": false,
       "seed": true
     },
@@ -902,7 +902,7 @@
       "id": "td-sd05",
       "level": "bold",
       "type": "dare",
-      "text": "Give a passionate proposal speech to a water bottle, with a kneel and a dramatic finish.",
+      "text": "Give a passionate thank you speech to a water bottle, with a dramatic finish.",
       "group": false,
       "seed": true
     },
@@ -910,7 +910,7 @@
       "id": "td-sd06",
       "level": "bold",
       "type": "dare",
-      "text": "Dance your best routine for forty five seconds with no music, fully committed.",
+      "text": "Perform your best sports celebrations for forty five seconds, fully committed.",
       "group": false,
       "seed": true
     },
@@ -966,7 +966,7 @@
       "id": "td-sd13",
       "level": "bold",
       "type": "dare",
-      "text": "Sing the national anthem like a pop star, with runs and a key change.",
+      "text": "Sing the alphabet like a pop star, with runs and a key change.",
       "group": false,
       "seed": true
     },
@@ -974,7 +974,7 @@
       "id": "td-sd14",
       "level": "bold",
       "type": "dare",
-      "text": "Stand in the middle and let the group ask you three quick questions. Answer all honestly.",
+      "text": "Stand in the middle and let the group ask you three friendly questions. You may pass on any of them.",
       "group": false,
       "seed": true
     },
@@ -982,7 +982,7 @@
       "id": "td-sd15",
       "level": "bold",
       "type": "dare",
-      "text": "Do a full catwalk with your own commentary, then pose like a magazine cover.",
+      "text": "Commentate on your own walk across the circle as if it were a championship race.",
       "group": false,
       "seed": true
     },

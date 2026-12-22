@@ -1,5 +1,6 @@
 // Camp information pages. Each page is mount(root, ctx) -> { destroy }.
 // ctx: { content(name), now(), store, back(), go(pageId) }.
+import { currentNews } from '../lib/news.js';
 import { h, screen, card, chip, tabs, emptyState, button, progress, celebrate } from '../ui/components.js';
 import { haptic, sound, swipe } from '../ui/motion.js';
 import { icon } from '../ui/icons.js';
@@ -164,7 +165,7 @@ const stamp = (t) => { const ms = Date.parse(t); if (Number.isNaN(ms)) return ''
 export async function announcements(root, ctx) {
   const base = (await ctx.content('announcements')).items;
   const extra = (await ctx.store.get('newsExtra', [])) || [];
-  const a = [...extra, ...base].sort((x, y) => String(y.t).localeCompare(String(x.t)));
+  const a = currentNews(extra, base, ctx.now());
   const paper = ['#FFF3A8', '#FFD0DC', '#C9ECFF', '#D4F5D0'];
   return page(root, ctx, 'News', a.length ? h('div', { class: 'board' }, ...a.map((x, i) => h('article', { class: 'note', style: `--paper:${paper[i % 4]};--tilt:${(i % 2 ? 1 : -1) * (1 + (i % 3) * .6)}deg` }, h('span', { class: 'tack' }), h('h3', { text: x.title }), h('p', { text: x.body }), x.t ? h('small', { text: stamp(x.t) }) : null))) : emptyState('Nothing yet', 'Leaders post updates here. You can also scan a news code.'),
     button('Scan a news code', { kind: 'ghost', block: true, onClick: () => ctx.go('scan') }));

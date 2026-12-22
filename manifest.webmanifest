@@ -1,7 +1,8 @@
 {
   "name": "Ambassador Camp 2026: Higher Ground",
   "short_name": "Higher Ground",
-  "description": "Games, schedule and team points for Ambassador Camp 2026. Works offline.",
+  "id": "./",
+  "description": "Games, schedule and camp guide for Ambassador Camp 2026. Works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -2,6 +2,7 @@ import { h, button, card } from '../ui/components.js';
 import { gameFrame, turnOrder, passScreen, rulesCard } from './_engine.js';
 
 const COLOURS = ['#2A1A14', '#C8372D', '#F2A65A', '#2F7D6B', '#3B5BA8'];
+const NAMES = ['Brown', 'Red', 'Orange', 'Green', 'Blue'];
 
 function canvasPad() {
   const c = h('canvas', { width: 600, height: 600, style: 'width:100%;aspect-ratio:1;border:2px solid var(--border);border-radius:16px;background:#fff;touch-action:none' });
@@ -14,7 +15,7 @@ function canvasPad() {
   c.addEventListener('pointermove', (e) => { if (!drawing) return; cur.pts.push(pos(e)); redraw(); });
   const up = () => { drawing = false; };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
-  const tools = h('div', { class: 'row' }, COLOURS.map((col) => h('button', { type: 'button', 'aria-label': 'Colour', style: `width:40px;height:40px;border-radius:50%;border:3px solid var(--border);background:${col}`, onClick: () => { colour = col; } })),
+  const tools = h('div', { class: 'row' }, COLOURS.map((col, i) => h('button', { type: 'button', class: 'swatch', 'aria-label': NAMES[i], 'aria-pressed': String(i === 0), style: `background:${col}`, onClick: (e) => { colour = col; e.currentTarget.parentNode.querySelectorAll('.swatch').forEach((s) => s.setAttribute('aria-pressed', String(s === e.currentTarget))); } })),
     button('Undo', { kind: 'ghost', onClick: () => { strokes.pop(); redraw(); } }), button('Clear', { kind: 'ghost', onClick: () => { strokes = []; redraw(); } }));
   return { el: h('div', { class: 'stack' }, c, tools), image: () => c.toDataURL('image/png'), empty: () => strokes.length === 0 };
 }

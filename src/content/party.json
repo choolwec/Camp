@@ -81,11 +81,6 @@
       "b": "Live in the mountains"
     },
     {
-      "id": "wyr018",
-      "a": "Speak every language",
-      "b": "Play every instrument"
-    },
-    {
       "id": "wyr019",
       "a": "Have it always be rainy season",
       "b": "Have it always be cold season"
@@ -126,11 +121,6 @@
       "b": "Have unlimited food"
     },
     {
-      "id": "wyr027",
-      "a": "Be a famous footballer",
-      "b": "Be a famous singer"
-    },
-    {
       "id": "wyr028",
       "a": "Know what everyone thinks of you",
       "b": "Never care what anyone thinks of you"
@@ -157,7 +147,7 @@
     },
     {
       "id": "wyr033",
-      "a": "Win one million kwacha today",
+      "a": "Be given one million kwacha today",
       "b": "Earn ten thousand kwacha every month for life"
     },
     {
@@ -228,7 +218,7 @@
     {
       "id": "wyr047",
       "a": "Give the camp speech with no notes",
-      "b": "Do a solo dance at the gala dinner"
+      "b": "Sing a solo at the gala dinner"
     },
     {
       "id": "wyr048",
@@ -249,11 +239,6 @@
       "id": "wyr051",
       "a": "Build the campfire",
       "b": "Tell the campfire story"
-    },
-    {
-      "id": "wyr052",
-      "a": "Read minds for one day",
-      "b": "Talk to animals for one day"
     },
     {
       "id": "wyr053",
@@ -286,7 +271,7 @@
     },
     {
       "id": "ml004",
-      "text": "fall asleep during the movie"
+      "text": "fall asleep by the bonfire"
     },
     {
       "id": "ml005",
@@ -315,10 +300,6 @@
     {
       "id": "ml011",
       "text": "sleep through the morning devotion alarm"
-    },
-    {
-      "id": "ml012",
-      "text": "pack far more clothes than they need"
     },
     {
       "id": "ml013",
@@ -359,10 +340,6 @@
     {
       "id": "ml022",
       "text": "know all four verses of every hymn"
-    },
-    {
-      "id": "ml023",
-      "text": "cry during a film"
     },
     {
       "id": "ml024",
@@ -411,10 +388,6 @@
     {
       "id": "ml035",
       "text": "appear on the news one day"
-    },
-    {
-      "id": "ml036",
-      "text": "start their own business"
     },
     {
       "id": "ml037",
@@ -530,11 +503,6 @@
       "text": "Never have I ever burnt the food I was cooking"
     },
     {
-      "id": "nv008",
-      "theme": "school",
-      "text": "Never have I ever forgotten an exam was happening"
-    },
-    {
       "id": "nv009",
       "theme": "phone",
       "text": "Never have I ever walked into something while looking at my phone"
@@ -567,7 +535,7 @@
     {
       "id": "nv015",
       "theme": "food",
-      "text": "Never have I ever eaten caterpillars"
+      "text": "Never have I ever eaten a fruit straight from the tree"
     },
     {
       "id": "nv016",
@@ -612,7 +580,7 @@
     {
       "id": "nv024",
       "theme": "travel",
-      "text": "Never have I ever walked a long way because I had no transport money"
+      "text": "Never have I ever walked a long way because the bus never came"
     },
     {
       "id": "nv025",
@@ -702,7 +670,7 @@
     {
       "id": "nv043",
       "theme": "camp",
-      "text": "Never have I ever skipped bathing at a camp"
+      "text": "Never have I ever woken up late at a camp"
     },
     {
       "id": "nv044",
@@ -809,20 +777,8 @@
       "scaffold": "Your family's funny habits"
     },
     {
-      "id": "tt009",
-      "scaffold": "A food you have tried"
-    },
-    {
       "id": "tt010",
       "scaffold": "An animal you have met up close"
-    },
-    {
-      "id": "tt011",
-      "scaffold": "A talent or skill"
-    },
-    {
-      "id": "tt012",
-      "scaffold": "Your childhood"
     },
     {
       "id": "tt013",
@@ -1165,10 +1121,6 @@
       "text": "Fruits"
     },
     {
-      "id": "ct019",
-      "text": "Songs or hymns"
-    },
-    {
       "id": "ct020",
       "text": "People in the Old Testament"
     },
@@ -1191,10 +1143,6 @@
     {
       "id": "ct025",
       "text": "Items of clothing"
-    },
-    {
-      "id": "ct026",
-      "text": "Sports and games"
     },
     {
       "id": "ct027",
@@ -1478,7 +1426,7 @@
     },
     {
       "id": "fs020",
-      "text": "My parents would be shocked to see me ..."
+      "text": "My parents would be proud to see me ..."
     },
     {
       "id": "fs021",
@@ -1554,7 +1502,7 @@
     },
     {
       "id": "fs039",
-      "text": "When nobody is watching, I ..."
+      "text": "When I have a free afternoon, I ..."
     },
     {
       "id": "fs040",

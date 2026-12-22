@@ -392,3 +392,13 @@ textarea.input.paper { font: 320 1.15rem/1.7 var(--font-display); margin: 14px 0
 .coinface b { font: 600 .7rem var(--font-body); letter-spacing: .2em; text-transform: uppercase; }
 .coinface span { display: grid; }
 .tossout { margin: 6px 0 0; min-height: 3rem; text-align: center; font: 300 2.6rem/1.15 var(--font-display); font-variant-numeric: lining-nums; }
+
+/* Long names and words wrap instead of running off the screen. */
+.eyebrow, .toast, .person b, .gamebody li, .gamebody h2, .gamebody .text, .gamebody .muted, .playbar b { overflow-wrap: anywhere; }
+.gamebody li, .gamebody .tx { min-width: 0; }
+.swatch { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--line-2); cursor: pointer; }
+.swatch[aria-pressed="true"] { border-color: var(--fg); box-shadow: 0 0 0 3px var(--accent); }
+button.chip, .nowbtn { min-height: 44px; }
+.pcard .eyebrow { color: #FFE0AE; }
+/* Spin and coin results sit under the button, so that button does not stick over them on small phones. */
+@media (max-height: 640px) { body[data-route="play"] .gamebody:has(.tossout, canvas, .wheel) > .btn.sun.big:last-child { position: static; } }

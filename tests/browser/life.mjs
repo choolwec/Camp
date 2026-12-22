@@ -24,7 +24,7 @@ const other = await page.evaluate(async () => { const { pack } = await import('.
 await mount('scan'); await page.getByLabel('Pasted code').fill(other); await page.getByRole('button', { name: 'Use pasted code' }).click();
 check(/Met Ruth/.test(await text()), 'met a friend by pasted code');
 await page.evaluate(() => window.__setNow('2026-12-26T12:00')); await mount('awards'); await page.getByLabel(/Nominee for/).first().fill('Ruth'); await page.getByRole('button', { name: 'Vote' }).first().click();
-check(/Your vote is in/.test(await text()) || /Winner/.test(await text()), 'vote recorded');
+check(/Your vote: Ruth/.test(await text()) && !/Winner/.test(await text()), 'vote recorded, no winners shown to a camper');
 await mount('wrapped'); check(/stations found/.test(await text()) && /people met/.test(await text()), 'wrapped summary');
 await mount('letter'); await page.locator('textarea').fill('Hello future me'); await page.getByRole('button', { name: 'Save' }).click();
 await mount('letter'); check(/Hello future me/.test(await text()), 'letter kept on phone');
