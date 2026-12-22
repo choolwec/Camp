@@ -1,46 +1,41 @@
 {
-  "note": "Starter cards, written as placeholders. A leader must read them before camp. Merge Choolwe's file here.",
+  "note": "Three levels. A leader should read the cards before camp.",
   "levels": [
     {
       "id": "chill",
-      "name": "Chill",
-      "blurb": "Light and easy. Perfect for getting started."
+      "name": "Foothills",
+      "blurb": "A gentle start."
     },
     {
       "id": "spicy",
-      "name": "Spicy",
-      "blurb": "Embarrassing and funny. Gets you laughing."
+      "name": "Ridge",
+      "blurb": "A bit further up."
     },
     {
       "id": "bold",
-      "name": "Bold",
-      "blurb": "Honest truths and big performances. Takes courage."
-    },
-    {
-      "id": "wild",
-      "name": "Wild",
-      "blurb": "Maximum intensity. Big confessions and big dares, still clean."
+      "name": "Summit",
+      "blurb": "The top of the climb."
     }
   ],
   "cards": [
     {
-      "id": "td-chill-t1",
+      "id": "td-ft01",
       "level": "chill",
       "type": "truth",
-      "text": "What is the best meal you have ever eaten?",
+      "text": "What is your favourite meal of all time?",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-chill-t2",
+      "id": "td-ft02",
       "level": "chill",
       "type": "truth",
-      "text": "What is your favourite song to sing in the shower?",
+      "text": "Which song have you been singing the most lately?",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-chill-t3",
+      "id": "td-ft03",
       "level": "chill",
       "type": "truth",
       "text": "What is one thing that always makes you laugh?",
@@ -48,119 +43,7 @@
       "seed": true
     },
     {
-      "id": "td-chill-t4",
-      "level": "chill",
-      "type": "truth",
-      "text": "Which camp activity are you most looking forward to?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-chill-d1",
-      "level": "chill",
-      "type": "dare",
-      "text": "Say something kind about the person on your left.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-chill-d2",
-      "level": "chill",
-      "type": "dare",
-      "text": "Do your best impression of a rooster.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-chill-d3",
-      "level": "chill",
-      "type": "dare",
-      "text": "Tell the group a joke. It can be a bad one.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-chill-d4",
-      "level": "chill",
-      "type": "dare",
-      "text": "Share the last photo you took, if you are happy to show it.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-t1",
-      "level": "spicy",
-      "type": "truth",
-      "text": "What is the most embarrassing thing that has happened to you on public transport?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-t2",
-      "level": "spicy",
-      "type": "truth",
-      "text": "What is a talent you have that nobody would guess?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-t3",
-      "level": "spicy",
-      "type": "truth",
-      "text": "What is the silliest thing you were afraid of as a child?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-t4",
-      "level": "spicy",
-      "type": "truth",
-      "text": "What is the longest you have gone without sleeping, and why?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-d1",
-      "level": "spicy",
-      "type": "dare",
-      "text": "Speak in a news reporter voice until your next turn.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-d2",
-      "level": "spicy",
-      "type": "dare",
-      "text": "Do ten star jumps while the group counts out loud in a different language.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-d3",
-      "level": "spicy",
-      "type": "dare",
-      "text": "Let the group give you a funny nickname for the rest of camp.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-d4",
-      "level": "spicy",
-      "type": "dare",
-      "text": "Sing the first line of any hymn in your most dramatic opera voice.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-chill-t6",
-      "level": "chill",
-      "type": "truth",
-      "text": "What is the funniest thing that has happened to you at church?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-chill-t7",
+      "id": "td-ft04",
       "level": "chill",
       "type": "truth",
       "text": "Which camp activity are you most looking forward to, and why?",
@@ -168,23 +51,7 @@
       "seed": true
     },
     {
-      "id": "td-chill-t8",
-      "level": "chill",
-      "type": "truth",
-      "text": "What is a food you pretend to like but secretly do not?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-chill-t9",
-      "level": "chill",
-      "type": "truth",
-      "text": "If you could have dinner with anyone from the Bible, who would it be?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-chill-t10",
+      "id": "td-ft05",
       "level": "chill",
       "type": "truth",
       "text": "What was your favourite game as a small child?",
@@ -192,7 +59,7 @@
       "seed": true
     },
     {
-      "id": "td-chill-t11",
+      "id": "td-ft06",
       "level": "chill",
       "type": "truth",
       "text": "What is the best gift you have ever received?",
@@ -200,39 +67,143 @@
       "seed": true
     },
     {
-      "id": "td-chill-d5",
+      "id": "td-ft07",
       "level": "chill",
-      "type": "dare",
-      "text": "Say the alphabet backwards as fast as you can.",
+      "type": "truth",
+      "text": "If you could have supper with anyone from the Bible, who would it be?",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-chill-d6",
+      "id": "td-ft08",
       "level": "chill",
-      "type": "dare",
-      "text": "Do your best impression of a teacher at your school.",
+      "type": "truth",
+      "text": "What would you eat every day if you could?",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-chill-d7",
+      "id": "td-ft09",
       "level": "chill",
-      "type": "dare",
-      "text": "Speak in a robot voice until your next turn.",
+      "type": "truth",
+      "text": "Which animal would you be for one day?",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-chill-d8",
+      "id": "td-ft10",
       "level": "chill",
-      "type": "dare",
-      "text": "Tell the group your funniest joke.",
+      "type": "truth",
+      "text": "What is your favourite hymn or worship song?",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-chill-d9",
+      "id": "td-ft11",
+      "level": "chill",
+      "type": "truth",
+      "text": "What did you want to be when you were little?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-ft12",
+      "level": "chill",
+      "type": "truth",
+      "text": "What is the best thing that happened to you this week?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-ft13",
+      "level": "chill",
+      "type": "truth",
+      "text": "Are you a morning person or a night person? Prove it with one example.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-ft14",
+      "level": "chill",
+      "type": "truth",
+      "text": "Which place in Zambia would you most like to visit?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-ft15",
+      "level": "chill",
+      "type": "truth",
+      "text": "What is a food you pretend to like but secretly do not?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-ft16",
+      "level": "chill",
+      "type": "truth",
+      "text": "What is the one thing you always pack, even when you do not need it?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-ft17",
+      "level": "chill",
+      "type": "truth",
+      "text": "Which subject did you enjoy most at school?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-ft18",
+      "level": "chill",
+      "type": "truth",
+      "text": "What would your superpower be?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-ft19",
+      "level": "chill",
+      "type": "truth",
+      "text": "What is the last thing that made you smile?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-ft20",
+      "level": "chill",
+      "type": "truth",
+      "text": "If you had a free day tomorrow, how would you spend it?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd01",
+      "level": "chill",
+      "type": "dare",
+      "text": "Say something kind about the person on your left.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd02",
+      "level": "chill",
+      "type": "dare",
+      "text": "Do your best impression of a rooster.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd03",
+      "level": "chill",
+      "type": "dare",
+      "text": "Tell the group your best joke. It can be a bad one.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd04",
       "level": "chill",
       "type": "dare",
       "text": "Name ten animals in ten seconds.",
@@ -240,23 +211,151 @@
       "seed": true
     },
     {
-      "id": "td-spicy-t5",
-      "level": "spicy",
-      "type": "truth",
-      "text": "What is the most embarrassing thing you have done in front of a crowd?",
+      "id": "td-fd05",
+      "level": "chill",
+      "type": "dare",
+      "text": "Speak in a robot voice until your next turn.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-spicy-t6",
-      "level": "spicy",
-      "type": "truth",
-      "text": "What is a silly habit you have that few people know about?",
+      "id": "td-fd06",
+      "level": "chill",
+      "type": "dare",
+      "text": "Say the alphabet backwards as far as you can.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-spicy-t7",
+      "id": "td-fd07",
+      "level": "chill",
+      "type": "dare",
+      "text": "Hum a song until someone guesses it.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd08",
+      "level": "chill",
+      "type": "dare",
+      "text": "Pull your funniest face and hold it for five seconds.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd09",
+      "level": "chill",
+      "type": "dare",
+      "text": "Give a thumbs up to each person in the circle and say their name.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd10",
+      "level": "chill",
+      "type": "dare",
+      "text": "Clap a rhythm and get the whole group to copy it.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd11",
+      "level": "chill",
+      "type": "dare",
+      "text": "Do your best goat sound three times.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd12",
+      "level": "chill",
+      "type": "dare",
+      "text": "Balance on one leg while you count to twenty.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd13",
+      "level": "chill",
+      "type": "dare",
+      "text": "Say your own name in five different voices.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd14",
+      "level": "chill",
+      "type": "dare",
+      "text": "Name five Bible characters in ten seconds.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd15",
+      "level": "chill",
+      "type": "dare",
+      "text": "Draw a smiling face in the air with your elbow.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd16",
+      "level": "chill",
+      "type": "dare",
+      "text": "Greet the group as if you are reading the evening news.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd17",
+      "level": "chill",
+      "type": "dare",
+      "text": "Teach the group a greeting in any language you know.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd18",
+      "level": "chill",
+      "type": "dare",
+      "text": "Spell your first name with your shoulders.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd19",
+      "level": "chill",
+      "type": "dare",
+      "text": "Do a slow royal wave to everyone in the circle.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-fd20",
+      "level": "chill",
+      "type": "dare",
+      "text": "Whisper a compliment to the person on your right.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt01",
+      "level": "spicy",
+      "type": "truth",
+      "text": "What is the most embarrassing thing that has happened to you on a bus?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt02",
+      "level": "spicy",
+      "type": "truth",
+      "text": "What is the silliest thing you were afraid of as a child?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt03",
       "level": "spicy",
       "type": "truth",
       "text": "What is the worst haircut you have ever had?",
@@ -264,47 +363,167 @@
       "seed": true
     },
     {
-      "id": "td-spicy-t8",
+      "id": "td-rt04",
       "level": "spicy",
       "type": "truth",
-      "text": "Who in this group would you trust to plan a surprise for you, and why?",
+      "text": "What is a silly habit you have that few people know about?",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-spicy-t9",
+      "id": "td-rt05",
       "level": "spicy",
       "type": "truth",
-      "text": "What is the longest you have ever gone without sleep, and why?",
+      "text": "What is the most embarrassing thing that has happened to you at church?",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-spicy-t10",
+      "id": "td-rt06",
       "level": "spicy",
       "type": "truth",
-      "text": "What is the most unusual thing you have in your bag right now?",
+      "text": "What is the biggest lie you told as a child, and did you get away with it?",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-spicy-t11",
+      "id": "td-rt07",
       "level": "spicy",
       "type": "truth",
-      "text": "What is one thing you would change about your first impression on people?",
+      "text": "Have you ever waved back at someone who was not waving at you? Tell it in full.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-spicy-d5",
+      "id": "td-rt08",
+      "level": "spicy",
+      "type": "truth",
+      "text": "What is the most embarrassing nickname you have ever had, and who gave it to you?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt09",
+      "level": "spicy",
+      "type": "truth",
+      "text": "What is the worst thing you have ever cooked?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt10",
+      "level": "spicy",
+      "type": "truth",
+      "text": "When did you last pretend to know something you did not?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt11",
+      "level": "spicy",
+      "type": "truth",
+      "text": "What is the most childish thing you still do?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt12",
+      "level": "spicy",
+      "type": "truth",
+      "text": "Who in this circle would you choose to plan a surprise for you, and who would you never choose?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt13",
+      "level": "spicy",
+      "type": "truth",
+      "text": "What is something you are strangely bad at?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt14",
+      "level": "spicy",
+      "type": "truth",
+      "text": "What is the longest you have gone without bathing, and why?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt15",
+      "level": "spicy",
+      "type": "truth",
+      "text": "Have you ever fallen asleep somewhere you really should not have? Where?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt16",
+      "level": "spicy",
+      "type": "truth",
+      "text": "What is the most awkward thing you have said to a teacher or a boss?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt17",
+      "level": "spicy",
+      "type": "truth",
+      "text": "What is the worst excuse you have ever used for being late?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt18",
+      "level": "spicy",
+      "type": "truth",
+      "text": "Which song do you know every word of but would rather not admit?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt19",
+      "level": "spicy",
+      "type": "truth",
+      "text": "What did you once cry about that now makes you laugh?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt20",
+      "level": "spicy",
+      "type": "truth",
+      "text": "What is the worst gift you ever gave, and what happened?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt21",
+      "level": "spicy",
+      "type": "truth",
+      "text": "Who here do you think takes the longest to get ready?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rt22",
+      "level": "spicy",
+      "type": "truth",
+      "text": "What is something you broke and never owned up to?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rd01",
       "level": "spicy",
       "type": "dare",
-      "text": "Sing the chorus of any song, with full actions.",
+      "text": "Stand up and sing the chorus of any song, with full actions.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-spicy-d6",
+      "id": "td-rd02",
       "level": "spicy",
       "type": "dare",
       "text": "Walk like a model across the circle and strike a pose at the end.",
@@ -312,103 +531,7 @@
       "seed": true
     },
     {
-      "id": "td-spicy-d7",
-      "level": "spicy",
-      "type": "dare",
-      "text": "Let the group give you a new nickname for the rest of the camp.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-d8",
-      "level": "spicy",
-      "type": "dare",
-      "text": "Do ten star jumps while saying the names of everyone in the circle.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-d9",
-      "level": "spicy",
-      "type": "dare",
-      "text": "Tell a short story using only questions.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-t12",
-      "level": "spicy",
-      "type": "truth",
-      "text": "Who in this circle would you least want to play hide and seek against, and why?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-t13",
-      "level": "spicy",
-      "type": "truth",
-      "text": "What is the most embarrassing thing in your phone's photo gallery? Describe it.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-t14",
-      "level": "spicy",
-      "type": "truth",
-      "text": "Who was the first person you secretly admired from afar? Tell us how you handled it.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-t15",
-      "level": "spicy",
-      "type": "truth",
-      "text": "What is the biggest lie you told as a child?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-t16",
-      "level": "spicy",
-      "type": "truth",
-      "text": "What is the most awkward date or outing you have ever been on, or heard about?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-t17",
-      "level": "spicy",
-      "type": "truth",
-      "text": "Read out the last text you sent, or describe it if it is private.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-t18",
-      "level": "spicy",
-      "type": "truth",
-      "text": "Which person in this group do you think would be the best at keeping a secret?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-d10",
-      "level": "spicy",
-      "type": "dare",
-      "text": "Let the group choose a song and you must perform it as an opera singer.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-d11",
-      "level": "spicy",
-      "type": "dare",
-      "text": "Do a dramatic reading of the last message you sent, in a movie trailer voice.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-spicy-d12",
+      "id": "td-rd03",
       "level": "spicy",
       "type": "dare",
       "text": "Speak only in rhyme until your next turn.",
@@ -416,55 +539,159 @@
       "seed": true
     },
     {
-      "id": "td-spicy-d13",
+      "id": "td-rd04",
       "level": "spicy",
       "type": "dare",
-      "text": "Let another player draw a harmless doodle on your hand with a pen.",
+      "text": "Sing the first line of any hymn in your most dramatic opera voice.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-bold-t1",
-      "level": "bold",
-      "type": "truth",
-      "text": "What is a secret talent you have never shown anyone here?",
+      "id": "td-rd05",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Do ten star jumps while naming everyone in the circle.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-bold-t2",
-      "level": "bold",
-      "type": "truth",
-      "text": "What is the most embarrassing thing you have ever done to impress someone?",
+      "id": "td-rd06",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Report what just happened in this game as an excited football commentator, for thirty seconds.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-bold-t3",
-      "level": "bold",
-      "type": "truth",
-      "text": "Describe the worst thing you have ever done and what you learned from it.",
+      "id": "td-rd07",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Let the group give you a new nickname for the rest of camp. You must answer to it.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-bold-t4",
-      "level": "bold",
-      "type": "truth",
-      "text": "What is one thing you are jealous of in someone sitting here?",
+      "id": "td-rd08",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Act out how you wake up on a school or work morning.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-bold-t5",
-      "level": "bold",
-      "type": "truth",
-      "text": "What is the biggest thing you have kept from your parents, and why?",
+      "id": "td-rd09",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Do your best impression of someone in this circle, kindly. The group guesses who.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-bold-t6",
+      "id": "td-rd10",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Tell a short story using only questions.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rd11",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Dance for twenty seconds to a song the group sings for you.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rd12",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Sell your own shoe to the group as if it were worth a fortune.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rd13",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Do a chicken dance around the whole circle.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rd14",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Speak with your tongue between your teeth until your next turn.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rd15",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Act like a minibus conductor and fill your bus from this circle.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rd16",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Give a thank you speech as if you have just won Camper of the Year.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rd17",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Let the person on your left restyle your hair.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rd18",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Do your best baby voice and ask the group for food.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rd19",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Freeze like a statue in a pose the group chooses, for thirty seconds.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rd20",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Preach a thirty second sermon about nshima.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rd21",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Sing everything you say until your next turn.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-rd22",
+      "level": "spicy",
+      "type": "dare",
+      "text": "Perform a slow motion football celebration.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-st01",
       "level": "bold",
       "type": "truth",
       "text": "What do you think people here get wrong about you?",
@@ -472,47 +699,7 @@
       "seed": true
     },
     {
-      "id": "td-bold-t7",
-      "level": "bold",
-      "type": "truth",
-      "text": "If you could undo one decision from the last year, what would it be?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-bold-t8",
-      "level": "bold",
-      "type": "truth",
-      "text": "What is the most embarrassing nickname you have ever had?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-bold-t9",
-      "level": "bold",
-      "type": "truth",
-      "text": "Which person here do you admire most, and what exactly do you admire?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-bold-t10",
-      "level": "bold",
-      "type": "truth",
-      "text": "What is a habit you are not proud of and want to change?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-bold-t11",
-      "level": "bold",
-      "type": "truth",
-      "text": "Who in this circle do you think will be most famous one day, and for what?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-bold-t12",
+      "id": "td-st02",
       "level": "bold",
       "type": "truth",
       "text": "What is the hardest thing you have ever had to forgive someone for?",
@@ -520,242 +707,338 @@
       "seed": true
     },
     {
-      "id": "td-bold-d1",
+      "id": "td-st03",
       "level": "bold",
-      "type": "dare",
-      "text": "Give a passionate one-minute proposal speech to an imaginary person, with a full ring, a kneel and a dramatic finish.",
+      "type": "truth",
+      "text": "What is one thing you are jealous of in someone sitting here?",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-bold-d2",
+      "id": "td-st04",
       "level": "bold",
-      "type": "dare",
-      "text": "Do your best dance routine for forty-five seconds with no music, fully committed.",
+      "type": "truth",
+      "text": "Which person here do you admire most, and what exactly do you admire? Say it to them.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-bold-d3",
+      "id": "td-st05",
       "level": "bold",
-      "type": "dare",
-      "text": "Let the group tell you an accent, then retell your last holiday in it for one minute.",
+      "type": "truth",
+      "text": "What is a habit you are not proud of and want to change?",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-bold-d4",
+      "id": "td-st06",
       "level": "bold",
-      "type": "dare",
-      "text": "Call or voice-note someone you trust and tell them one thing you appreciate about them, on speaker.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-bold-d5",
-      "level": "bold",
-      "type": "dare",
-      "text": "Stand up and sing the first verse of a worship song as if you were a rock star, with a mic stand.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-bold-d6",
-      "level": "bold",
-      "type": "dare",
-      "text": "Act out your morning routine in slow motion with the group narrating.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-bold-d7",
-      "level": "bold",
-      "type": "dare",
-      "text": "Take a silly photo of yourself and set it as your lock screen for the next hour.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-bold-d8",
-      "level": "bold",
-      "type": "dare",
-      "text": "Tell the group an embarrassing story about yourself while doing star jumps.",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-wild-t1",
-      "level": "wild",
-      "type": "truth",
-      "text": "What is the most embarrassing thing that has ever happened to you in public?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-wild-t2",
-      "level": "wild",
-      "type": "truth",
-      "text": "What is the biggest secret you have ever kept for a friend, without saying who or what?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-wild-t3",
-      "level": "wild",
-      "type": "truth",
-      "text": "Who here have you misjudged at first, and what changed your mind?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-wild-t4",
-      "level": "wild",
-      "type": "truth",
-      "text": "What would you do with a million kwacha you had to spend in one hour?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-wild-t5",
-      "level": "wild",
-      "type": "truth",
-      "text": "What is the worst gift you ever gave, and what happened?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-wild-t6",
-      "level": "wild",
-      "type": "truth",
-      "text": "What is the most childish thing you still do?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-wild-t7",
-      "level": "wild",
-      "type": "truth",
-      "text": "What is the one thing you would never forgive in a friend?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-wild-t8",
-      "level": "wild",
-      "type": "truth",
-      "text": "What is the craziest thing you would do for a thousand kwacha, within reason?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-wild-t9",
-      "level": "wild",
-      "type": "truth",
-      "text": "If everyone in this circle read your search history for one day, what would worry you most?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-wild-t10",
-      "level": "wild",
-      "type": "truth",
-      "text": "Which person here is most likely to cry at a wedding, and who is most likely to get lost on the way?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-wild-t11",
-      "level": "wild",
-      "type": "truth",
-      "text": "What is the biggest risk you have ever taken, and was it worth it?",
-      "group": false,
-      "seed": true
-    },
-    {
-      "id": "td-wild-t12",
-      "level": "wild",
       "type": "truth",
       "text": "What is your biggest regret so far?",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-wild-d1",
-      "level": "wild",
-      "type": "dare",
-      "text": "Perform a one-minute stand-up comedy set about camp life, and the group scores you out of ten.",
+      "id": "td-st07",
+      "level": "bold",
+      "type": "truth",
+      "text": "When did you last feel really out of place, and what did you do?",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-wild-d2",
-      "level": "wild",
-      "type": "dare",
-      "text": "Do a full catwalk with your own commentary, then pose like a magazine cover.",
+      "id": "td-st08",
+      "level": "bold",
+      "type": "truth",
+      "text": "What is something you have never told this group about yourself?",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-wild-d3",
-      "level": "wild",
-      "type": "dare",
-      "text": "Everyone in the circle gives you a silly voice or accent; do a goodbye speech to the camp using all of them in turn.",
+      "id": "td-st09",
+      "level": "bold",
+      "type": "truth",
+      "text": "Who here did you misjudge at first, and what changed your mind?",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-wild-d4",
-      "level": "wild",
+      "id": "td-st10",
+      "level": "bold",
+      "type": "truth",
+      "text": "What are you most afraid of about the next five years?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-st11",
+      "level": "bold",
+      "type": "truth",
+      "text": "When was the last time you cried, and what was it about?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-st12",
+      "level": "bold",
+      "type": "truth",
+      "text": "What is one thing you wish people would ask you?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-st13",
+      "level": "bold",
+      "type": "truth",
+      "text": "What is the biggest mistake you learned something real from?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-st14",
+      "level": "bold",
+      "type": "truth",
+      "text": "When did you last let a friend down, and did you make it right?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-st15",
+      "level": "bold",
+      "type": "truth",
+      "text": "What do you pretend not to care about, but really do?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-st16",
+      "level": "bold",
+      "type": "truth",
+      "text": "Is there someone you need to say sorry to? Say why, without naming them.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-st17",
+      "level": "bold",
+      "type": "truth",
+      "text": "What is the most honest prayer you have prayed this year?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-st18",
+      "level": "bold",
+      "type": "truth",
+      "text": "When has your faith felt hardest to hold on to?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-st19",
+      "level": "bold",
+      "type": "truth",
+      "text": "What is one thing you would change about the way you treat people?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-st20",
+      "level": "bold",
+      "type": "truth",
+      "text": "What compliment do you secretly wish someone would give you?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-st21",
+      "level": "bold",
+      "type": "truth",
+      "text": "What is the most embarrassing thing you have done to impress someone?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-st22",
+      "level": "bold",
+      "type": "truth",
+      "text": "What would you attempt if you knew nobody here would laugh?",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-sd01",
+      "level": "bold",
+      "type": "dare",
+      "text": "Perform a one minute stand-up comedy set about camp life. The group scores you out of ten.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-sd02",
+      "level": "bold",
+      "type": "dare",
+      "text": "Stand up and tell each person in the circle one thing you honestly respect about them.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-sd03",
+      "level": "bold",
+      "type": "dare",
+      "text": "Lead the whole group in a dance you invent on the spot, for a full minute.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-sd04",
+      "level": "bold",
+      "type": "dare",
+      "text": "Sing a whole verse and chorus alone, standing in the middle of the circle.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-sd05",
+      "level": "bold",
+      "type": "dare",
+      "text": "Give a passionate proposal speech to a water bottle, with a kneel and a dramatic finish.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-sd06",
+      "level": "bold",
+      "type": "dare",
+      "text": "Dance your best routine for forty five seconds with no music, fully committed.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-sd07",
+      "level": "bold",
+      "type": "dare",
+      "text": "Go to a leader and perform a short praise poem about them.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-sd08",
+      "level": "bold",
+      "type": "dare",
+      "text": "Make up a rap about three people in this circle and perform it.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-sd09",
+      "level": "bold",
+      "type": "dare",
+      "text": "Act out a famous movie scene playing every part yourself.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-sd10",
+      "level": "bold",
+      "type": "dare",
+      "text": "Do your best impression of every leader here in thirty seconds, kindly.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-sd11",
+      "level": "bold",
+      "type": "dare",
+      "text": "Give a two minute speech on why you should be camp leader next year.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-sd12",
+      "level": "bold",
+      "type": "dare",
+      "text": "Let the group choose an accent, then tell your life story in it for one minute.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-sd13",
+      "level": "bold",
       "type": "dare",
       "text": "Sing the national anthem like a pop star, with runs and a key change.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-wild-d5",
-      "level": "wild",
+      "id": "td-sd14",
+      "level": "bold",
       "type": "dare",
-      "text": "Do your best impression of every leader here in thirty seconds.",
+      "text": "Stand in the middle and let the group ask you three quick questions. Answer all honestly.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-wild-d6",
-      "level": "wild",
+      "id": "td-sd15",
+      "level": "bold",
       "type": "dare",
-      "text": "Reenact a famous movie death scene in the most dramatic way you can.",
+      "text": "Do a full catwalk with your own commentary, then pose like a magazine cover.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-wild-d7",
-      "level": "wild",
+      "id": "td-sd16",
+      "level": "bold",
       "type": "dare",
-      "text": "Do ten push-ups or squats while telling the group your most embarrassing moment.",
+      "text": "Pray a short prayer out loud for the person opposite you.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-wild-d8",
-      "level": "wild",
+      "id": "td-sd17",
+      "level": "bold",
       "type": "dare",
-      "text": "Let the group choose a character and act as them in every sentence until your next turn.",
+      "text": "Do twenty squats while telling the group your most embarrassing moment.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-wild-d9",
-      "level": "wild",
+      "id": "td-sd18",
+      "level": "bold",
       "type": "dare",
-      "text": "Lead the whole group in a short dance with moves for everyone to copy.",
+      "text": "Play a character the group chooses in every sentence until your next two turns are over.",
       "group": false,
       "seed": true
     },
     {
-      "id": "td-wild-d10",
-      "level": "wild",
+      "id": "td-sd19",
+      "level": "bold",
       "type": "dare",
-      "text": "Tell the group one honest, kind truth to each person in the circle, with no jokes.",
+      "text": "Gather everyone and teach them a brand new camp chant, and make them shout it.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-sd20",
+      "level": "bold",
+      "type": "dare",
+      "text": "Perform a dramatic apology to a mosquito, on your knees.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-sd21",
+      "level": "bold",
+      "type": "dare",
+      "text": "Recreate your most awkward moment with two volunteers as your cast.",
+      "group": false,
+      "seed": true
+    },
+    {
+      "id": "td-sd22",
+      "level": "bold",
+      "type": "dare",
+      "text": "Invent and perform a thirty second advert for this camp at full volume.",
       "group": false,
       "seed": true
     }

@@ -220,7 +220,14 @@ button.tb { cursor: pointer; border-color: rgba(244,184,96,.4); background: radi
 .shot { position: relative; margin: 0 0 12px; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: var(--solid); }
 .shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .shot.wide { aspect-ratio: 6 / 5; }
-.shots { margin-top: 12px; } .shots .shot { aspect-ratio: 1; margin: 0; }
+.shots { margin: 0 0 12px; } .shots .shot { aspect-ratio: 1; margin: 0; } .shots.tall .shot { aspect-ratio: 4 / 5; }
+.shot.dhero { aspect-ratio: 4 / 5; max-height: 68vh; width: 100%; }
+.shot.dhero figcaption { left: 0; right: 0; bottom: 0; border-radius: 0; padding: 48px 18px 16px; background: linear-gradient(transparent, rgba(8,9,20,.88)); }
+.dhero figcaption small { display: block; font-size: .8rem; letter-spacing: .04em; opacity: .92; }
+.dhero figcaption b { display: block; margin-top: 4px; font: 400 1.35rem/1.25 var(--font-display); }
+.dhead { margin: 26px 0 12px; } .dhead h2 { margin: 0 0 4px; } .dhead p { margin: 0; }
+.ticks { list-style: none; margin: 10px 0 0; padding: 0; } .ticks li { padding: 5px 0 5px 28px; position: relative; font-weight: 600; }
+.ticks li::before { content: "\2713"; position: absolute; left: 2px; color: var(--accent); }
 .shot figcaption { position: absolute; left: 10px; bottom: 10px; padding: 3px 11px; border-radius: 999px; background: rgba(8,9,20,.76); color: #FFF8EA; font-size: .74rem; font-weight: 600; }
 .swatches { display: flex; gap: 8px; margin-top: 14px; } .swatches i { flex: 1; height: 22px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25); }
 .flow { list-style: none; counter-reset: f; margin: 0 0 14px; padding: 0; }
@@ -328,7 +335,7 @@ textarea.input.paper { font: 320 1.15rem/1.7 var(--font-display); margin: 14px 0
 /* In a game: a stage lit in the game's own colour */
 .screen.game { min-height: 100vh; min-height: 100svh; isolation: isolate; }
 .screen.game::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(130% 70% at 50% -10%, color-mix(in srgb, var(--game, #F4B860) 62%, transparent), transparent 72%); pointer-events: none; transition: background .5s; }
-.game[data-level="chill"] { --game: #1F7A62; } .game[data-level="spicy"] { --game: #B9791C; } .game[data-level="bold"] { --game: #C4472B; } .game[data-level="wild"] { --game: #8A2FB0; }
+.game[data-level="chill"] { --game: #1F7A62; } .game[data-level="spicy"] { --game: #B9791C; } .game[data-level="bold"] { --game: #C4472B; }
 [data-theme="sun"] .screen.game::before { display: none; }
 .game .screenhead { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
 .game .screenhead h1 { font-size: clamp(1.5rem, 7vw, 1.9rem); }

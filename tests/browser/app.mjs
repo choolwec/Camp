@@ -9,6 +9,10 @@ const errs = []; page.on('pageerror', (e) => errs.push(e.message)); page.on('con
 let failed = 0; const check = (ok, m) => { if (!ok) { failed++; console.log('FAIL', m); } else console.log('ok', m); };
 const text = () => page.locator('body').innerText();
 await page.goto(BASE + '/'); await page.waitForSelector('.today');
+// First open asks for a name. Skipping is remembered across a reload.
+await page.getByRole('button', { name: 'Skip' }).click(); await page.waitForTimeout(500);
+await page.reload(); await page.waitForSelector('.today'); await page.waitForTimeout(800);
+if (await page.locator('.sheet').count()) throw new Error('the name question came back after Skip');
 check(await page.locator('.nowhero').count() === 1 && await page.locator('.dial .peek img').count() === 1 && !/team/i.test(await page.locator('.ready').innerText().catch(() => '')), 'home is Today with no team step');
 await page.locator('.nav a[data-tab="you"]').click(); await page.waitForSelector('.youhead');
 await page.goto(BASE + '/#/hunt'); await page.getByLabel('Your name').fill('Tester'); await page.getByRole('button', { name: 'Save my name' }).click();

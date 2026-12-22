@@ -9,7 +9,7 @@ import { turnOrder, seenDeck } from '../src/games/_engine.js';
 const td = JSON.parse(readFileSync(new URL('../src/content/truth-or-dare.json', import.meta.url)));
 
 test('truth or dare: levels, caps, no repeats', () => {
-  const g = todLogic({ cards: td.cards, rng: createRng('t'), maxLevel: 'bold' });
+  const g = todLogic({ cards: td.cards, rng: createRng('t') });
   assert.deepEqual(g.levels(), ['chill', 'spicy', 'bold']);
   assert.equal(g.setLevel('wild'), false);
   assert.equal(g.setLevel('bold'), true);

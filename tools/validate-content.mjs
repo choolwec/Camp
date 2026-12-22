@@ -64,7 +64,7 @@ export function validateAll(dir = DIR) {
   const td = load('truth-or-dare.json');
   if (td) {
     const levels = td.levels.map((l) => l.id);
-    if (levels.join() !== 'chill,spicy,bold,wild') err('truth-or-dare.json', 'levels must be chill, spicy, bold, wild');
+    if (levels.join() !== 'chill,spicy,bold') err('truth-or-dare.json', 'levels must be chill, spicy, bold');
     uniq('truth-or-dare.json', td.cards);
     for (const c of td.cards) {
       if (!levels.includes(c.level)) err('truth-or-dare.json', `${c.id}: bad level`);

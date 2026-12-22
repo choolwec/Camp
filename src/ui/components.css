@@ -62,8 +62,8 @@ span.chip { min-height: 26px; padding: 2px 10px; font-size: .74rem; color: var(-
 
 /* Levels: heat shown by a symbol, a label and a colour */
 .level { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font: 600 .74rem var(--font-body); letter-spacing: .14em; text-transform: uppercase; border: 1px solid currentColor; }
-.level.chill { color: #9BE3C4; } .level.spicy { color: #FFD27A; } .level.bold { color: #FF9C7A; } .level.wild { color: #D7A6FF; }
-[data-theme="sun"] .level.chill { color: #0B5B2E; } [data-theme="sun"] .level.spicy { color: #6B4300; } [data-theme="sun"] .level.bold { color: #9A2B0B; } [data-theme="sun"] .level.wild { color: #5B1C8A; }
+.level.chill { color: #9BE3C4; } .level.spicy { color: #FFD27A; } .level.bold { color: #FF9C7A; }
+[data-theme="sun"] .level.chill { color: #0B5B2E; } [data-theme="sun"] .level.spicy { color: #6B4300; } [data-theme="sun"] .level.bold { color: #9A2B0B; }
 
 /* Bottom sheet and toast */
 .backdrop { position: fixed; inset: 0; background: rgba(3, 4, 12, .62); z-index: 80; display: flex; align-items: flex-end; justify-content: center; animation: fade .25s ease; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }

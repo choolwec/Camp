@@ -3,14 +3,13 @@ import { haptic, sound } from '../ui/motion.js';
 import { LEVELS, gameFrame, seenDeck, turnOrder, passScreen, rulesCard } from './_engine.js';
 
 // Pure game rules, so they can be tested without a screen.
-export function todLogic({ cards, rng, seen = new Set(), maxLevel = 'wild' }) {
+export function todLogic({ cards, rng, seen = new Set() }) {
   const deck = rng.deck(cards, { seen });
-  const maxIdx = Math.max(0, LEVELS.indexOf(maxLevel));
   const st = { level: 'chill' };
   const logic = {
     get level() { return st.level; },
-    levels: () => LEVELS.slice(0, maxIdx + 1),
-    setLevel(l) { const i = LEVELS.indexOf(l); if (i < 0 || i > maxIdx) return false; st.level = l; return true; },
+    levels: () => [...LEVELS],
+    setLevel(l) { if (!LEVELS.includes(l)) return false; st.level = l; return true; },
     draw(type) {
       const t = type === 'surprise' ? (rng.chance(0.55) ? 'truth' : 'dare') : type;
       return deck.draw((c) => c.level === st.level && c.type === t) || deck.draw((c) => c.level === st.level);
@@ -21,7 +20,7 @@ export function todLogic({ cards, rng, seen = new Set(), maxLevel = 'wild' }) {
 }
 
 export default {
-  id: 'truth-or-dare', title: 'Truth or Dare', blurb: 'Four levels, from Chill to Wild. Cards never repeat.', group: 'cards', icon: '\u2753',
+  id: 'truth-or-dare', title: 'Truth or Dare', blurb: 'Three levels: Foothills, Ridge and Summit. Cards never repeat.', group: 'cards', icon: '\u2753',
   minPlayers: 2, maxPlayers: 40, pass: true, content: ['truth-or-dare'],
   mount(root, ctx) {
     const f = gameFrame(root, ctx, 'Truth or Dare', 'truth-or-dare');
@@ -30,7 +29,7 @@ export default {
       const data = await ctx.content('truth-or-dare');
       const seenKey = 'seen:truth-or-dare';
       const seen = new Set(await ctx.store.get(seenKey, []));
-      const logic = todLogic({ cards: data.cards, rng: ctx.rng, seen, maxLevel: ctx.settings?.maxLevel || 'wild' });
+      const logic = todLogic({ cards: data.cards, rng: ctx.rng, seen });
       const save = () => { ctx.store.set(seenKey, [...seen]) };
       const order = turnOrder(ctx.players, ctx.rng);
       const lv = (id) => data.levels.find((l) => l.id === id);
@@ -45,7 +44,7 @@ export default {
       const setup = () => f.show(
         h('p', { class: 'muted', text: 'Choose where to start. You can raise the level at any time.' }),
         card([h('div', { class: 'eyebrow', text: 'Starting level' }), levelPicker(() => { blurb.textContent = lv(logic.level).blurb; }), blurb]),
-        rulesCard(['Take turns. The person on the spot chooses Truth, Dare or Surprise me.', 'Raise the level whenever the group is ready. Higher levels are bolder.', 'Cards never repeat. Be kind: laugh with people, never at them.']),
+        rulesCard(['Take turns. The person on the spot chooses Truth, Dare or Surprise me.', 'Start in the Foothills and climb when the group is ready.', 'Cards never repeat. Be kind: laugh with people, never at them.']),
         button('Start', { kind: 'sun', big: true, block: true, onClick: () => f.show(passScreen({ to: order.current(), onReady: turn })) }));
 
       const turn = () => {

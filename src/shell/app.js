@@ -32,7 +32,7 @@ const outbox = createOutbox(store);
 const transport = ONLINE_ENABLED ? supabaseTransport({ url: SUPABASE_URL, key: SUPABASE_ANON_KEY }) : offlineTransport;
 const sync = createSync({ log, outbox, store, transport });
 const camp = await content('camp');
-const settings = await store.get('settings', { theme: 'auto', maxLevel: 'wild' });
+const settings = await store.get('settings', { theme: 'auto' });
 if (settings.sound === undefined) settings.sound = true;
 setSound(settings.sound);
 let me = await store.get('me', null);
@@ -100,7 +100,7 @@ async function home(el) {
   const dial = makeDial({ timed, now: clockNow, showSky, restSky: () => showSky(skyHour()), onProgramme: () => ctx.go('schedule') });
 
   const dinnerCard = h('button', { class: 'feature', type: 'button', onClick: () => { haptic(6); ctx.go('dinner'); } },
-    h('img', { src: new URL('../img/dinner-setting.jpg', import.meta.url).href, alt: '', loading: 'eager' }),
+    h('img', { src: new URL('../img/dinner/hero.webp', import.meta.url).href, alt: '', loading: 'eager' }),
     h('span', { class: 'ftext' }, h('small', { text: `Saturday dinner, ${dinner.start}` }), h('b', { text: dinner.title }), h('span', { text: 'What to wear and how the night runs' })));
 
   // Get ready: shown until camp starts.
@@ -255,7 +255,6 @@ async function more(el) {
   const repaint = () => more(el);
   const themeRow = h('div', { class: 'row' }, ...[['auto', 'Follow the sky'], ['dark', 'Always night'], ['sun', 'Bright sun']].map(([t, l]) => chip(l, { pressed: settings.theme === t || (t === 'auto' && settings.theme === 'light'), onClick: () => { settings.theme = t; applyTheme(); saveSettings(); repaint(); } })));
   const soundRow = h('div', { class: 'row' }, ...[[true, 'On'], [false, 'Off']].map(([v, l]) => chip(l, { pressed: settings.sound === v, onClick: () => { settings.sound = v; setSound(v); saveSettings(); repaint(); } })));
-  const lvRow = h('div', { class: 'row' }, ...['chill', 'spicy', 'bold', 'wild'].map((l) => chip(l[0].toUpperCase() + l.slice(1), { pressed: settings.maxLevel === l, onClick: () => { settings.maxLevel = l; saveSettings(); repaint(); } })));
   const ready = h('p', { class: 'muted', text: 'Checking saved files...' });
   offlineStatus().then((r) => { ready.textContent = r.ok ? `Ready for camp. All ${r.total} files are saved on this phone. App version ${r.version}.` : `Not ready: ${r.have} of ${r.total} files saved. Open the app once with signal or Wi-Fi and keep it open for a minute.`; ready.className = r.ok ? 'okline' : 'warnline'; });
   const suspect = clockSuspect(Date.now(), camp.start, camp.end);
@@ -266,7 +265,7 @@ async function more(el) {
     h('div', { class: 'grouphead', text: 'Know before you go' }), h('div', { class: 'list' }, tile('bag', 'Packing list', 'Tick things off', go('packing')), tile('car', 'Getting there', 'Meeting point and travel', go('getting-there')), tile('rules', 'Camp rules', 'Look after each other', go('rules')), tile('map', 'Places', 'What is where', go('places'))),
     h('div', { class: 'grouphead', text: 'This phone' }),
     card([h('h3', { text: 'Offline check' }), ready, h('p', { class: 'muted', text: 'There is no signal at camp. Add the app to your home screen, then check this says Ready.' }), h('h3', { text: 'Install' }), h('p', { class: 'muted', text: standalone() ? 'Installed. It works with no signal.' : 'Open the browser menu and choose Add to Home Screen (on iPhone: Share, then Add to Home Screen).' })]),
-    card([h('h3', { text: 'Look' }), themeRow, h('h3', { class: 'gap', text: 'Sounds' }), soundRow, h('h3', { class: 'gap', text: 'Highest Truth or Dare level' }), lvRow]),
+    card([h('h3', { text: 'Look' }), themeRow, h('h3', { class: 'gap', text: 'Sounds' }), soundRow]),
     ONLINE_ENABLED ? card([h('h3', { text: 'Sync' }), h('p', { text: `Waiting to send: ${st.pending}. ${st.lastSync ? 'Last sync ' + new Date(st.lastSync).toLocaleTimeString('en-GB') : 'Not synced yet.'}` }), button('Sync now', { kind: 'ghost', block: true, onClick: async () => { const s = await sync.run(); toast(s.lastError ? 'No connection, try later.' : 'Synced'); repaint(); } })]) : null,
     suspect ? card([h('p', { class: 'warnline', text: 'Your phone clock looks wrong for these dates. Times on screen may be off.' })]) : null,
     h('div', { class: 'list' }, tile('users', 'Leader tools', 'Needs the leader PIN', go('leader')))));
@@ -309,6 +308,27 @@ let queue = Promise.resolve();
 const route = () => { queue = queue.then(render, render); };
 addEventListener('hashchange', route);
 route();
+
+// The first time the app opens on a phone, ask for a name. Skipping, or closing the sheet, is remembered.
+async function askName() {
+  if (me || await store.get('askedName', false)) return;
+  const input = h('input', { class: 'input', placeholder: 'Your first name', 'aria-label': 'Your name', autocomplete: 'off', maxlength: '30', enterkeyhint: 'done' });
+  const msg = h('p', { class: 'warnline', role: 'alert' });
+  const save = () => {
+    const name = input.value.trim();
+    if (!name) { msg.textContent = 'Type your name, or tap Skip.'; input.focus(); return false; }
+    ctx.setMe({ cid: newId(ctx.now()), name }).then(() => { toast(`Welcome, ${name}`); route(); });
+    return true;
+  };
+  const sh = sheet({
+    title: 'What is your name?',
+    body: h('div', { class: 'stack' }, h('p', { class: 'muted', text: 'The games and your You page use it. It is saved on this phone.' }), input, msg),
+    actions: [{ label: 'Save', kind: 'sun block', onClick: save }, { label: 'Skip', kind: 'ghost block' }],
+    onClose: () => { store.set('askedName', true); },
+  });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && save()) sh.close(); });
+}
+queue.then(askName);
 if (ONLINE_ENABLED) { sync.run(); addEventListener('online', () => sync.run()); }
 // Installed phones, iPhones especially, keep an open app for days. Look for a new version each time it is
 // brought back, and switch to it as soon as that would not interrupt anything.

@@ -83,15 +83,39 @@ export async function schedule(root, ctx) {
 
 export async function dinner(root, ctx) {
   const d = await ctx.content('dinner');
-  const img = (n, alt) => h('img', { src: new URL(`../img/${n}.jpg`, import.meta.url).href, alt, loading: 'eager' });
+  const shot = (n, alt, { cls = '', cap, eager } = {}) => h('figure', { class: `shot ${cls}`.trim() },
+    h('img', { src: new URL(`../img/dinner/${n}.webp`, import.meta.url).href, alt, loading: eager ? 'eager' : 'lazy', decoding: 'async' }),
+    cap ? h('figcaption', { text: cap }) : null);
+  const section = (t, sub) => h('div', { class: 'dhead' }, h('h2', { text: t }), h('p', { class: 'muted', text: sub }));
+  const day = dayLabel(d.day).replace(' (Sabbath)', '');
   return page(root, ctx, d.title,
-    h('p', { class: 'lead', text: `${d.line} ${dayLabel(d.day).replace(' (Sabbath)', '')}, from ${d.start}.` }),
-    h('figure', { class: 'shot wide' }, img('dinner-setting', 'Long tables with white cloths, blue napkins and jars of fairy lights under the trees')),
-    card([h('div', { class: 'eyebrow', text: 'What to wear' }), h('h3', { text: d.wear }), h('div', { class: 'swatches', 'aria-label': 'Theme colours' }, ...d.palette.map((c) => h('i', { style: `background:${c}` })))], { hero: true }),
-    h('div', { class: 'grid2 shots' }, h('figure', { class: 'shot' }, img('dinner-wear', 'Friends in blue denim and white tops'), h('figcaption', { text: 'The look' })), h('figure', { class: 'shot' }, img('dinner-table', 'A table setting with a glass jar of lights and greenery'), h('figcaption', { text: 'The table' }))),
-    h('div', { class: 'grouphead', text: 'How the night runs' }),
+    h('figure', { class: 'shot dhero' },
+      h('img', { src: new URL('../img/dinner/hero.webp', import.meta.url).href, alt: 'A long table set with candles under string lights', loading: 'eager' }),
+      h('figcaption', {}, h('small', { text: `${day}, from ${d.start}` }), h('b', { text: d.line }))),
+    section('What to wear', d.wear),
+    h('div', { class: 'grid2 shots tall' },
+      shot('look-her', 'A blue denim jacket over a plain white top', { cap: 'Denim and white', eager: true }),
+      shot('look-him', 'A denim shirt open over a white T-shirt', { cap: 'Denim shirt', eager: true }),
+      shot('look-jacket', 'A denim jacket worn on an evening walk', { cap: 'The jacket' }),
+      shot('look-sneakers', 'Turned-up jeans with white sneakers', { cap: 'Sneakers' })),
+    card([h('div', { class: 'eyebrow', text: 'Pack before Friday' }),
+      h('ul', { class: 'ticks' }, ...d.checklist.map((t) => h('li', { text: t }))),
+      h('div', { class: 'swatches', 'aria-label': 'Theme colours' }, ...d.palette.map((c) => h('i', { style: `background:${c}` })))], { hero: true }),
+    section('The table', d.table),
+    shot('table', 'A table with a pale cloth and flowers, set outdoors', { cls: 'wide' }),
+    h('div', { class: 'grid2 shots' },
+      shot('table-jars', 'Green leaves in small glass jars'),
+      shot('table-bottles', 'Eucalyptus sprigs in reused glass bottles')),
+    section('The mood', d.mood),
+    shot('music', 'Friends singing around a guitar outdoors', { cls: 'wide' }),
+    h('div', { class: 'grid2 shots' },
+      shot('guitar', 'An acoustic guitar beside a picnic basket'),
+      shot('lights', 'Warm string lights against the night')),
+    section('How the night runs', `It starts at ${d.start} and ends around the fire.`),
     h('ol', { class: 'flow' }, ...d.flow.map((f) => h('li', {}, h('h3', { text: f.title }), h('p', { class: 'muted', text: f.text })))),
-    card([h('div', { class: 'eyebrow', text: 'Mood and music' }), h('p', { text: d.mood }), h('div', { class: 'eyebrow', text: 'The table' }), h('p', { text: d.table, style: 'margin:0' })]));
+    shot('fire-circle', 'People sitting around a campfire among the trees', { cls: 'wide' }),
+    shot('fire', 'A tall bonfire with a crowd around it under a night sky', { cls: 'wide', cap: 'Bonfire' }),
+    h('p', { class: 'muted small', text: 'Pictures are for ideas only. Wear what you have that fits the theme.' }));
 }
 
 export async function meals(root, ctx) {
