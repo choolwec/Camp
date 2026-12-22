@@ -46,7 +46,7 @@ export default {
         button('Narrator: who is who?', { kind: 'ghost', block: true, onClick: () => f.show(card([h('div', { class: 'eyebrow', text: 'For the narrator only' }), h('ul', {}, players.map((p) => h('li', { text: `${p.name}: ${assigned.get(p.id)}` })))]), button('Back to the story', { block: true, onClick: narrate })) }),
         button('Finish game', { kind: 'ghost', block: true, onClick: () => ctx.back() }));
     };
-    f.show(h('p', { class: 'muted', text: 'One person is the narrator and keeps the phone at the end. Everyone else takes the phone in turn to see their secret role.' }),
+    f.show(h('p', { class: 'muted', text: 'Choose a narrator and leave them off the player list. Everyone on the list takes the phone in turn to see their secret role, then hands it back to the narrator.' }),
       rulesCard([`${players.length} players: ${roles.filter((r) => r === 'Mafia').length} mafia, a detective${players.length >= 6 ? ', a doctor' : ''} and townspeople.`, 'The town wins when all the mafia are out. The mafia win when they are as many as everyone else still in.', 'Players who are out keep time and count votes.', 'Games take about 20 minutes. Keep it a story, never personal.']),
       button('Deal the roles', { kind: 'sun', big: true, block: true, onClick: () => dealRoles(f, players, (p) => ROLE_TEXT[assigned.get(p.id)], () => { step = 0; narrate(); }, { label: 'your role' }) }));
     return { destroy() { f.destroy(); } };

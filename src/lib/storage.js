@@ -25,7 +25,7 @@ export function idbAdapter(factory, dbName = 'kuzipa26') {
     const r = factory.open(dbName, 1);
     r.onupgradeneeded = () => r.result.createObjectStore('kv');
     r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
+    r.onerror = () => { dbp = null; rej(r.error); };
   }));
   const run = async (mode, fn) => {
     const db = await open();
@@ -48,6 +48,14 @@ export function idbAdapter(factory, dbName = 'kuzipa26') {
 export function pickAdapter(env = globalThis) {
   if (env.indexedDB) return idbAdapter(env.indexedDB);
   if (env.localStorage) return localStorageAdapter(env.localStorage);
+  return memoryAdapter();
+}
+
+// Some browsers offer a database that then refuses to open. Try it, and fall back rather than show nothing.
+export async function pickWorkingAdapter(env = globalThis) {
+  for (const make of [() => env.indexedDB && idbAdapter(env.indexedDB), () => env.localStorage && localStorageAdapter(env.localStorage)]) {
+    try { const a = make(); if (a) { await a.get('probe'); return a; } } catch { /* try the next one */ }
+  }
   return memoryAdapter();
 }
 

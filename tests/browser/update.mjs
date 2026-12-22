@@ -12,7 +12,7 @@ let ok = false;
 try {
   build();
   await page.goto(BASE + '/#/announcements'); await page.getByRole('button', { name: 'Skip' }).click(); await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(1500);
-  writeFileSync(file, original.replace('Welcome to Higher Ground', 'Updated headline check'));
+  writeFileSync(file, original.replace('Gala dinner: Denim & Flames', 'Updated headline check'));
   build();
   await page.reload(); await page.waitForTimeout(3000);
   await context.setOffline(true);

@@ -1,11 +1,12 @@
 <!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070A16">
 <title>Register: Ambassador Camp 2026</title>
 <link rel="stylesheet" href="./src/ui/tokens.css"><link rel="stylesheet" href="./src/ui/components.css"><link rel="stylesheet" href="./src/ui/theme.css">
-<style>form{display:grid;gap:14px}label{display:grid;gap:6px;font-weight:600}.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hp{position:absolute;left:-9999px}.check{display:flex;gap:12px;align-items:flex-start;font-weight:400}.check input{width:22px;height:22px;flex:none;accent-color:var(--accent)}.screen{padding-bottom:40px}</style></head>
+<style>form{display:grid;gap:14px}form[hidden]{display:none}label{display:grid;gap:6px;font-weight:600}.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hp{position:absolute;left:-9999px}.check{display:flex;gap:12px;align-items:flex-start;font-weight:400}.check input{width:22px;height:22px;flex:none;accent-color:var(--accent)}.screen{padding-bottom:40px}</style></head>
 <body><main class="screen" id="main">
 <header class="screenhead"><div class="eyebrow">Ambassador Camp 2026</div><h1>Register for camp</h1></header>
 <p class="muted">Ambassador Camp 2026: Higher Ground. 25 to 27 December 2026, Kuzipa Campsite. Your details are only seen by the camp leaders and are used only to run the camp and to contact your parent or next of kin in an emergency.</p>
-<form id="f" novalidate>
+<p id="closed" class="card">Registration is not open here. A camp leader will tell you how to register.</p>
+<form id="f" novalidate method="post" hidden>
   <label>Your full name <input class="input" name="name" required autocomplete="name" maxlength="80"></label>
   <label>Your age <input class="input" name="age" type="number" inputmode="numeric" min="16" max="30" required></label>
   <label>Parent or next of kin: full name <input class="input" name="parent_name" required maxlength="80"></label>
@@ -21,6 +22,8 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY, ONLINE_ENABLED } from './src/config.js';
 import { validateRegistration } from './src/lib/registration.js';
 const f = document.getElementById('f'), msg = document.getElementById('msg'), go = document.getElementById('go');
+// The form collects health and next of kin details, so it only appears once there is somewhere safe to send them.
+if (ONLINE_ENABLED) { f.hidden = false; document.getElementById('closed').remove(); }
 f.addEventListener('submit', async (e) => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(f));

@@ -1,7 +1,7 @@
 // Shared game helpers. Games import this and the ui, and nothing else except ctx.
 import { h, button, card, screen, timer as makeTimer } from '../ui/components.js';
 import { gameArt, artColour } from '../ui/art.js';
-import { swipe, haptic } from '../ui/motion.js';
+import { swipe, haptic, isSoundOn } from '../ui/motion.js';
 
 export const LEVELS = ['chill', 'spicy', 'bold']; // shown to players as Vanilla, Caramel, Ginger
 
@@ -63,7 +63,9 @@ export function gameFrame(root, ctx, title, id) {
 }
 
 export function timerBlock(t, { startLabel = 'Start timer' } = {}) {
-  const go = button(startLabel, { kind: 'ghost', onClick: () => { if (t.running()) { t.pause(); go.textContent = 'Resume'; } else { t.start(); go.textContent = 'Pause'; } } });
+  // When a clock runs out, the button offers another go instead of sitting on "Pause".
+  t.whenDone = () => { go.textContent = 'Time is up. Start again'; t.spent = true; };
+  const go = button(startLabel, { kind: 'ghost', onClick: () => { if (t.spent) { t.spent = false; t.reset(); t.start(); go.textContent = 'Pause'; } else if (t.running()) { t.pause(); go.textContent = 'Resume'; } else { t.start(); go.textContent = 'Pause'; } } });
   return h('div', { class: 'stack' }, t.el, go);
 }
 
@@ -98,7 +100,7 @@ export function cardGame(def) {
           };
           const body = def.render(c, api);
           const secs = def.timerSeconds?.(c);
-          const t = secs ? f.timer({ seconds: secs, nowFn: ctx.now }) : null;
+          const t = secs ? f.timer({ seconds: secs, nowFn: ctx.now, onDone: () => { beep(500, 440); t.whenDone?.(); } }) : null;
           const extras = (def.buttons?.(api) || []).map((b) => button(b.label, { kind: 'ghost', onClick: () => b.onClick(api, c) }));
           const face = card([body]);
           swipe(face, { onLeft: () => draw(), onRight: () => done() });
@@ -129,6 +131,7 @@ export function cardGame(def) {
 import { holdToReveal, sheet } from '../ui/components.js';
 
 export function beep(ms = 200, freq = 880) {
+  if (!isSoundOn()) return; // Sounds: Off also means no beeps or buzzing
   try {
     const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (!AC) return;
@@ -180,9 +183,10 @@ export function wordRound(def) {
           let n = 3; const t = h('div', { class: 'timer', text: '3' }); f.show(t);
           const iv = setInterval(() => { n--; if (n <= 0) { clearInterval(iv); play(p); } else t.textContent = String(n); }, 700);
         };
-        const play = (p) => {
+        const play = async (p) => {
           if (dead) return;
-          const deck = (decksSeen[chosen.id] ||= ctx.rng.deck(chosen.words.map((w) => ({ id: w, w })), {}));
+          const deck = (decksSeen[chosen.id] ||= await seenDeck(ctx, `${def.id}-${chosen.id}`, chosen.words.map((w) => ({ id: w, w }))));
+          if (dead) return;
           let got = 0, passed = 0, word = deck.draw();
           const wordEl = h('div', { class: 'text', text: word?.w || '' });
           const score = h('div', { class: 'muted', text: 'Got it: 0' });

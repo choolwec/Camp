@@ -5,13 +5,14 @@ import { icon } from '../ui/icons.js';
 import { createScene } from '../ui/scene.js';
 import { transition, haptic, sound, setSound } from '../ui/motion.js';
 import { gameArt } from '../ui/art.js';
-import { createStore, pickAdapter } from '../lib/storage.js';
+import { createStore, pickWorkingAdapter } from '../lib/storage.js';
 import { createLog } from '../lib/eventlog.js';
 import { createOutbox } from '../lib/outbox.js';
 import { createSync, offlineTransport } from '../lib/sync.js';
 import { supabaseTransport } from '../lib/supabase-transport.js';
 import { createRng, hashString } from '../lib/rng.js';
 import { deviceId, newId } from '../lib/ids.js';
+import { currentNews } from '../lib/news.js';
 import { inWindow, clockSuspect, localParts, formatTime, currentAndNext, toEpochDT } from '../lib/time.js';
 import { makeHero, makeDial } from '../features/today.js';
 import { PAGES, scheduleModel } from '../features/camp-pages.js';
@@ -22,7 +23,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY, ONLINE_ENABLED } from '../config.js';
 
 const root = document.getElementById('app');
 const navEl = document.getElementById('nav');
-const store = createStore(pickAdapter());
+const store = createStore(await pickWorkingAdapter());
 const content = (() => { const c = new Map(); return (n) => { if (!c.has(n)) c.set(n, fetch(new URL(`../content/${n}.json`, import.meta.url)).then((r) => r.json())); return c.get(n); }; })();
 
 const dev = await deviceId(store);
@@ -85,6 +86,18 @@ async function offlineStatus() {
   } catch { return { ok: false, have: 0, total: 0 }; }
 }
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const canSave = () => 'serviceWorker' in navigator && 'caches' in globalThis;
+const OPEN_PROPER = 'This browser cannot save the app. Copy the link and open it in Safari (iPhone) or Chrome (Android).';
+// What to tell the camper about saving for no signal. On an iPhone only the home screen icon counts, because it
+// keeps its own copy, so a Safari tab is never called ready.
+function savedState(r) {
+  if (!canSave()) return { ok: false, short: 'Open the link in Safari or Chrome', long: OPEN_PROPER };
+  if (isIOS() && !standalone()) return { ok: false, short: 'Add to Home Screen, then open the new icon', long: 'Not ready yet. On iPhone, tap Share, then Add to Home Screen. Open the new icon while you still have signal and wait here for Ready.' };
+  if (r.ok) return { ok: true, short: 'Ready for camp', long: `Ready for camp. All ${r.total} files are saved on this phone. App version ${r.version}.` };
+  const n = r.total ? ` ${r.have} of ${r.total} files so far.` : '';
+  return { ok: false, short: `Saving, keep this open.${n}`, long: `Saving for no signal.${n} Keep the app open with signal or Wi-Fi until this says Ready.` };
+}
 
 // ---- Shared bits ----
 const hue = (str) => { let n = 0; for (const c of String(str)) n = (n * 31 + c.charCodeAt(0)) % 360; return n; };
@@ -110,7 +123,7 @@ async function home(el) {
     const total = info.packing.reduce((n, g) => n + g.items.length, 0);
     const steps = [
       ['Add to your home screen', standalone() ? 'Done' : 'So it opens like an app', !!standalone(), 'more'],
-      ['Saved for no signal', off.ok ? 'Ready for camp' : 'Keep this open with signal for a minute', off.ok, 'more'],
+      ['Saved for no signal', savedState(off).short, savedState(off).ok, 'more'],
       ['Pack your bag', `${packed.length} of ${total} packed`, packed.length >= total, 'packing'],
     ];
     const done = steps.filter((s) => s[2]).length;
@@ -120,7 +133,7 @@ async function home(el) {
   };
 
   const extra = (await store.get('newsExtra', [])) || [];
-  const latest = [...extra, ...news.items].sort((x, y) => String(y.t).localeCompare(String(x.t)))[0];
+  const latest = currentNews(extra, news.items, clockNow())[0];
   const verse = camp.verses[Math.abs(hashString(localParts(clockNow()).date)) % camp.verses.length];
   const isBefore = clockNow() < timed[0].startMs;
   if (isBefore) await paintReady();
@@ -134,18 +147,18 @@ async function home(el) {
     latest ? h('button', { class: 'card tap newsline', type: 'button', onClick: () => ctx.go('announcements') }, h('div', { class: 'eyebrow', text: 'From the leaders' }), h('h3', { text: latest.title }), h('p', { class: 'muted', text: latest.body })) : null,
     h('blockquote', { class: 'verse' }, h('p', { text: verse.text }), h('cite', { text: verse.ref }))));
   const iv = setInterval(() => { hero.paint(); dial.tick(); }, 1000);
-  const again = setTimeout(() => { if (isBefore && ready.isConnected) paintReady(); }, 3500);
-  return { destroy() { clearInterval(iv); clearTimeout(again); dial.destroy(); el.replaceChildren(); } };
+  // Keep the "Saved for no signal" line moving until the download has finished.
+  const again = isBefore ? setInterval(async () => { if (!ready.isConnected) return; await paintReady(); if (savedState(await offlineStatus()).ok) clearInterval(again); }, 2500) : 0;
+  return { destroy() { clearInterval(iv); clearInterval(again); dial.destroy(); el.replaceChildren(); } };
 }
 
 // ---- Map ----
 // What each place on the map opens. [label, route, icon, short line]
 const PLACE_ACTIONS = {
-  'fire-pit': [['Play games', 'games', 'games', 'Truth or Dare and 19 more'], ['Gala dinner and bonfire', 'dinner', 'flame', 'Denim & Flames']],
+  'fire-pit': [['Play games', 'games', 'games', 'Truth or Dare and 19 more'], ['Gala dinner and bonfire', 'dinner', 'flame', 'Denim & Flames'], ['Fire Words', 'fire-words', 'pen', 'Write what you will carry'], ['Letter to 2030 me', 'letter', 'mail', 'Kept on your phone']],
   'main-shelter': [['Schedule', 'schedule', 'calendar', 'Day by day'], ['News from the leaders', 'announcements', 'mail', 'Announcements']],
   kitchen: [['Meals', 'meals', 'meals', 'What and when']],
   'play-area': [['People met', 'people', 'users', 'Swap camper cards']],
-  riverside: [['Fire Words', 'fire-words', 'pen', 'Write what you will carry'], ['Letter to 2030 me', 'letter', 'mail', 'Kept on your phone']],
   'car-park': [['Getting there', 'getting-there', 'car', 'Meeting point and travel']],
   tents: [['Packing list', 'packing', 'bag', 'Tick things off']],
   'obstacle-course': [['Stamp hunt', 'hunt', 'stamp', 'Find the stations']],
@@ -188,11 +201,12 @@ async function you(el) {
   const head = h('section', { class: 'youhead' },
     me ? avatar(me.name) : null,
     me ? h('h1', { text: me.name }) : h('h1', {}, 'Your ', h('em', { text: 'camp' })),
-    h('p', { class: 'muted', text: 'Stamps, friends and memories, kept on this phone.' }));
+    h('p', { class: 'muted', text: 'Stamps, friends and memories, kept on this phone.' }),
+    me ? h('button', { class: 'chip', type: 'button', onClick: () => askName(true) }, 'Change name') : null);
   el.replaceChildren(h('main', { class: 'screen you' }, head,
     h('div', { class: 'grouphead', text: 'At camp' }), h('div', { class: 'list' }, tile('stamp', 'Stamp hunt', 'Find the secret words', go('hunt')), tile('users', 'People met', 'Swap camper cards', go('people')), tile('trophy', 'Awards Night', 'Vote for your heroes', go('awards'))),
     h('div', { class: 'grouphead', text: 'Remember' }), h('div', { class: 'list' }, tile('pen', 'Fire Words', 'What you will carry home', go('fire-words')), tile('mail', 'Letter to 2030 me', 'Kept on this phone', go('letter')), tile('camp', 'Camp passport', 'Your camp in four cards', go('wrapped'))),
-    h('div', { class: 'grouphead', text: 'Share with no signal' }), h('div', { class: 'list' }, tile('qr', 'Scan a code', 'Friends and news', go('scan')), tile('next', 'Send my votes', 'A leader scans your screen', go('share')))));
+    h('div', { class: 'grouphead', text: 'Share with no signal' }), h('div', { class: 'list' }, tile('qr', 'Scan a code', 'Friends and news', go('scan')), camp.leaderPinHash ? tile('next', 'Send my votes', 'A leader scans your screen', go('share')) : null)));
   return { destroy() { el.replaceChildren(); } };
 }
 
@@ -201,16 +215,18 @@ async function players() { return store.get('players', []); }
 async function lobby(el) {
   const defs = await Promise.all(GAME_IDS.map(loadGame));
   let list = await players();
-  if (me && !list.some((p) => p.id === me.cid)) list = [{ id: me.cid, name: me.name }, ...list];
   const save = () => store.set('players', list);
+  // You are in the game unless you took yourself out, for example to narrate.
+  let leftOut = await store.get('leftOut', false);
+  if (me && !leftOut && !list.some((p) => p.id === me.cid)) { list = [{ id: me.cid, name: me.name }, ...list]; await save(); }
   const bar = h('button', { class: 'playbar', type: 'button' });
   const paintBar = () => bar.replaceChildren(h('span', { class: 'faces' }, ...(list.length ? list.slice(0, 5).map((p) => avatar(p.name)) : [h('span', { class: 'avatar empty', html: icon('plus') })])),
     h('span', { class: 'tx' }, h('b', { text: list.length ? `${list.length} playing` : 'Who is playing?' }), h('small', { text: list.length ? 'Tap to add or remove' : 'Add everyone taking a turn' })), h('span', { class: 'go', html: icon('next') }));
   const openRoster = () => {
     const roster = h('div', { class: 'roster' });
-    const nameIn = h('input', { class: 'input', placeholder: 'Add a player', 'aria-label': 'Player name', autocomplete: 'off', enterkeyhint: 'done' });
+    const nameIn = h('input', { class: 'input', placeholder: 'Add a player', 'aria-label': 'Player name', autocomplete: 'off', maxlength: '30', enterkeyhint: 'done' });
     const paintRoster = () => roster.replaceChildren(h('p', { class: 'muted', text: list.length ? `${list.length} playing. Everyone who will take a turn goes here.` : 'Add the people playing.' }),
-      ...list.map((p) => h('div', { class: 'person' }, avatar(p.name), h('span', { class: 'tx' }, h('b', { text: p.name })), h('button', { class: 'iconbtn', type: 'button', 'aria-label': `Remove ${p.name}`, html: icon('close'), onClick: () => { list = list.filter((x) => x.id !== p.id); save(); paintRoster(); paintBar(); } }))));
+      ...list.map((p) => h('div', { class: 'person' }, avatar(p.name), h('span', { class: 'tx' }, h('b', { text: p.name })), h('button', { class: 'iconbtn', type: 'button', 'aria-label': `Remove ${p.name}`, html: icon('close'), onClick: () => { list = list.filter((x) => x.id !== p.id); if (p.id === me?.cid) { leftOut = true; store.set('leftOut', true); } save(); paintRoster(); paintBar(); } }))));
     const add = () => { const n = nameIn.value.trim(); if (!n) return; list.push({ id: newId(), name: n }); nameIn.value = ''; save(); paintRoster(); paintBar(); };
     nameIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
     paintRoster();
@@ -245,18 +261,25 @@ async function play(el, id) {
   const seed = `${dev}|${id}|${Date.now()}`;
   const gctx = { ...ctx, players: roster, rng: createRng(hashString(seed)), settings, ui: {}, back: () => { location.hash = '#/games'; },
     store: { get: (k, d) => store.get(`g:${id}:${k}`, d), set: (k, v) => store.set(`g:${id}:${k}`, v) } };
-  return def.mount(el, gctx);
+  let lock = null, over = false;
+  const wake = async () => { try { if (!over && document.visibilityState === 'visible') lock = await navigator.wakeLock?.request('screen'); } catch { /* a bonus */ } };
+  wake(); document.addEventListener('visibilitychange', wake);
+  const game = await def.mount(el, gctx);
+  return { destroy() { over = true; document.removeEventListener('visibilitychange', wake); lock?.release().catch(() => {}); game?.destroy(); } };
 }
 
 // ---- Camp: information, phone setup and settings ----
+let watch = 0;
 async function more(el) {
+  clearInterval(watch);
   const st = await sync.status();
   const go = (r) => () => ctx.go(r);
   const repaint = () => more(el);
   const themeRow = h('div', { class: 'row' }, ...[['auto', 'Follow the sky'], ['dark', 'Always night'], ['sun', 'Bright sun']].map(([t, l]) => chip(l, { pressed: settings.theme === t || (t === 'auto' && settings.theme === 'light'), onClick: () => { settings.theme = t; applyTheme(); saveSettings(); repaint(); } })));
   const soundRow = h('div', { class: 'row' }, ...[[true, 'On'], [false, 'Off']].map(([v, l]) => chip(l, { pressed: settings.sound === v, onClick: () => { settings.sound = v; setSound(v); saveSettings(); repaint(); } })));
   const ready = h('p', { class: 'muted', text: 'Checking saved files...' });
-  offlineStatus().then((r) => { ready.textContent = r.ok ? `Ready for camp. All ${r.total} files are saved on this phone. App version ${r.version}.` : `Not ready: ${r.have} of ${r.total} files saved. Open the app once with signal or Wi-Fi and keep it open for a minute.`; ready.className = r.ok ? 'okline' : 'warnline'; });
+  const check = () => offlineStatus().then((r) => { const s = savedState(r); ready.textContent = s.long; ready.className = s.ok ? 'okline' : 'warnline'; if (s.ok || !canSave()) clearInterval(watch); });
+  check(); watch = setInterval(check, 2500);
   const suspect = clockSuspect(Date.now(), camp.start, camp.end);
   const scroll = scrollY;
   el.replaceChildren(screen('Camp', { eyebrow: camp.location.name },
@@ -268,16 +291,16 @@ async function more(el) {
     card([h('h3', { text: 'Look' }), themeRow, h('h3', { class: 'gap', text: 'Sounds' }), soundRow]),
     ONLINE_ENABLED ? card([h('h3', { text: 'Sync' }), h('p', { text: `Waiting to send: ${st.pending}. ${st.lastSync ? 'Last sync ' + new Date(st.lastSync).toLocaleTimeString('en-GB') : 'Not synced yet.'}` }), button('Sync now', { kind: 'ghost', block: true, onClick: async () => { const s = await sync.run(); toast(s.lastError ? 'No connection, try later.' : 'Synced'); repaint(); } })]) : null,
     suspect ? card([h('p', { class: 'warnline', text: 'Your phone clock looks wrong for these dates. Times on screen may be off.' })]) : null,
-    h('div', { class: 'list' }, tile('users', 'Leader tools', 'Needs the leader PIN', go('leader')))));
+    camp.leaderPinHash ? h('div', { class: 'list' }, tile('users', 'Leader tools', 'Needs the leader PIN', go('leader'))) : null));
   scrollTo(0, scroll);
-  return { destroy() { el.replaceChildren(); } };
+  return { destroy() { clearInterval(watch); el.replaceChildren(); } };
 }
 
 const ROUTES = { ...PAGES, ...LIFE_PAGES, ...OFFLINE_PAGES, home, games: lobby, map: mapPage, you, team: you, join: you, points: you, more, camp: more };
 delete ROUTES['whats-next'];
 
 // Which place on the map a page belongs to, shown above its title.
-const PLACE_OF = { schedule: 'Main shelter', announcements: 'Main shelter', meals: 'Kitchen', dinner: 'Fire pit', people: 'Play area', hunt: 'Adventure trail', 'fire-words': 'Riverside', letter: 'Riverside', 'getting-there': 'Car park', packing: 'Tents', awards: 'Quiet corner', rules: 'Washrooms', emergency: 'Help', places: 'Map', scan: 'No signal needed', share: 'No signal needed', leader: 'Leaders' };
+const PLACE_OF = { schedule: 'Main shelter', announcements: 'Main shelter', meals: 'Kitchen', dinner: 'Fire pit', people: 'Play area', hunt: 'Around camp', 'fire-words': 'Fire pit', letter: 'Fire pit', 'getting-there': 'Car park', packing: 'Tents', awards: 'Secondary shelter', rules: 'Camp', emergency: 'Help', places: 'Map', scan: 'No signal needed', share: 'No signal needed', leader: 'Leaders' };
 function tagPlace(id) {
   const head = root.querySelector('.screenhead');
   if (PLACE_OF[id] && head && !head.querySelector('.eyebrow')) head.prepend(h('div', { class: 'eyebrow pagetag', text: PLACE_OF[id] }));
@@ -310,32 +333,36 @@ addEventListener('hashchange', route);
 route();
 
 // The first time the app opens on a phone, ask for a name. Skipping, or closing the sheet, is remembered.
-async function askName() {
-  if (me || await store.get('askedName', false)) return;
-  const input = h('input', { class: 'input', placeholder: 'Your first name', 'aria-label': 'Your name', autocomplete: 'off', maxlength: '30', enterkeyhint: 'done' });
+async function askName(change = false) {
+  if (!change && (me || await store.get('askedName', false))) return;
+  const input = h('input', { class: 'input', placeholder: 'Your first name', 'aria-label': 'Your name', autocomplete: 'off', maxlength: '30', enterkeyhint: 'done', value: change ? me.name : '' });
   const msg = h('p', { class: 'warnline', role: 'alert' });
   const save = () => {
     const name = input.value.trim();
     if (!name) { msg.textContent = 'Type your name, or tap Skip.'; input.focus(); return false; }
-    ctx.setMe({ cid: newId(ctx.now()), name }).then(() => { toast(`Welcome, ${name}`); route(); });
+    const cid = change ? me.cid : newId(ctx.now());
+    ctx.setMe({ cid, name }).then(async () => {
+      if (change) await store.set('players', (await players()).map((p) => (p.id === cid ? { id: cid, name } : p)));
+      toast(change ? 'Name changed' : `Welcome, ${name}`); route();
+    });
     return true;
   };
   const sh = sheet({
     title: 'What is your name?',
     body: h('div', { class: 'stack' }, h('p', { class: 'muted', text: 'The games and your You page use it. It is saved on this phone.' }), input, msg),
-    actions: [{ label: 'Save', kind: 'sun block', onClick: save }, { label: 'Skip', kind: 'ghost block' }],
+    actions: [{ label: 'Save', kind: 'sun block', onClick: save }, { label: change ? 'Cancel' : 'Skip', kind: 'ghost block' }],
     onClose: () => { store.set('askedName', true); },
   });
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && save()) sh.close(); });
 }
-queue.then(askName);
+queue.then(() => askName());
 if (ONLINE_ENABLED) { sync.run(); addEventListener('online', () => sync.run()); }
 // Installed phones, iPhones especially, keep an open app for days. Look for a new version each time it is
 // brought back, and switch to it as soon as that would not interrupt anything.
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   let had = !!navigator.serviceWorker.controller, stale = false;
   const swap = () => {
-    const busy = /^#\/(play|wrapped|letter|fire-words|scan|share)/.test(location.hash) || document.querySelector('.sheet') || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
+    const busy = /^#\/(play|wrapped|letter|fire-words|scan|share|leader|hunt|awards)/.test(location.hash) || document.querySelector('.sheet') || [...root.querySelectorAll('input:not([type=checkbox]), textarea')].some((x) => x.value) || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
     if (stale && !busy) location.reload();
   };
   navigator.serviceWorker.addEventListener('controllerchange', () => { stale = had; had = true; swap(); });

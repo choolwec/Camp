@@ -288,7 +288,7 @@ function pinsAndFolk(day){
   for(let i=0;i<4;i++)o+=`<text x="${fx-20+i*16}" y="${fy-60}" font-size="26" fill="#ffd9a0" class="spark" style="--dx:${(i-1.5)*18}px;animation-delay:${-i*.8}s" font-family="${SANS}">&#9834;</text>`;
  }
  return o}
-const SAY_DAY=['Is it supper yet?','Race you to the shelter!','Eagles are winning. Obviously.','Did you find the stamp stations?','Who has the sunscreen?','I swear that tree moved.','Higher Ground!','Be nice to the chess pieces.'];
+const SAY_DAY=['Is it supper yet?','Race you to the shelter!','I am winning at chess. Obviously.','Did you find the stamp stations?','Who has the sunscreen?','I swear that tree moved.','Higher Ground!','Be nice to the chess pieces.'];
 const SAY_NIGHT=['Sing the next one!','Mind the sparks.','This is the best bit of camp.','Is the marshmallow supposed to be black?','Shh, listen to the crickets.','Pass the blanket.'];
 function bubble(x,y,t){const b=document.createElement('div');b.className='bubble';b.textContent=t;b.style.left=x+'px';b.style.top=y+'px';document.body.append(b);setTimeout(()=>b.remove(),2300)}
 function burst(x,y,cols){for(let i=0;i<14;i++){const d=document.createElement('i');d.className='spk';d.style.left=x+'px';d.style.top=y+'px';d.style.background=cols[i%cols.length];d.style.setProperty('--dx',((Math.random()-.5)*130)+'px');d.style.setProperty('--dy',(-30-Math.random()*110)+'px');document.body.append(d);setTimeout(()=>d.remove(),1000)}}

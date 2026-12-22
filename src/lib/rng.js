@@ -57,6 +57,7 @@ export function createDeck(items, rng, { seen = new Set(), key = 'id' } = {}) {
     },
     remaining: (filter = null) => order.filter((c) => !seen.has(c[key]) && (!filter || filter(c))).length,
     seenIds: () => [...seen],
-    reset() { seen.clear(); i = 0; },
+    // With a filter, only those cards come back into play.
+    reset(filter = null) { if (filter) for (const c of order) { if (filter(c)) seen.delete(c[key]); } else seen.clear(); i = 0; },
   };
 }

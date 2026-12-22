@@ -1,4 +1,4 @@
-import { h, button, chip } from '../ui/components.js';
+import { h, button } from '../ui/components.js';
 import { cardGame } from './_engine.js';
 
 export default cardGame({
@@ -8,6 +8,6 @@ export default cardGame({
   render: (c) => {
     const story = h('p', { class: 'muted', text: '', hidden: true });
     const more = button('Any stories?', { kind: 'ghost', onClick: () => { story.hidden = false; story.textContent = 'Anyone with a finger down can tell the story. Only if they want to.'; } });
-    return h('div', { class: 'prompt' }, chip(c.theme), h('div', { class: 'text', text: c.text }), more, story);
+    return h('div', { class: 'prompt' }, h('span', { class: 'chip', text: c.theme }), h('div', { class: 'text', text: c.text }), more, story);
   },
 });

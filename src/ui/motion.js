@@ -1,6 +1,7 @@
 // Touch feedback and movement: screen transitions, haptics, soft sounds, swipes. All of it is optional polish.
 let soundOn = true;
 export const setSound = (v) => { soundOn = !!v; };
+export const isSoundOn = () => soundOn;
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export const haptic = (p = 8) => { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(p); } catch { /* not supported */ } };

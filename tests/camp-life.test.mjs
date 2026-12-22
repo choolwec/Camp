@@ -29,3 +29,9 @@ test('awards: one vote per camper per award, winner by count', () => {
   const t = tallyAwards(events, awards).find((x) => x.id === a);
   assert.equal(t.winner, 'Ruth'); assert.deepEqual(t.ranked, [['Ruth', 2]]);
 });
+
+test('awards: spelling and spacing do not split a nominee', () => {
+  const a = awards.items[0].id;
+  const votes = ['John', 'john ', 'JOHN', 'Mary', 'Mary'].map((n, i) => ev({ type: 'vote', cid: 'c' + i, ref: a, meta: { nominee: n } }));
+  assert.equal(tallyAwards(votes, awards).find((x) => x.id === a).winner, 'John');
+});

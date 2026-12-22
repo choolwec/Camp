@@ -125,7 +125,7 @@
         },
         {
           "id": "dinner",
-          "text": "Dinner: blue denim, a plain white top and sneakers. A denim jacket if you like",
+          "text": "Gala dinner: blue denim, a plain white top and sneakers. A denim jacket if you like",
           "must": true
         }
       ]
@@ -186,7 +186,7 @@
         {
           "id": "games",
           "text": "Board games and cards to share (bring any you have)",
-          "must": true
+          "must": false
         }
       ]
     }
@@ -255,10 +255,10 @@
       "My name is ...",
       "We are at Kuzipa Campsite, Chongwe, about 45 km east of Lusaka.",
       "What happened, and how many people are hurt.",
-      "Stay on the line."
+      "Then stay on the line until you are told to hang up."
     ],
     "location": "Kuzipa Campsite, Chongwe, east of Lusaka. Coordinates -15.343172, 28.7286865.",
     "todo": true,
-    "note": "Numbers not yet supplied show as No number yet."
+    "note": "Ask a camp leader if you need a number that is not shown."
   }
 }

@@ -3,7 +3,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const BASE = process.env.BASE || 'http://localhost:8765/tests/browser/pages.html';
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 let failed = 0;
-const cases = [['whats-next', '2026-12-25T07:00', /Depart Lusaka|up next|happening now/i], ['whats-next', '2026-12-25T09:30', /happening now/i], ['whats-next', '2027-01-05T09:00', /Camp is over/], ['schedule', '2026-12-26T09:00', /Sabbath/], ['meals', '2026-12-25T07:00', /Breakfast/], ['packing', '2026-12-25T07:00', /Bedding/], ['rules', '2026-12-25T07:00', /kind/i], ['getting-there', '2026-12-25T07:00', /05:00/], ['emergency', '2026-12-25T07:00', /What to say/], ['announcements', '2026-12-25T07:00', /Welcome/], ['places', '2026-12-25T07:00', /Tents/]];
+const cases = [['whats-next', '2026-12-25T07:00', /Depart Lusaka|up next|happening now/i], ['whats-next', '2026-12-25T09:30', /happening now/i], ['whats-next', '2027-01-05T09:00', /Camp is over/], ['schedule', '2026-12-26T09:00', /Sabbath/], ['meals', '2026-12-25T07:00', /Breakfast/], ['packing', '2026-12-25T07:00', /Bedding/], ['rules', '2026-12-25T07:00', /kind/i], ['getting-there', '2026-12-25T07:00', /05:00/], ['emergency', '2026-12-25T07:00', /What to say/], ['announcements', '2026-12-25T09:00', /Welcome/], ['places', '2026-12-25T07:00', /Tents/]];
 for (const [pg, at, re] of cases) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));

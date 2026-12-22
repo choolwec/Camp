@@ -4,7 +4,7 @@
     {
       "id": "camp-sign",
       "placeId": null,
-      "clue": "Find the sign that tells you what to do with your soul: recharge, rediscover, reconnect.",
+      "clue": "Find the big wooden sign at camp. What is the first thing it tells you to do?",
       "codeword": "RECHARGE",
       "tier": "easy"
     },

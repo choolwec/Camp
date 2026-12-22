@@ -15,9 +15,12 @@ test('truth or dare: levels, caps, no repeats', () => {
   assert.equal(g.setLevel('bold'), true);
   const seen = new Set();
   for (let i = 0; i < 4; i++) { const c = g.draw('surprise'); assert.equal(c.level, 'bold'); assert.ok(!seen.has(c.id)); seen.add(c.id); }
-  let n = 4; while (g.draw('truth')) n++;
-  assert.equal(n, td.cards.filter((c) => c.level === 'bold').length, 'every bold card drawn exactly once');
-  assert.equal(g.draw('dare'), null);
+  // Every bold truth comes up once before any repeats, and Truth never turns into a dare.
+  const truths = td.cards.filter((c) => c.level === 'bold' && c.type === 'truth').length;
+  const left = truths - [...seen].filter((id) => td.cards.find((c) => c.id === id).type === 'truth').length;
+  for (let i = 0; i < left; i++) { const c = g.draw('truth'); assert.equal(c.type, 'truth'); assert.ok(!seen.has(c.id)); seen.add(c.id); }
+  const again = g.draw('truth');
+  assert.equal(again.type, 'truth'); assert.equal(again.level, 'bold'); assert.ok(seen.has(again.id));
 });
 
 test('turn order and persistent seen deck', async () => {

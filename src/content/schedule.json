@@ -31,7 +31,7 @@
       "end": "13:00"
     },
     {
-      "id": "s05", "photo": "activities/meal.webp",
+      "id": "s05", "photo": "activities/arrive.webp",
       "day": "2026-12-25",
       "start": "13:00",
       "title": "Lunch",
@@ -58,7 +58,7 @@
       "end": "18:00"
     },
     {
-      "id": "s08", "photo": "activities/table.webp",
+      "id": "s08", "photo": "activities/bonfire.webp",
       "day": "2026-12-25",
       "start": "18:00",
       "title": "Supper",
@@ -94,7 +94,7 @@
       "end": "07:30"
     },
     {
-      "id": "s11", "photo": "activities/table.webp",
+      "id": "s11", "photo": "activities/sunrise.webp",
       "day": "2026-12-26",
       "start": "07:30",
       "title": "Breakfast",
@@ -121,7 +121,7 @@
       "end": "13:00"
     },
     {
-      "id": "s14", "photo": "activities/meal.webp",
+      "id": "s14", "photo": "activities/arrive.webp",
       "day": "2026-12-26",
       "start": "13:00",
       "title": "Lunch",
@@ -166,7 +166,7 @@
       "end": "07:30"
     },
     {
-      "id": "s20", "photo": "activities/table.webp",
+      "id": "s20", "photo": "activities/sunrise.webp",
       "day": "2026-12-27",
       "start": "07:30",
       "title": "Breakfast",

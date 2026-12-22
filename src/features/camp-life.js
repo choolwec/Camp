@@ -5,7 +5,6 @@ import { icon } from '../ui/icons.js';
 import { haptic, sound } from '../ui/motion.js';
 import { newId } from '../lib/ids.js';
 import { pack, qrSvg } from '../lib/qrcodec.js';
-import { toEpochDT } from '../lib/time.js';
 import { redeem, tallyAwards, wrapped } from './camp-life-logic.js';
 
 const out = (root, ctx, title, ...kids) => { root.replaceChildren(screen(title, { back: ctx.back }, ...kids)); return { destroy() { root.replaceChildren(); } }; };
@@ -44,6 +43,7 @@ export async function hunt(root, ctx) {
     await ctx.record({ type: 'stamp', cid: me.cid, who: me.name, ref: r.station.id, reason: 'Stamp hunt' });
     input.value = ''; msg.textContent = 'Found it! Stamp collected.'; celebrate(); paint();
   };
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
   paint();
   return out(root, ctx, 'Stamp hunt', card([meter], { hero: true }), card([h('h3', { text: 'Found a station?' }), h('p', { class: 'muted', text: 'Each station has a secret word. Type it in to collect the stamp.' }), input, msg, button('Collect stamp', { kind: 'sun', big: true, block: true, onClick: submit })]), grid);
 }
@@ -62,24 +62,39 @@ export async function people(root, ctx) {
     button('Scan a friend', { kind: 'sun', big: true, block: true, onClick: () => ctx.go('scan') }), card([album]));
 }
 
+// Each phone only knows its own votes, so a camper never sees "winners". The count is shown to an unlocked leader
+// once the others' votes have been scanned in; without a leader PIN, campers show their votes to a leader.
 export async function awards(root, ctx) {
   const me = await ctx.getMe(); if (!me) return needName(root, ctx, awards);
-  const data = await ctx.content('awards'), camp = await ctx.content('camp');
-  const reveal = toEpochDT(camp.awardsReveal || '2026-12-26T20:00');
-  const showWinners = ctx.now() >= reveal;
-  const list = h('div', { class: 'stack' });
-  const paint = () => {
-    const tally = tallyAwards(ctx.events(), data);
-    list.replaceChildren(...tally.map((a) => {
-      const voted = ctx.events().some((e) => e.type === 'vote' && e.cid === me.cid && e.ref === a.id);
-      const inp = h('input', { class: 'input', placeholder: 'Who gets it?', 'aria-label': `Nominee for ${a.category}` });
-      return card([h('div', { class: 'row nowrap' }, h('span', { class: 'ib big', html: icon('trophy') }), h('div', {}, h('h3', { text: a.category, style: 'margin:0' }), h('p', { class: 'muted', text: a.text, style: 'margin:2px 0 0' }))),
-        showWinners ? h('div', { class: 'winner', text: a.winner ? `Winner: ${a.winner}` : 'No votes' }) : voted ? h('p', { class: 'okline', text: 'Your vote is in.' }) : h('div', { class: 'stack', style: 'margin-top:12px' }, inp, button('Vote', { kind: 'sun', block: true, onClick: async () => { if (!inp.value.trim()) return; await ctx.record({ type: 'vote', cid: me.cid, who: me.name, ref: a.id, reason: 'Awards vote', meta: { nominee: inp.value.trim() } }); celebrate(); paint(); } }))]);
-    }));
+  const [data, camp] = await Promise.all([ctx.content('awards'), ctx.content('camp')]);
+  const mineFor = (id) => ctx.events().find((e) => e.type === 'vote' && e.cid === me.cid && e.ref === id);
+  const known = [...new Set([...(await ctx.store.get('players', [])).map((p) => p.name), ...ctx.events().filter((e) => e.type === 'met' && e.cid === me.cid).map((e) => e.meta?.name)].filter(Boolean))];
+  const names = h('datalist', { id: 'nominees' }, ...known.map((n) => h('option', { value: n })));
+  const counts = h('div', { class: 'stack' });
+  const paintCounts = () => counts.replaceChildren(...(ctx.leaderOk ? [h('div', { class: 'grouphead', text: 'Leader count, from the votes on this phone' }),
+    ...tallyAwards(ctx.events(), data).map((a) => card([h('h3', { text: a.category, style: 'margin:0 0 4px' }), h('p', { class: 'muted', style: 'margin:0', text: a.ranked.length ? a.ranked.slice(0, 3).map(([n, c]) => `${n} (${c})`).join(', ') : 'No votes' })]))] : []));
+  const voteCard = (a) => {
+    const slot = h('div');
+    const paint = () => {
+      const mine = mineFor(a.id);
+      if (mine) return slot.replaceChildren(h('p', { class: 'okline', text: `Your vote: ${mine.meta?.nominee}` }));
+      const inp = h('input', { class: 'input', placeholder: 'Who gets it?', 'aria-label': `Nominee for ${a.category}`, maxlength: '30', list: 'nominees', enterkeyhint: 'done' });
+      let sent = false;
+      const vote = async () => {
+        const nominee = inp.value.trim(); if (!nominee || sent) return; sent = true;
+        await ctx.record({ type: 'vote', cid: me.cid, who: me.name, ref: a.id, reason: 'Awards vote', meta: { nominee } });
+        celebrate(); paint(); paintCounts();
+      };
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') vote(); });
+      slot.replaceChildren(h('div', { class: 'stack', style: 'margin-top:12px' }, inp, button('Vote', { kind: 'sun', block: true, onClick: vote })));
+    };
+    paint();
+    return card([h('div', { class: 'row nowrap' }, h('span', { class: 'ib big', html: icon('trophy') }), h('div', {}, h('h3', { text: a.category, style: 'margin:0' }), h('p', { class: 'muted', text: a.text, style: 'margin:2px 0 0' }))), slot]);
   };
-  paint();
-  return out(root, ctx, 'Awards Night', h('p', { class: 'lead', text: showWinners ? 'The winners are in!' : 'Vote for the people who made camp special. Winners are shown at Awards Night.' }), list,
-    showWinners ? null : button('Send my votes to a leader', { kind: 'ghost', block: true, onClick: () => ctx.go('share') }));
+  paintCounts();
+  return out(root, ctx, 'Awards Night', h('p', { class: 'lead', text: camp.leaderPinHash ? 'Vote for the people who made camp special, then send your votes to a leader.' : 'Vote for the people who made camp special. When a leader asks, show them this page.' }), names, counts,
+    h('div', { class: 'stack' }, ...data.items.map(voteCard)),
+    camp.leaderPinHash ? button('Send my votes to a leader', { kind: 'ghost', block: true, onClick: () => ctx.go('share') }) : null);
 }
 
 async function writer(root, ctx, opts) {
@@ -88,10 +103,25 @@ async function writer(root, ctx, opts) {
   const prompts = (await ctx.content('prompts')).items.filter((p) => p.kind === promptKind);
   const prompt = prompts[Math.floor(Math.random() * prompts.length)];
   const ta = h('textarea', { class: 'input paper', rows: 7, placeholder: 'Write here...', 'aria-label': label });
-  const old = await ctx.store.get(`words:${kind}`, []);
+  // Unfinished writing is kept, so leaving the page or locking the phone does not lose it.
+  ta.value = await ctx.store.get(`draft:${kind}`, '');
+  ta.addEventListener('input', () => ctx.store.set(`draft:${kind}`, ta.value));
+  const list = h('div', { class: 'stack' });
+  const read = () => ctx.store.get(`words:${kind}`, []);
+  const paint = async () => {
+    const saved = await read();
+    list.replaceChildren(...(saved.length ? [h('div', { class: 'grouphead', text: 'Saved on this phone' }), ...[...saved].reverse().map((o) => h('div', { class: 'saved', text: o.text }))] : []));
+  };
+  await paint();
+  let busy = false;
+  const save = async () => {
+    const t = ta.value.trim(); if (!t || busy) return; busy = true;
+    await ctx.store.set(`words:${kind}`, [...await read(), { t: ctx.now(), text: t }]);
+    await ctx.record({ type: 'letter', cid: me.cid, who: me.name, ref: kind, reason: label, meta: { kind } });
+    ta.value = ''; await ctx.store.set(`draft:${kind}`, ''); await paint(); toast('Saved on this phone'); celebrate(); busy = false;
+  };
   return out(root, ctx, title, h('p', { class: 'lead', text: note }), prompt ? h('div', { class: 'promptnote' }, h('span', { class: 'tack' }), prompt.text) : null, ta,
-    button('Save it', { kind: 'sun', big: true, block: true, onClick: async () => { const t = ta.value.trim(); if (!t) return; await ctx.store.set(`words:${kind}`, [...old, { t: ctx.now(), text: t }]); await ctx.record({ type: 'letter', cid: me.cid, who: me.name, ref: kind, reason: label, meta: { kind } }); ta.value = ''; toast('Saved on this phone'); celebrate(); } }),
-    old.length ? h('div', { class: 'stack' }, h('div', { class: 'grouphead', text: 'Saved on this phone' }), ...old.map((o) => h('div', { class: 'saved', text: o.text }))) : null);
+    button('Save it', { kind: 'sun', big: true, block: true, onClick: save }), list);
 }
 export const fireWords = (root, ctx) => writer(root, ctx, { title: 'Fire Words', kind: 'fire', promptKind: 'fire', label: 'Fire words', note: 'Write a few words for the fire. What you write stays on your phone. Nothing is sent to anyone.' });
 export const letter = (root, ctx) => writer(root, ctx, { title: 'Letter to 2030 me', kind: 'letter', promptKind: 'letter', label: 'Letter', note: 'Write to the person you will be in 2030. It stays on this phone only.' });

@@ -11,7 +11,16 @@ self.addEventListener('install', (e) => {
     const { files } = await list.clone().json();
     const cache = await caches.open(CACHE + VERSION);
     await cache.put(at('precache.json'), list); // so "saved for no signal" can be checked with no signal
-    await cache.addAll(files.map((f) => new Request(at(f), { cache: 'reload' }))); // skip the browser's own HTTP cache
+    // File by file, so a download cut off by a weak connection carries on from where it stopped next time.
+    // The install still only succeeds once every file is in.
+    const queue = files.map((f) => at(f));
+    const fetchOne = async () => {
+      for (let u = queue.shift(); u; u = queue.shift()) {
+        if (await cache.match(u)) continue;
+        await cache.add(new Request(u, { cache: 'reload' })); // skip the browser's own HTTP cache
+      }
+    };
+    await Promise.all(Array.from({ length: 6 }, fetchOne));
     await self.skipWaiting();
   })());
 });
@@ -27,6 +36,6 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const hit = await caches.match(req, { ignoreSearch: true });
     if (hit) return hit;
-    try { return await fetch(req); } catch { return (await caches.match(at('./'))) || Response.error(); }
+    try { return await fetch(req); } catch { return (req.mode === 'navigate' && await caches.match(at('./'))) || Response.error(); }
   })());
 });
