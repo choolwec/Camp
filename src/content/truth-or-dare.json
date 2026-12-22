@@ -152,14 +152,6 @@
       "seed": true
     },
     {
-      "id": "td-chill-t5",
-      "level": "chill",
-      "type": "truth",
-      "text": "What is your favourite song to sing in the shower?",
-      "group": false,
-      "seed": true
-    },
-    {
       "id": "td-chill-t6",
       "level": "chill",
       "type": "truth",

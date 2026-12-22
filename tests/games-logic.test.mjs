@@ -38,15 +38,15 @@ test('turn order and persistent seen deck', async () => {
   assert.ok(rest.every((x) => !a.includes(x)));
 });
 
-test('M5 helpers: wolves roles, fuse, twists, wheel angle', async () => {
-  const { wolvesRoles } = await import('../src/games/wolves.js');
+test('M5 helpers: mafia roles, fuse, twists, wheel angle', async () => {
+  const { mafiaRoles } = await import('../src/games/mafia.js');
   const { fuseMs } = await import('../src/games/pass-the-bomb.js');
   const { twistTurns } = await import('../src/games/story-chain.js');
   const { targetAngle } = await import('../src/games/spin-the-wheel.js');
   for (const n of [4, 6, 9, 12]) {
-    const r = wolvesRoles(n, createRng('w' + n));
+    const r = mafiaRoles(n, createRng('w' + n));
     assert.equal(r.length, n);
-    assert.ok(r.includes('Wolf') && r.includes('Seer'));
+    assert.ok(r.includes('Mafia') && r.includes('Detective'));
   }
   const rng = createRng('f');
   for (let i = 0; i < 50; i++) { const f = fuseMs(rng); assert.ok(f >= 15000 && f < 45000); }

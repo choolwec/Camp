@@ -3,7 +3,7 @@
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const BASE = process.env.BASE || 'http://localhost:8765/tests/browser/harness.html';
 const ALL = (process.env.GAMES || 'truth-or-dare,would-you-rather,most-likely-to,never-have-i-ever,two-truths-and-a-lie,hot-seat,finish-the-sentence').split(',');
-const SMOKE = ['who-am-i','charades','hum-the-tune','wolves','odd-one-out','pass-the-bomb','quiz','story-chain','draw-and-pass','spin-the-wheel','categories','group-challenge','quick-tools'];
+const SMOKE = ['who-am-i','charades','hum-the-tune','mafia','odd-one-out','pass-the-bomb','quiz','story-chain','draw-and-pass','spin-the-wheel','categories','group-challenge','quick-tools'];
 const games = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 let failed = 0;

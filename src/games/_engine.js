@@ -55,7 +55,8 @@ export function gameFrame(root, ctx, title, id) {
   const timers = [];
   return {
     body,
-    show(...nodes) { body.replaceChildren(...nodes.flat().filter(Boolean)); },
+    // A clock that has left the screen stops, so it cannot ring in the middle of the next turn.
+    show(...nodes) { body.replaceChildren(...nodes.flat().filter(Boolean)); timers.forEach((t) => { if (!t.el.isConnected) t.reset(); }); },
     timer(opts) { const t = makeTimer(opts); timers.push(t); return t; },
     destroy() { timers.forEach((t) => t.reset()); root.replaceChildren(); },
   };

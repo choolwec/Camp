@@ -21,7 +21,7 @@ export default {
         if (i >= total) return end();
         const p = order.current();
         const last = lines[i - 1];
-        const tw = twistAt.has(i) ? twists.draw() : null;
+        const tw = twistAt.has(i) ? twists.draw() || (twists.reset(), twists.draw()) : null;
         const box = h('textarea', { rows: 3, maxlength: 140, placeholder: i === 0 ? 'Once upon a time ...' : 'And then ...', style: 'width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--fg)' });
         f.show(h('div', { class: 'eyebrow', text: `${p.name}, sentence ${i + 1} of ${total}` }),
           last ? card([h('div', { class: 'eyebrow', text: 'The sentence before yours' }), h('p', { text: last })]) : null,
